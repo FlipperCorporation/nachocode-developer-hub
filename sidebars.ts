@@ -119,6 +119,7 @@ const sidebars: SidebarsConfig = {
         'api/push/personal-push.endpoints',
         'api/push/topic-push.endpoints',
         'api/push/all-push.endpoints',
+        // 'api/push/integrated.endpoints',
       ],
     },
     {
