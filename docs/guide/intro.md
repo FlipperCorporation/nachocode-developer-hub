@@ -27,10 +27,11 @@ image: /img/docs/thumbnails/GUIDE/intro.png
 # nachocode 서비스 소개 {#intro}
 
 import { ThumbnailImage } from '@site/src/components/common/image/thumbnail-image';
+import { VideoPlayer } from '@site/src/components/common/video/video-player';
 
 <ThumbnailImage src='/img/docs/thumbnails/GUIDE/intro.png'/>
 
-> 🔔 **최신화 일자:** 2026-06-17
+> 🔔 **최신화 일자:** 2026-11-24
 
 <!-- 2025-10-13 개인화푸시 unavailable users 웹훅 추가에 따른 내용 신규 생성 -->
 
@@ -38,6 +39,13 @@ import { ThumbnailImage } from '@site/src/components/common/image/thumbnail-imag
 
 nachocode는 **비개발자와 웹 개발자 모두를 위한 강력한 노코드 & 로우코드 하이브리드 앱 빌드 서비스**입니다.  
 간단한 설정만으로 앱을 생성할 수 있어 개발 경험이 없는 사용자도 쉽게 활용할 수 있으며, 웹 개발자는 SDK와 API를 활용해 **푸시 알림, 인앱 결제, 생체 인증, QR 코드 스캐너, 디바이스 제어** 등 다양한 네이티브 기능을 손쉽게 통합하여 고도화된 하이브리드 앱을 구현할 수 있습니다.
+
+<VideoPlayer
+  src='/video/nachocode-intro.mp4'
+  poster='/img/docs/video/nachocode-intro_poster.jpg'
+  title='nachocode 소개 영상'
+  caption='웹사이트 주소만 입력하면 앱이 됩니다. nachocode 소개 영상 (33초)'
+/>
 
 :::tip 하이브리드 앱이란?
 **하이브리드 앱**(Hybrid App)은 **웹 기술**(HTML, CSS, JavaScript)로 제작된 애플리케이션을 **네이티브 앱**(WebView 형태)으로 패키징해, **모바일 플랫폼**(iOS/Android)에서 실행할 수 있도록 만든 형태를 말합니다. **웹 앱과 네이티브 앱의 장점을 결합한 방식**으로, 개발 효율성과 확장성을 모두 확보할 수 있습니다.

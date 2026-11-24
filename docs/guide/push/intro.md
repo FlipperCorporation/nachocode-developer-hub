@@ -30,10 +30,11 @@ image: /img/docs/thumbnails/GUIDE/push.png
 
 import { BadgeWithVersion } from '@site/src/components/svg/badge-with-version';
 import { ThumbnailImage } from '@site/src/components/common/image/thumbnail-image';
+import { VideoPlayer } from '@site/src/components/common/video/video-player';
 
 <ThumbnailImage src='/img/docs/thumbnails/GUIDE/push.png'/>
 
-> 🔔 **최신화 일자:** 2026-04-04
+> 🔔 **최신화 일자:** 2026-11-24
 
 ## 푸시 알림 이해하기 {#understand}
 
@@ -46,6 +47,13 @@ import { ThumbnailImage } from '@site/src/components/common/image/thumbnail-imag
 :::
 
 푸시 알림을 도입하면 앱 사용자는 필요한 정보를 **더 빠르고 적은 단계로 접근**할 수 있어 편리하고, 개발자나 마케터는 **앱 사용률과 리텐션을 높일 수** 있습니다.
+
+<VideoPlayer
+  src='/video/nachocode-push.mp4'
+  poster='/img/docs/video/nachocode-push_poster.jpg'
+  title='nachocode 푸시 알림 소개 영상'
+  caption='개인화 · 토픽 · 로컬 · 캠페인 푸시로 보내는 하루. nachocode 푸시 알림 소개 영상 (34초)'
+/>
 
 이 가이드에서는 nachocode 앱에서 지원하는 다양한 푸시 알림 방식들과 설정 방법, 그리고 푸시 알림을 효과적으로 활용하는 방법을 소개합니다.
 

@@ -32,7 +32,7 @@ import { ThumbnailImage } from '@site/src/components/common/image/thumbnail-imag
 
 <ThumbnailImage src='/img/docs/thumbnails/GUIDE/deep-link.png'/>
 
-> 🔔 **최신화 일자:** 2025-08-07
+> 🔔 **최신화 일자:** 2026-11-24
 
 ## 딥링크 이해하기 {#understand}
 
@@ -59,7 +59,7 @@ nachocode 플랫폼에서 딥링크를 활용하여 **웹에서 앱을 곧바로
 - **인텐트 스킴 딥링크** – **Android 전용** 딥링크 URL 형식으로, **크롬 브라우저에서 주로 사용**되는 특별한 URL 스킴입니다.
 - **유니버셜 링크** – **iOS 전용** 딥링크 방식으로, **https 도메인**을 통해 앱과 웹을 연동합니다.
 - **앱 링크** – **Android 전용** 딥링크 방식으로, **https 도메인**을 통해 앱과 웹을 연동합니다.
-- **나쵸 링크** – nachocode가 제공하는 **통합 딥링크 서비스**로, **하나의 URL**로 iOS와 Android에서 바로 앱을 열거나 미설치 시 스토어로 분기할 수 있습니다.
+- **나쵸 링크** – nachocode가 제공하는 **통합 딥링크 서비스**로, **하나의 URL**로 iOS와 Android에서 바로 앱을 열거나 미설치 시 스토어로 보내고, PC에서는 QR 코드로 스마트폰까지 이어 줍니다.
 
 아래 표는 각 딥링크 유형별 특징을 비교한 것입니다.
 
@@ -167,7 +167,7 @@ nachocode **앱 링크 가이드**에서는 Android의 앱 링크 (App Link) 개
 
 ### 나쵸 링크 (nachocode.link) {#setting-nachocode-link}
 
-nachocode **나쵸 링크 (nachocode.link) 가이드**에서는 nachocode에서 제공하는 나쵸 링크 서비스의 동작 방식과 특징을 소개합니다. 하나의 URL로 iOS/Android 앱 실행 및 미설치 시 스토어 열기를 구현하는 방법, `targeturl` 파라미터를 통한 특정 화면 지정, 그리고 **나쵸코드 실제 고객 사례**를 함께 살펴봅니다.
+nachocode **나쵸 링크 (nachocode.link) 가이드**에서는 nachocode에서 제공하는 나쵸 링크 서비스의 동작 방식과 특징을 소개합니다. 하나의 URL로 iOS/Android 앱 실행 및 미설치 시 스토어 열기를 구현하는 방법, `targeturl` 파라미터를 통한 특정 화면 지정, `lang`, `country` 파라미터, 개설 신청 방법, 웹사이트에 붙이는 **앱 열기 위젯**, 그리고 **나쵸코드 실제 고객 사례**를 함께 살펴봅니다.
 
 :::info 나쵸 링크
 ➡️ [nachocode **나쵸 링크 가이드 보러가기**](./nachocode-link)
