@@ -65,7 +65,7 @@ AI 코딩 에이전트(Claude Code, Codex, Cursor 등)가 이 저장소에서 �
 - 새 문서는 알맞은 `docs/` 하위 폴더에 만들고 `sidebars.ts`에 등록한다.
 - 기존 한국어 문서의 형식을 따른다: 프론트매터(`sidebar_label`, `description`, `keywords`, `image`), 썸네일(`ThumbnailImage`), `> 🔔 **최신화 일자:** YYYY-MM-DD`, 소개 → 구현 방법 → 코드 예시 → 플랫폼(Android/iOS) 주의 사항.
 - 문서를 고치면 최신화 일자를 갱신하고, API 문서라면 OpenAPI 명세도 같이 맞춘다.
-- `docs/api/push/integrated.endpoints.md`(통합 푸시 전송)는 작성 중인 초안이라 사이드바에서 주석 처리되어 있다. 공개 전까지 OpenAPI 명세에 넣지 않는다.
+- `docs/api/push/integrated.endpoints.md`(통합 푸시 전송)는 작성 중인 초안이라 main에 두지 않고 `docs/integrated-push` 브랜치(워크트리 `../nachocode-developer-hub-integrated-push`)에서 작업한다. 공개 전까지 OpenAPI 명세에 넣지 않는다.
 
 ### 컴포넌트
 
