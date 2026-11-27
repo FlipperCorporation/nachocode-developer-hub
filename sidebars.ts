@@ -317,6 +317,7 @@ const sidebars: SidebarsConfig = {
       },
       items: [
         'releases/v1/sdk/intro',
+        'releases/v1/sdk/release-v-1-11-4',
         'releases/v1/sdk/release-v-1-11-3',
         'releases/v1/sdk/release-v-1-11-2',
         'releases/v1/sdk/release-v-1-11-1',
