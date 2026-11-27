@@ -21,7 +21,7 @@ nachocode는 웹사이트를 Android·iOS 네이티브 앱으로 만들어 주�
 - [인텐트 스킴 (Intent Scheme)](https://developer.nachocode.io/docs/guide/deep-link/intent-scheme): Android 플랫폼에서 제공하는 인텐트 스킴 (Intent Scheme)의 개념과 nachocode에서의 인텐트 스킴 활용법을 안내합니다.
 - [유니버셜 링크 (Universal Link)](https://developer.nachocode.io/docs/guide/deep-link/universal-link): Apple iOS의 표준 딥링크 방식인 유니버셜 링크 (Universal Link)에 대한 개념과 nachocode에서 유니버셜 링크를 설정하는 방법, 활용법을 안내합니다.
 - [앱 링크 (App Link)](https://developer.nachocode.io/docs/guide/deep-link/app-link): Google Android의 표준 딥링크 방식인 앱 링크 (App Link)에 대한 개념과 nachocode에서 앱링크를 설정하는 방법, 활용법을 안내합니다.
-- [나쵸 링크 (nachocode.link)](https://developer.nachocode.io/docs/guide/deep-link/nachocode-link): nachocode에서 제공하는 적응형 통합 딥링크 서비스, 나쵸 링크 (nachocode.link)의 개념과 설정하는 방법, 사용 방법 등을 안내합니다. 나쵸 링크로 특정 페이지를 여는 방법과 실제 고객 활용 사례도 함께 소개합니다.
+- [나쵸 링크 (nachocode.link)](https://developer.nachocode.io/docs/guide/deep-link/nachocode-link): nachocode에서 제공하는 적응형 통합 딥링크 서비스, 나쵸 링크 (nachocode.link)의 개념과 개설 신청 방법, 사용 방법을 안내합니다. targeturl로 특정 페이지 열기, lang, country 파라미터, 웹사이트용 앱 열기 위젯, 실제 고객 활용 사례도 함께 소개합니다.
 - [인앱 결제 (In App Purchase)](https://developer.nachocode.io/docs/guide/iap): nachocode 인앱 결제 가이드는 Android 및 iOS 환경에서 결제 프로세스부터 검증, 웹훅 설정, 에러 처리까지 구체적으로 안내합니다. 쉽고 안전한 인앱 결제 설정으로 사용자의 결제 경험을 강화하세요.
 - [웹훅 개요](https://developer.nachocode.io/docs/guide/webhook/overview): nachocode 웹훅 가이드는 웹훅 이벤트 타입, 요청 방식, 테스트 방법 등 nachocode 플랫폼에서 발생한 이벤트를 서버로 전달하는 웹훅 정책을 설명합니다.
 - [인앱결제 구매 웹훅](https://developer.nachocode.io/docs/guide/webhook/iap/purchase): nachocode 인앱결제 구매 웹훅 이벤트의 요청 본문 예시와 데이터 구조를 설명합니다. 웹훅을 통해 앱 사용자의 구매 이벤트를 실시간으로 수신 및 처리할 수 있습니다.
@@ -107,6 +107,7 @@ nachocode는 웹사이트를 Android·iOS 네이티브 앱으로 만들어 주�
 ## 릴리즈 노트
 
 - [nachocode Client SDK 릴리즈 노트](https://developer.nachocode.io/docs/releases/v1/sdk/intro): nachocode Client SDK Version 1 릴리즈 버전별 변경 사항을 확인할 수 있습니다.
+- [Release: ver.1.11.4 (2026-11-26)](https://developer.nachocode.io/docs/releases/v1/sdk/release-v-1-11-4): nachocode Client SDK ver.1.11.4의 릴리즈노트입니다.
 - [Release: ver.1.11.3 (2026-08-13)](https://developer.nachocode.io/docs/releases/v1/sdk/release-v-1-11-3): nachocode Client SDK ver.1.11.3의 릴리즈노트입니다.
 - [Release: ver.1.11.2 (2026-08-06)](https://developer.nachocode.io/docs/releases/v1/sdk/release-v-1-11-2): nachocode Client SDK ver.1.11.2의 릴리즈노트입니다.
 - [Release: ver.1.11.1 (2026-07-28)](https://developer.nachocode.io/docs/releases/v1/sdk/release-v-1-11-1): nachocode Client SDK ver.1.11.1의 릴리즈노트입니다.
