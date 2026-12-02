@@ -366,6 +366,15 @@ const sidebars: SidebarsConfig = {
             slug: 'releases/v1/app-source/android',
           },
           items: [
+            {
+              type: 'category',
+              label: 'Version 2',
+              collapsed: false,
+              items: [
+                'releases/v2/app-source/android/intro',
+                'releases/v2/app-source/android/release-v-2-0-0',
+              ],
+            },
             'releases/v1/app-source/android/intro',
             'releases/v1/app-source/android/release-v-1-11-11',
             'releases/v1/app-source/android/release-v-1-11-10',
@@ -440,6 +449,15 @@ const sidebars: SidebarsConfig = {
             slug: 'releases/v1/app-source/ios',
           },
           items: [
+            {
+              type: 'category',
+              label: 'Version 2',
+              collapsed: false,
+              items: [
+                'releases/v2/app-source/ios/intro',
+                'releases/v2/app-source/ios/release-v-2-0-0',
+              ],
+            },
             'releases/v1/app-source/ios/intro',
             'releases/v1/app-source/ios/release-v-1-11-7',
             'releases/v1/app-source/ios/release-v-1-11-6',
