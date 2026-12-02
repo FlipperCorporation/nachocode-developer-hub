@@ -274,6 +274,8 @@ function cleanBody(body: string, docId: string): string {
 // ---------- 출력 ----------
 
 function releasePlatform(id: string): string | null {
+  // V2 는 SDK·iOS·Android 를 마이너 버전 페이지 하나에 담으므로 한 묶음으로 센다.
+  if (/^releases\/v2\//.test(id)) return 'v2';
   const m = id.match(
     /^releases\/v1\/(sdk|app-source\/android|app-source\/ios)\//
   );

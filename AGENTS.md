@@ -2,7 +2,7 @@
 
 AI 코딩 에이전트(Claude Code, Codex, Cursor 등)가 이 저장소에서 작업할 때 따르는 안내서입니다. `CLAUDE.md`는 이 파일을 가져오는 링크일 뿐이므로 내용은 여기에만 씁니다.
 
-> 최신화 일자: 2026-11-24
+> 최신화 일자: 2026-12-02
 
 ## 프로젝트 개요
 
@@ -36,9 +36,16 @@ AI 코딩 에이전트(Claude Code, Codex, Cursor 등)가 이 저장소에서 �
 | `api`      | `docs/api/`      | 푸시 알림(토큰·개인화·토픽·전체) API, 앱 유저(유저 관리·수신 설정) API                                                          |
 | `sdk`      | `docs/sdk/`      | 소개·시작하기·TypeScript·React, 네임스페이스, 외부연동 네임스페이스(apple, appsflyer, facebook, firebase, google, kakao, naver) |
 | `mcp`      | `docs/mcp/`      | 개요, 연결하기(claude-code, codex, cursor, vscode, claude-ai, chatgpt, other), 제공 기능                                        |
-| `releases` | `docs/releases/` | SDK, 앱소스(Android, iOS) 릴리즈 노트                                                                                           |
+| `releases` | `docs/releases/` | V2(마이너 버전 단위 통합 페이지), V1(SDK, 앱소스 Android·iOS 개별 페이지) 릴리즈 노트                                           |
 
 `docs/temp/`는 공개하지 않는 초안 보관 장소입니다(`.gitignore`의 `temp*`).
+
+### 릴리즈 노트 버전 규칙 (V2부터)
+
+- 메이저·마이너 버전은 SDK·iOS·Android가 함께 올리고, 패치 버전은 플랫폼별로 따로 올린다.
+- 릴리즈 노트는 마이너 버전 단위로 한 페이지(`docs/releases/v2/release-v-2-<minor>.md`)를 만들고, 그 안에 `## SDK` · `## iOS` · `## Android` 순으로 패치 버전을 `### 2.<minor>.<patch> (YY.MM.DD) — 요약 {#<platform>-2-<minor>-<patch>}` 형식으로 최신순으로 쌓는다. 해당 마이너에 릴리즈가 없는 플랫폼 섹션은 넣지 않는다.
+- 새 패치는 해당 마이너 페이지에 추가하고 상단 요약 표와 `docs/releases/v2/intro.md` 목록 표를 갱신한다. 새 마이너는 `sidebars.ts`의 V2 카테고리 맨 앞에 추가한다.
+- V1 문서(`docs/releases/v1/**`)는 경로와 구성을 그대로 두고 사이드바의 V1 카테고리 아래에만 둔다.
 
 ### 주요 파일
 
