@@ -73,7 +73,7 @@ nachocode는 웹사이트를 Android·iOS 네이티브 앱으로 만들어 주�
 - [설정 (setting)](https://developer.nachocode.io/docs/sdk/namespaces/setting): nachocode SDK의 setting 네임스페이스로 OS 설정 화면 접근, Pull to Refresh 기능 설정, 화면 확대(Zoom) 지원 활성화 등 앱의 사용자 환경을 효율적으로 제어하세요.
 - [공유 (share)](https://developer.nachocode.io/docs/sdk/namespaces/share): nachocode SDK의 share 네임스페이스는 네이티브 공유 UI로 콘텐츠 공유 기능을 손쉽게 제공합니다.
 - [스토어 (store)](https://developer.nachocode.io/docs/sdk/namespaces/store): nachocode SDK의 store 네임스페이스는 앱스토어 및 플레이스토어 인터랙션 기능을 제공하여 앱 설치나 리뷰 요청을 유도할 수 있도록 지원합니다.
-- [탭바 (tabbar)](https://developer.nachocode.io/docs/sdk/namespaces/tabbar): nachocode SDK의 tabbar 네임스페이스를 통해 앱 내 탭바의 표시 여부를 동적으로 관리하거나, 특정 탭으로 이동하는 사용자 인터페이스를 효과적으로 제어할 수 있습니다.
+- [탭바 (tabbar)](https://developer.nachocode.io/docs/sdk/namespaces/tabbar): nachocode SDK의 tabbar 네임스페이스를 통해 앱 내 탭바의 표시 여부를 동적으로 관리하거나, 특정 탭으로 이동하고, 탭에 배지와 말풍선을 표시하는 사용자 인터페이스를 효과적으로 제어할 수 있습니다.
 - [통신사 (telecom)](https://developer.nachocode.io/docs/sdk/namespaces/telecom): nachocode SDK의 `telecom` 네임스페이스를 사용하여 통신사 관련 사용자 토큰을 관리할 수 있습니다. 통신사 연동 서비스 구현에 활용할 수 있습니다.
 - [사용자 (user)](https://developer.nachocode.io/docs/sdk/namespaces/user): nachocode SDK의 `user` 네임스페이스를 사용하여 네이티브 레이어에서 사용자 고유 ID를 설정, 조회, 삭제할 수 있습니다. 사용자 추적 및 분석에 활용할 수 있습니다.
 - [진동 (vibration)](https://developer.nachocode.io/docs/sdk/namespaces/vibration): nachocode SDK의 vibration 네임스페이스를 사용하여 디바이스 진동 및 햅틱 피드백 기능을 간단히 구현하고, 사용자 환경에 따라 활성화 또는 비활성화할 수 있습니다.
@@ -106,6 +106,8 @@ nachocode는 웹사이트를 Android·iOS 네이티브 앱으로 만들어 주�
 
 ## 릴리즈 노트
 
+- [nachocode Version 2 릴리즈 노트](https://developer.nachocode.io/docs/releases/v2/intro): nachocode Client SDK와 앱소스(Android, iOS) Version 2의 릴리즈 노트를 마이너 버전별로 확인할 수 있습니다.
+- [Release: ver.2.0 (2026-12-02)](https://developer.nachocode.io/docs/releases/v2/release-v-2-0): nachocode Client SDK와 앱소스(Android, iOS) ver.2.0의 릴리즈노트입니다. SDK와 앱소스의 통신 방식, 요청·에러 처리 방식을 새로 정리하고 Android 앱소스를 Kotlin으로 전환했으며, 탭바 커스터마이징 기능이 추가되었습니다.
 - [nachocode Client SDK 릴리즈 노트](https://developer.nachocode.io/docs/releases/v1/sdk/intro): nachocode Client SDK Version 1 릴리즈 버전별 변경 사항을 확인할 수 있습니다.
 - [Release: ver.1.11.4 (2026-11-26)](https://developer.nachocode.io/docs/releases/v1/sdk/release-v-1-11-4): nachocode Client SDK ver.1.11.4의 릴리즈노트입니다.
 - [Release: ver.1.11.3 (2026-08-13)](https://developer.nachocode.io/docs/releases/v1/sdk/release-v-1-11-3): nachocode Client SDK ver.1.11.3의 릴리즈노트입니다.
@@ -136,6 +138,12 @@ nachocode는 웹사이트를 Android·iOS 네이티브 앱으로 만들어 주�
 - [Release: ver.1.0.2 (2024-04-09)](https://developer.nachocode.io/docs/releases/v1/sdk/release-v-1-0-2): nachocode Client SDK ver.1.0.2의 릴리즈노트입니다.
 - [Release: ver.1.0.0 (2024-03-14)](https://developer.nachocode.io/docs/releases/v1/sdk/release-v-1-0-0): nachocode Client SDK ver.1.0.0의 릴리즈노트입니다.
 - [Android App Source 릴리즈 노트](https://developer.nachocode.io/docs/releases/v1/app-source/android/intro): nachocode Android App Source Version 1 릴리즈 버전별 변경 사항을 확인할 수 있습니다.
+- [Release: ver.1.11.11 (2026-11-24)](https://developer.nachocode.io/docs/releases/v1/app-source/android/release-v-1-11-11): nachocode Android App Source ver.1.11.11의 릴리즈노트입니다.
+- [Release: ver.1.11.10 (2026-11-18)](https://developer.nachocode.io/docs/releases/v1/app-source/android/release-v-1-11-10): nachocode Android App Source ver.1.11.10의 릴리즈노트입니다.
+- [Release: ver.1.11.9 (2026-11-04)](https://developer.nachocode.io/docs/releases/v1/app-source/android/release-v-1-11-9): nachocode Android App Source ver.1.11.9의 릴리즈노트입니다.
+- [Release: ver.1.11.8 (2026-10-26)](https://developer.nachocode.io/docs/releases/v1/app-source/android/release-v-1-11-8): nachocode Android App Source ver.1.11.8의 릴리즈노트입니다.
+- [Release: ver.1.11.7 (2026-10-16)](https://developer.nachocode.io/docs/releases/v1/app-source/android/release-v-1-11-7): nachocode Android App Source ver.1.11.7의 릴리즈노트입니다.
+- [Release: ver.1.11.6 (2026-10-14)](https://developer.nachocode.io/docs/releases/v1/app-source/android/release-v-1-11-6): nachocode Android App Source ver.1.11.6의 릴리즈노트입니다.
 - [Release: ver.1.11.5 (2026-08-31)](https://developer.nachocode.io/docs/releases/v1/app-source/android/release-v-1-11-5): nachocode Android App Source ver.1.11.5의 릴리즈노트입니다.
 - [Release: ver.1.11.4 (2026-08-14)](https://developer.nachocode.io/docs/releases/v1/app-source/android/release-v-1-11-4): nachocode Android App Source ver.1.11.4의 릴리즈노트입니다.
 - [Release: ver.1.11.3 (2026-08-06)](https://developer.nachocode.io/docs/releases/v1/app-source/android/release-v-1-11-3): nachocode Android App Source ver.1.11.3의 릴리즈노트입니다.
@@ -192,6 +200,8 @@ nachocode는 웹사이트를 Android·iOS 네이티브 앱으로 만들어 주�
 - [Release: ver.1.1.0 (2024-08-01)](https://developer.nachocode.io/docs/releases/v1/app-source/android/release-v-1-1-0): nachocode Android App Source ver.1.1.0의 릴리즈노트입니다.
 - [Release: ver.1.0.0 (2024-03-14)](https://developer.nachocode.io/docs/releases/v1/app-source/android/release-v-1-0-0): nachocode Android App Source ver.1.0.0의 릴리즈노트입니다.
 - [iOS App Source 릴리즈 노트](https://developer.nachocode.io/docs/releases/v1/app-source/ios/intro): nachocode iOS App Source Version 1 릴리즈 버전별 변경 사항을 확인할 수 있습니다.
+- [Release: ver.1.11.7 (2026-11-24)](https://developer.nachocode.io/docs/releases/v1/app-source/ios/release-v-1-11-7): nachocode iOS App Source ver.1.11.7의 릴리즈노트입니다.
+- [Release: ver.1.11.6 (2026-11-18)](https://developer.nachocode.io/docs/releases/v1/app-source/ios/release-v-1-11-6): nachocode iOS App Source ver.1.11.6의 릴리즈노트입니다.
 - [Release: ver.1.11.5 (2026-08-31)](https://developer.nachocode.io/docs/releases/v1/app-source/ios/release-v-1-11-5): nachocode iOS App Source ver.1.11.5의 릴리즈노트입니다.
 - [Release: ver.1.11.4 (2026-08-14)](https://developer.nachocode.io/docs/releases/v1/app-source/ios/release-v-1-11-4): nachocode iOS App Source ver.1.11.4의 릴리즈노트입니다.
 - [Release: ver.1.11.3 (2026-08-06)](https://developer.nachocode.io/docs/releases/v1/app-source/ios/release-v-1-11-3): nachocode iOS App Source ver.1.11.3의 릴리즈노트입니다.
