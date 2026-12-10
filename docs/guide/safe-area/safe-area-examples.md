@@ -1,8 +1,8 @@
 ---
-sidebar_position: 3
+sidebar_position: 4
 sidebar_label: 실전 예제
 pagination_label: 안전 영역 실전 예제
-description: nachocode 앱에서 --safe-area-* CSS 변수로 하단 고정 버튼, 풀스크린 비디오 플레이어, React 컴포넌트, 전체 레이아웃의 안전 영역을 처리하는 예제와, 적용 전 확인할 주의사항 및 기기에서 실제 값을 확인하는 방법을 안내합니다.
+description: nachocode 앱에서 --safe-area-* CSS 변수로 하단 고정 버튼, 풀스크린 비디오 플레이어, React 컴포넌트, 전체 레이아웃의 안전 영역을 처리하는 예제, 앱 버전·OS별로 CSS만으로 여백을 나누는 예제와, 적용 전 확인할 주의사항 및 기기에서 실제 값을 확인하는 방법을 안내합니다.
 keywords:
   [
     Safe Area,
@@ -12,6 +12,8 @@ keywords:
     풀스크린,
     React Safe Area,
     useSafeArea,
+    --current-app-version,
+    --current-device-os,
     원격 디버깅,
     --safe-area-bottom,
   ]
@@ -265,6 +267,46 @@ function App() {
 
 ---
 
+### 예제 5: 앱 버전·OS에 따라 안전 영역 다르게 적용 {#example-app-version-os}
+
+[앱 정보 CSS 변수](./safe-area-css-variables.md#app-info-variables)(`--current-app-version`, `--current-device-os`)와 CSS 스타일 쿼리를 사용하면 **JavaScript 없이** 앱 버전·OS별로 여백을 나눌 수 있습니다.
+
+**상황**
+
+- iOS 앱은 `1.3.0` 버전부터 상단 배경을 "**미사용**"으로 바꾸어, 헤더 배경이 상태 바 뒤까지 이어지도록 디자인을 변경했습니다.
+- Android 앱과 iOS `1.2.x` 이하 앱은 상단 배경 "**사용**"을 유지합니다. 아직 업데이트하지 않은 사용자도 같은 웹페이지를 엽니다.
+
+```css
+/* 기본: 상단 배경 "사용" (Android 전체, iOS 1.2.x 이하) → 앱이 상태 바를 비켜 줌 */
+.header {
+  position: sticky;
+  top: 0;
+  padding-top: 0;
+  background: #fff;
+  color: #191919;
+}
+
+/* iOS 1.3.0 이상: 상단 배경 "미사용" → 헤더 배경을 상태 바 뒤까지 잇고, 내용은 상태 바 아래로 */
+@container style(--current-device-os: ios) and
+  (style(--current-app-version: "1.3.0") or style(--current-app-version: "1.3.1")) {
+  .header {
+    padding-top: var(--safe-area-top, 0px);
+    background: #f96d32;
+    color: #fff;
+  }
+}
+```
+
+- 조건 안의 버전 목록은 **새 버전을 배포할 때마다 추가**합니다. 스타일 쿼리는 값이 정확히 같을 때만 일치합니다.
+- 앱 정보 변수가 없는 이전 앱소스 빌드와, 스타일 쿼리를 지원하지 않는 환경(Android System WebView 111 미만, iOS 18 미만)에서는 **기본 스타일**이 적용됩니다.
+- "1.3.0 이상"처럼 버전 범위로 나누거나 낮은 OS까지 정확히 구분해야 한다면 [JavaScript 대비 방법](./safe-area-css-variables.md#app-info-javascript)을 사용하세요.
+
+:::tip 여백만 다르다면
+모든 버전을 최신 앱소스로 빌드했고 **여백만 달라지는 경우**에는 조건 없이 `padding-top: var(--safe-area-top, 0px);`만 적용해도 됩니다. 상단 배경을 "사용"하는 앱에서는 값이 `0px`로 들어옵니다.
+:::
+
+---
+
 ## 주의사항 {#cautions}
 
 적용하기 전에 아래 내용을 확인하세요.
@@ -276,6 +318,7 @@ function App() {
 | **`--safe-area-*` 변수를 덮어쓰지 않았나요?** | `<html>`의 변수를 직접 설정하거나 `style` 속성 전체를 교체하지 마세요. ➡️ [변수를 덮어쓰지 마세요](./safe-area-css-variables.md#css-do-not-overwrite)                                          |
 | **Viewport 메타 태그가 있나요?**              | `<meta name="viewport" content="width=device-width, initial-scale=1.0" />`가 없으면 값이 축소되거나 왜곡될 수 있습니다.                                                                        |
 | **최신 앱소스로 빌드했나요?**                 | 겹치는 만큼만 값을 넣는 방식은 Android v2.0.2, iOS v2.0.1부터 적용됩니다. ➡️ [앱소스 버전별 차이](./safe-area-css-variables.md#css-app-source-version)                                         |
+| **스타일 쿼리의 기본 스타일을 정했나요?**     | `@container style(...)` 조건에 맞지 않는 이전 앱소스 빌드·낮은 OS에서는 기본 스타일이 적용됩니다. 기본 스타일을 이전 앱 기준으로 작성하세요. ➡️ [예제 5](#example-app-version-os)              |
 | **웹 브라우저에서도 열리는 페이지인가요?**    | 웹 브라우저에서는 변수가 주입되지 않으므로 `var()`의 두 번째 인자(대체 값)가 사용됩니다.                                                                                                       |
 
 ---

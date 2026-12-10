@@ -1,5 +1,5 @@
 ---
-sidebar_position: 2
+sidebar_position: 3
 sidebar_label: SDK로 조회하기
 pagination_label: 안전 영역 SDK로 조회하기
 description: nachocode SDK의 Nachocode.device.getSafeAreaInsets() 메서드로 기기의 안전 영역 값을 조회하는 방법과, 앱이 주입하는 --safe-area-* CSS 변수와의 차이를 안내합니다. SDK 값은 시스템 바 설정과 관계없이 기기 전체 값이므로 레이아웃 여백에 그대로 더하면 여백이 두 번 생길 수 있습니다.

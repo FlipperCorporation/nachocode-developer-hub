@@ -103,8 +103,13 @@ const sidebars: SidebarsConfig = {
     {
       type: 'category',
       label: '안전 영역',
-      link: { type: 'doc', id: 'guide/safe-area' },
+      link: {
+        type: 'generated-index',
+        title: '안전 영역 (Safe Area)',
+        slug: '/guide/safe-area',
+      },
       items: [
+        'guide/safe-area/safe-area-overview',
         'guide/safe-area/safe-area-css-variables',
         'guide/safe-area/safe-area-sdk',
         'guide/safe-area/safe-area-examples',
