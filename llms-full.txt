@@ -4891,13 +4891,13 @@ URL: https://developer.nachocode.io/docs/guide/sandbox/sandbox-debugging
 ---
 
 ---
-# 안전 영역 (Safe Area)
-URL: https://developer.nachocode.io/docs/guide/safe-area
-설명: nachocode 안전 영역 (Safe Area) 가이드는 iOS와 Android에서 디바이스 안전 영역을 처리하는 방법을 제공합니다. SDK 메서드와 CSS 변수를 활용한 구현 방법을 안내합니다.
+# 안전 영역 (Safe Area) 이해하기
+URL: https://developer.nachocode.io/docs/guide/safe-area/safe-area-overview
+설명: nachocode 안전 영역 (Safe Area) 가이드는 iOS와 Android에서 디바이스 안전 영역을 처리하는 방법을 제공합니다. 안전 영역의 개념과 nachocode 앱의 시스템 바 설정에 따라 웹 화면이 어디까지 그려지는지 설명하고, CSS 변수와 SDK 메서드 중 어떤 방식을 써야 하는지 안내합니다.
 
-# 안전 영역 (Safe Area)
+# 안전 영역 (Safe Area) 이해하기
 
-> 🔔 **최신화 일자:** 2026-07-01
+> 🔔 **최신화 일자:** 2026-12-11
 
 ## 안전 영역 (Safe Area) 이해하기 {#understand}
 
@@ -4905,11 +4905,11 @@ URL: https://developer.nachocode.io/docs/guide/safe-area
 
 최근 출시되는 스마트폰은 노치, 펀치홀, 다이나믹 아일랜드 등 다양한 형태의 디스플레이를 채택하고 있으며, 화면 상단과 하단에 시스템 UI 요소가 배치됩니다. 이러한 요소들로 인해 **앱의 중요한 콘텐츠나 UI가 가려질 수 있어**, 안전 영역을 고려한 레이아웃 설계가 필수적입니다.
 
-> [!TIP] 예시
-> 예를 들어, iPhone X 이상 기기에서는 상단의 노치와 하단의 홈 인디케이터가 존재합니다.
-> 앱을 풀스크린으로 사용할 경우 **안전 영역을 고려하지 않으면 중요한 버튼이나 텍스트가 노치나 홈 인디케이터에 가려져 사용자 경험이 저해**될 수 있습니다.
+[이미지: 안전 영역 (Safe Area) 개념 — iOS와 Android의 시스템 영역]
 
-안전 영역을 올바르게 처리하면 **모든 디바이스에서 일관되고 최적화된 사용자 경험**을 제공할 수 있으며, 앱의 UI가 시스템 요소에 의해 가려지지 않도록 보장할 수 있습니다.
+> [!TIP] 예시
+> 예를 들어, iPhone X 이상 기기에서는 상단의 노치(다이나믹 아일랜드)와 하단의 홈 인디케이터가 존재합니다.
+> 웹 화면이 이 영역까지 그려지는 경우 **안전 영역을 고려하지 않으면 중요한 버튼이나 텍스트가 가려져 사용자 경험이 저해**될 수 있습니다.
 
 ---
 
@@ -4919,30 +4919,21 @@ URL: https://developer.nachocode.io/docs/guide/safe-area
 
 iOS에서 Safe Area는 **UIView의 [safeAreaInsets](https://developer.apple.com/documentation/uikit/uiview/safeareainsets) 프로퍼티**를 통해 제공됩니다.
 
-#### Safe Area가 필요한 주요 iOS 디바이스 요소
-
 - **노치 (Notch)** : iPhone X 이상 기기의 상단 카메라 및 센서 영역
 - **다이나믹 아일랜드 (Dynamic Island)** : iPhone 14 Pro 이상 기기의 상단 인터랙티브 영역
 - **홈 인디케이터 (Home Indicator)** : iPhone X 이상 기기의 하단 제스처 바
 
-Apple은 개발자가 안전 영역을 벗어나지 않도록 레이아웃을 구성할 것을 강력히 권장합니다.
-
 > [!INFO] iOS Safe Area 공식 문서
 > ➡️ [**Apple Developer - Positioning content relative to the safe area**](https://developer.apple.com/documentation/uikit/positioning-content-relative-to-the-safe-area)
-
----
 
 ### Android의 Window Insets {#android-window-insets}
 
 Android에서는 **WindowInsets**를 통해 시스템 바와 디스플레이 컷아웃(노치, 펀치홀) 정보를 제공합니다.
 
-#### Safe Area가 필요한 주요 Android 디바이스 요소
-
 - **상태 바 (Status Bar)** : 화면 상단의 시간, 배터리, 네트워크 정보 표시 영역
-- **네비게이션 바 (Navigation Bar)** : 화면 하단의 뒤로 가기, 홈, 최근 앱 버튼 영역
+- **내비게이션 바 (Navigation Bar)** : 화면 하단의 뒤로 가기, 홈, 최근 앱 버튼 영역
+- **제스처 핸들 (Gesture Handle)** : 제스처 내비게이션을 사용하는 기기의 하단 가로 막대 영역
 - **디스플레이 컷아웃 (Display Cutout)** : 노치, 펀치홀 등 카메라 및 센서 영역
-
-Android는 **Edge-to-Edge 디스플레이**를 지원하며, 개발자는 [WindowInsets](https://developer.android.com/develop/ui/compose/system/insets?hl=ko)를 활용하여 시스템 UI와 겹치지 않도록 레이아웃을 조정해야 합니다.
 
 > [!INFO] Android Window Insets 공식 문서
 > ➡️ [**Android Developers - WindowInsets**](https://developer.android.com/develop/ui/compose/system/insets?hl=ko)
@@ -4951,131 +4942,135 @@ Android는 **Edge-to-Edge 디스플레이**를 지원하며, 개발자는 [Windo
 
 ## nachocode 앱의 시스템 바와 Safe Area {#nachocode-system-bar}
 
-nachocode로 생성한 앱은 기본적으로 **시스템 바** (상단 네비게이션 바)를 제공합니다.
-이 시스템 바는 자동으로 안전 영역을 고려하여 배치되므로, **기본 설정에서는 별도의 Safe Area 처리가 필요하지 않습니다.**
+nachocode 앱은 화면 위·아래의 시스템 영역에 **배경색을 칠할지**를 대시보드에서 정할 수 있습니다.
+이 설정에 따라 **웹 화면이 시스템 영역을 비켜서 그려질지, 시스템 영역 뒤까지 그려질지**가 달라지고, 웹에서 안전 영역을 처리해야 하는지도 달라집니다.
+
+### 상단 배경 {#top-background}
+
+- **사용** : 상태 바에 배경색이 칠해지고, 웹 화면은 **상태 바 아래**에서 시작합니다. 상단은 처리할 필요가 없습니다.
+- **미사용** : 웹 화면이 **상태 바 뒤까지** 그려집니다. 상단에 안전 영역만큼 여백이 필요합니다.
+
+[이미지: 상단 배경 설정에 따른 --safe-area-top 값]
+
+### 하단 배경 {#bottom-background}
+
+- **사용** : 하단 시스템 영역에 배경색이 칠해지고, 웹 화면은 **그 위**에서 끝납니다. 하단은 대부분 처리할 필요가 없습니다.
+- **미사용** : 웹 화면이 **홈 인디케이터·내비게이션 바 뒤까지** 그려집니다. 하단에 안전 영역만큼 여백이 필요합니다.
+
+[이미지: 하단 배경 설정에 따른 --safe-area-bottom 값]
+
+> [!TIP]
+> Android에서 **제스처 내비게이션**을 쓰는 기기는 하단 배경 설정과 관계없이 웹 화면이 제스처 핸들 자리까지 그려집니다.
+> 자세한 내용은 [CSS 변수로 처리하기 - Android 제스처 내비게이션](https://developer.nachocode.io/docs/guide/safe-area/safe-area-css-variables#android-gesture-navigation)을 참고하세요.
+
+### 설정 방법 {#system-bar-settings}
+
+1. [**나쵸코드 대시보드**](https://nachocode.io) 접속
+2. **앱 디자인** > **시스템 바** 메뉴로 이동
+3. **상단 바**의 **상단 배경**, **하단 바**의 **하단 배경**을 각각 "**사용**" 또는 "**미사용**"으로 선택
+4. 앱 빌드 및 배포
+
+> [!NOTE] 탭 바를 사용하는 앱
+> 탭 바를 사용하는 앱은 하단 배경이 고정됩니다. **Android는 항상 "사용"**, **iOS는 항상 "미사용"** 입니다.
 
 > [!INFO] 시스템 바 설정
 > nachocode 시스템 바에 대한 자세한 내용은 다음 링크에서 확인하세요.
 > ➡️ [**나쵸코드 사용자 가이드 - 시스템 바**](https://docs.nachocode.io/ko/articles/%EC%8B%9C%EC%8A%A4%ED%85%9C-%EB%B0%94-02dc2739)
 
-하지만 **풀스크린 앱**을 만들고자 할 때는 시스템 바를 비활성화할 수 있습니다.
-
-### 시스템 바 비활성화 방법
-
-1. [**나쵸코드 대시보드**](https://nachocode.io) 접속
-2. **앱 디자인** > **시스템 바** 메뉴로 이동
-3. 시스템 바를 "**미사용**"으로 체크
-4. 앱 빌드 및 배포
-
-> [!WARNING] 풀스크린 모드 사용 시 주의사항
-> 시스템 바를 비활성화하고 풀스크린 모드로 앱을 사용할 경우, **반드시 Safe Area Insets를 확인하여 UI 레이아웃을 조정**해야 합니다.
+> [!WARNING] 배경을 "미사용"으로 설정할 때
+> 웹 화면이 시스템 영역 뒤까지 그려지므로, **반드시 안전 영역 값을 적용하여 UI 레이아웃을 조정**해야 합니다.
 > 그렇지 않으면 중요한 콘텐츠가 노치, 홈 인디케이터, 시스템 바 등에 가려질 수 있습니다.
 
 ---
 
 ## nachocode에서 Safe Area 처리하기 {#implementation}
 
-nachocode는 **iOS와 Android 모두에서** 안전 영역을 쉽게 처리할 수 있도록 **두 가지 방식**을 제공합니다.
+nachocode는 **iOS와 Android 모두에서** 안전 영역을 처리할 수 있도록 **두 가지 방식**을 제공합니다.
 
-### 1. SDK 메서드를 통한 동적 할당 {#sdk-method}
+| 방식                                                           | 값의 기준                                                     | 권장 용도                            |
+| -------------------------------------------------------------- | ------------------------------------------------------------- | ------------------------------------ |
+| [**CSS 변수 (`--safe-area-*`)**](https://developer.nachocode.io/docs/guide/safe-area/safe-area-css-variables) | **웹 화면이 시스템 영역과 실제로 겹치는 만큼**만 들어갑니다.  | ✅ **레이아웃 여백 처리 (권장)**     |
+| [**SDK 메서드 (`getSafeAreaInsets()`)**](https://developer.nachocode.io/docs/guide/safe-area/safe-area-sdk)   | 앱 설정과 관계없이 **기기의 안전 영역 전체 값**을 돌려줍니다. | 기기 정보 확인 (레이아웃에는 비권장) |
 
-nachocode SDK의 [`Nachocode.device.getSafeAreaInsets()`](https://developer.nachocode.io/docs/sdk/namespaces/device#get-safe-area-insets) 메서드를 호출하여 **JavaScript로 Safe Area Insets 값을 동적으로 조회**하고 활용할 수 있습니다.
+> [!TIP] 권장 사항
+> 레이아웃 여백에는 **CSS 변수**를 사용하세요. 앱이 시스템 바 설정·기기·화면 방향에 맞는 값을 자동으로 넣어 주므로 **CSS 한 줄로 모든 경우를 처리**할 수 있습니다.
+>
+> ```css
+> .fixed-button {
+>   padding-bottom: calc(16px + var(--safe-area-bottom, 0px));
+> }
+> ```
+>
 
-- _since :_ [SDK v1.8.0]
-- _lastupdated :_ [SDK v1.10.5]
+### 이어서 읽기 {#next-steps}
 
-#### 지원 플랫폼 {#sdk-supported-platform}
-
-| 플랫폼                                                             | 지원 여부        |
-| ------------------------------------------------------------------ | ---------------- |
-| [이미지: Android] | ✅ 정상 동작     |
-| [이미지: iOS]           | ✅ 정상 동작     |
-| [이미지: Web]                                 | ❌ 지원하지 않음 |
-
-#### 사용 방법 {#sdk-how-to-use}
-
-```javascript
-// Safe Area Insets 조회
-const safeAreaInsets = await Nachocode.device.getSafeAreaInsets();
-
-if (!safeAreaInsets.isError) {
-  console.log(`Top: ${safeAreaInsets.top}px`);
-  console.log(`Bottom: ${safeAreaInsets.bottom}px`);
-  console.log(`Left: ${safeAreaInsets.left}px`);
-  console.log(`Right: ${safeAreaInsets.right}px`);
-} else {
-  console.error(`Safe Area Insets 조회 실패: ${safeAreaInsets.errorMessage}`);
-}
-```
-
-#### CSS 변수로 설정하여 활용
-
-```javascript
-// Safe Area Insets 정보를 CSS 변수로 설정하여 레이아웃에 활용
-async function applySafeAreaInsets() {
-  const safeAreaInsets = await Nachocode.device.getSafeAreaInsets();
-
-  if (!safeAreaInsets.isError) {
-    const root = document.documentElement;
-    root.style.setProperty('--safe-area-inset-top', `${safeAreaInsets.top}px`);
-    root.style.setProperty(
-      '--safe-area-inset-bottom',
-      `${safeAreaInsets.bottom}px`
-    );
-    root.style.setProperty(
-      '--safe-area-inset-left',
-      `${safeAreaInsets.left}px`
-    );
-    root.style.setProperty(
-      '--safe-area-inset-right',
-      `${safeAreaInsets.right}px`
-    );
-  }
-}
-
-// 앱 시작 시 호출
-applySafeAreaInsets();
-```
-
-```css
-/* CSS에서 사용 */
-.header {
-  padding-top: var(--safe-area-top, env(safe-area-inset-top, 0px));
-}
-
-.footer {
-  padding-bottom: var(--safe-area-bottom, env(safe-area-inset-bottom, 0px));
-}
-
-.content {
-  padding-left: var(--safe-area-left, env(safe-area-inset-left, 0px));
-  padding-right: var(--safe-area-right, env(safe-area-inset-right, 0px));
-}
-```
-
-> [!TIP] SDK 메서드 상세 정보
-> `getSafeAreaInsets()` 메서드에 대한 자세한 API 문서는 다음 링크에서 확인하세요.
-> ➡️ [**SDK 문서 - getSafeAreaInsets()**](https://developer.nachocode.io/docs/sdk/namespaces/device#get-safe-area-insets)
+| 문서                                                    | 내용                                                                                                                     |
+| ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| [**CSS 변수로 처리하기**](https://developer.nachocode.io/docs/guide/safe-area/safe-area-css-variables) | `--safe-area-*` 변수 목록, 설정·제스처 내비게이션·가로 모드별 값, 적용 방법, 앱 버전·OS별로 스타일을 나누는 앱 정보 변수 |
+| [**SDK로 조회하기**](https://developer.nachocode.io/docs/guide/safe-area/safe-area-sdk)                | `getSafeAreaInsets()` 사용법과 CSS 변수와의 차이                                                                         |
+| [**실전 예제**](https://developer.nachocode.io/docs/guide/safe-area/safe-area-examples)                | 하단 고정 버튼, 풀스크린 비디오, React, 전체 레이아웃, 앱 버전·OS별 적용 예제와 주의사항·테스트 방법                     |
 
 ---
 
-### 2. Native Layer에서 자동 주입되는 CSS 변수 {#css-variables}
+## 릴리즈 정보 {#releases}
 
-nachocode 앱은 **Native Layer에서 Safe Area Insets 값을 자동으로 CSS 변수로 주입**합니다.
-별도의 SDK 호출 없이 **CSS에서 바로 활용**할 수 있어 간편하게 활용할 수 있습니다.
+### SDK
+
+- **`getSafeAreaInsets()` iOS 지원**: [SDK v1.8.0]
+- **`getSafeAreaInsets()` Android 지원 추가**: [SDK v1.10.5]
+
+### App Source
+
+- **CSS 변수 자동 주입**: [Android v1.10.12] [iOS v1.10.12]
+- **겹치는 만큼만 값 전달, 앱 정보 CSS 변수 추가**: [Android v2.0.2] [iOS v2.0.1]
+- **화면 회전 후 재계산**: [iOS v2.0.1]
+- **제스처 핸들을 안전 영역으로 처리**: [Android v2.0.2]
+
+---
+
+> [!TIP] 기술 지원
+> nachocode 팀은 여러분의 성공적인 프로젝트 구현을 위해 항상 도움을 준비하고 있습니다.
+> Safe Area 처리와 관련된 기술적인 질문이나 피드백이 있다면 언제든지 [**support@nachocode.io**](mailto:support@nachocode.io)에 **이메일**을 보내주세요.
+
+---
+# 안전 영역 CSS 변수로 처리하기
+URL: https://developer.nachocode.io/docs/guide/safe-area/safe-area-css-variables
+설명: nachocode 앱이 웹페이지에 자동으로 주입하는 --safe-area-* CSS 변수의 값이 시스템 바 설정, Android 제스처 내비게이션, 가로 모드에 따라 어떻게 정해지는지 설명하고, CSS로 안전 영역을 적용하는 방법과, 앱 버전·OS를 담은 --current-app-version, --current-device-os 변수로 JavaScript 없이 버전·OS별 스타일을 나누는 방법을 안내합니다.
+
+# 안전 영역 CSS 변수로 처리하기
+
+> 🔔 **최신화 일자:** 2026-12-11
+
+nachocode 앱은 **Native Layer에서 Safe Area 값을 자동으로 CSS 변수로 주입**합니다.
+별도의 SDK 호출 없이 **CSS에서 바로 활용**할 수 있어, 안전 영역을 처리할 때 가장 먼저 권장하는 방식입니다.
+
+> [!TIP] 먼저 읽어보세요
+> 시스템 바 설정에 따라 웹 화면이 어디까지 그려지는지는 [**안전 영역 이해하기**](https://developer.nachocode.io/docs/guide/safe-area/safe-area-overview#nachocode-system-bar)에서 설명합니다.
+
+---
+
+## 제공되는 CSS 변수 {#css-variables}
 
 - _since :_ [Android v1.10.12] [iOS v1.10.12]
+- _lastupdated :_ [Android v2.0.2] [iOS v2.0.1]
 
-#### 제공되는 CSS 변수
+앱은 웹페이지의 루트 요소(`<html>`)에 다음 CSS 변수를 주입합니다.
 
-nachocode 앱은 네이티브 레이어에서 다음 CSS 변수를 자동으로 주입합니다.
+| 변수                    | 설명                                         | 예시 값           |
+| ----------------------- | -------------------------------------------- | ----------------- |
+| `--safe-area-top`       | 상단에서 웹 화면이 시스템 영역과 겹치는 높이 | `59px`            |
+| `--safe-area-right`     | 우측에서 웹 화면이 시스템 영역과 겹치는 너비 | `0px`             |
+| `--safe-area-bottom`    | 하단에서 웹 화면이 시스템 영역과 겹치는 높이 | `34px`            |
+| `--safe-area-left`      | 좌측에서 웹 화면이 시스템 영역과 겹치는 너비 | `0px`             |
+| `--current-app-version` | 설치된 앱의 버전 (따옴표가 포함된 문자열)    | `"1.0.0"`         |
+| `--current-device-os`   | 기기 OS 구분 값                              | `android` / `ios` |
 
-- `--safe-area-top` : 상단 Safe Area (px)
-- `--safe-area-right` : 우측 Safe Area (px)
-- `--safe-area-bottom` : 하단 Safe Area (px)
-- `--safe-area-left` : 좌측 Safe Area (px)
+> [!INFO] 앱 정보 CSS 변수
+> `--current-app-version`, `--current-device-os`는 CSS만으로 앱 버전·OS를 구분할 때 사용합니다.
+>
+> ➡️ [앱 정보 CSS 변수](#app-info-variables)
 
-#### 지원 플랫폼 {#css-supported-platform}
+### 지원 플랫폼 {#css-supported-platform}
 
 | 플랫폼                                                             | 지원 여부        |
 | ------------------------------------------------------------------ | ---------------- |
@@ -5083,9 +5078,68 @@ nachocode 앱은 네이티브 레이어에서 다음 CSS 변수를 자동으로 
 | [이미지: iOS]           | ✅ 정상 동작     |
 | [이미지: Web]                                 | ❌ 지원하지 않음 |
 
-#### 사용 방법 {#css-how-to-use}
+웹 브라우저에서는 변수가 주입되지 않으므로, `var()`의 두 번째 인자(대체 값)가 사용됩니다.
 
-CSS에서 바로 변수를 활용할 수 있습니다.
+---
+
+## 값이 정해지는 방식 {#css-values}
+
+`--safe-area-*` 변수에는 **웹 화면이 시스템 영역과 실제로 겹치는 방향에만 값**이 들어가고, **겹치지 않는 방향은 `0px`** 이 들어갑니다.
+앱이 이미 시스템 영역을 비켜서 웹 화면을 배치한 방향에 여백을 또 주면 빈 공간이 두 번 생기기 때문입니다.
+
+| 대시보드 설정 (상단 배경 / 하단 배경) | `--safe-area-top` | `--safe-area-bottom`           |
+| ------------------------------------- | ----------------- | ------------------------------ |
+| 사용 / 사용                           | `0px`             | `0px` 또는 겹친 만큼의 작은 값 |
+| 미사용 / 사용                         | 상태 바 높이      | `0px` 또는 겹친 만큼의 작은 값 |
+| 사용 / 미사용                         | `0px`             | 하단 시스템 영역 높이          |
+| 미사용 / 미사용                       | 상태 바 높이      | 하단 시스템 영역 높이          |
+
+설정별로 웹 화면이 그려지는 모습은 [**안전 영역 이해하기 - 시스템 바와 Safe Area**](https://developer.nachocode.io/docs/guide/safe-area/safe-area-overview#nachocode-system-bar)의 그림을 참고하세요.
+
+> [!INFO] 하단 배경을 사용해도 `0px`이 아닌 값이 들어오는 경우가 있습니다.
+>
+> - **iOS** : 하단 배경 영역이 홈 인디케이터 영역보다 조금 낮게 잡혀 있어, 웹 화면이 겹치는 만큼(ex. `10px`)이 전달됩니다.
+> - **Android** : 제스처 내비게이션을 쓰는 기기는 제스처 핸들 높이가 전달됩니다.
+>
+> 따라서 **설정과 관계없이 하단 고정 요소에는 항상 `--safe-area-bottom`을 적용**해 두는 것이 안전합니다.
+> 필요 없는 경우에는 `0px`이 들어오므로 레이아웃이 달라지지 않습니다.
+
+### Android 제스처 내비게이션 {#android-gesture-navigation}
+
+Android 기기의 내비게이션 방식은 사용자가 기기 설정에서 선택합니다.
+
+- **3버튼 내비게이션** : 하단에 뒤로 가기·홈·최근 앱 버튼 줄이 있습니다. 하단 배경을 "사용"하면 웹 화면이 버튼 줄 위에서 끝나고 `--safe-area-bottom`은 `0px`입니다.
+- **제스처 내비게이션** : 하단에 얇은 핸들만 있습니다. 이 자리는 누르는 버튼이 없는 **안전 영역**(iOS의 홈 인디케이터와 같은 개념)으로 취급되어, **하단 배경 설정과 관계없이 웹 화면이 핸들 자리까지 그려지고** 핸들 높이가 `--safe-area-bottom`으로 전달됩니다.
+
+[이미지: Android 제스처 내비게이션의 --safe-area-bottom 값]
+
+### 가로 모드 {#landscape}
+
+화면을 회전하면 **회전이 끝난 뒤의 화면을 기준으로** 값을 다시 계산하여 주입합니다.
+
+- **iOS** : 가로 모드에서는 다이나믹 아일랜드(노치)와 홈 인디케이터가 있는 방향에 따라 `--safe-area-left` / `--safe-area-right` / `--safe-area-bottom`에 값이 들어갑니다.
+- **Android** : 컷아웃이나 내비게이션 바가 옆으로 가면 앱이 웹 화면을 그만큼 비켜서 배치하므로 `--safe-area-left` / `--safe-area-right`는 항상 `0px`입니다. 상태 바와 제스처 핸들은 가로 모드에서도 위·아래에 있어 `--safe-area-top` / `--safe-area-bottom`에 값이 들어갑니다.
+
+[이미지: 가로 모드의 --safe-area-* 값]
+
+### 값이 갱신되는 시점 {#css-update-timing}
+
+앱은 다음 시점마다 `<html>` 요소의 CSS 변수를 다시 설정합니다.
+
+- 페이지 로드가 시작될 때와 완료될 때
+- 시스템 바가 나타나거나 숨겨질 때
+- 화면 회전이 끝났을 때
+
+CSS에서 `var()`로 사용하면 값이 바뀔 때 레이아웃에 자동으로 반영됩니다. JavaScript에서 값을 읽어 쓰는 경우에는 [값의 변화를 감지](https://developer.nachocode.io/docs/guide/safe-area/safe-area-examples#example-react)하여 다시 읽어야 합니다.
+
+> [!INFO] 내부 브라우저
+> 앱 안에서 열리는 내부 브라우저는 웹 화면이 시스템 영역과 겹치지 않으므로 `--safe-area-*` 값이 모두 `0px`입니다.
+
+---
+
+## 사용 방법 {#css-how-to-use}
+
+여백이 필요한 요소에 `var(--safe-area-*)`를 적용합니다. 두 번째 인자는 **변수가 없을 때(일반 웹 브라우저 등) 대신 쓰일 값**입니다.
 
 ```css
 /* 헤더에 상단 Safe Area 적용 */
@@ -5105,57 +5159,311 @@ CSS에서 바로 변수를 활용할 수 있습니다.
   padding-left: var(--safe-area-left, env(safe-area-inset-left, 0px));
   padding-right: var(--safe-area-right, env(safe-area-inset-right, 0px));
 }
-
-/* 모든 안전 영역을 한번에 적용 */
-.fullscreen-content {
-  padding-top: var(--safe-area-top, env(safe-area-inset-top, 0px));
-  padding-right: var(--safe-area-right, env(safe-area-inset-right, 0px));
-  padding-bottom: var(--safe-area-bottom, env(safe-area-inset-bottom, 0px));
-  padding-left: var(--safe-area-left, env(safe-area-inset-left, 0px));
-}
 ```
 
-> [!TIP] 권장 사항
-> CSS 변수 방식은 **별도의 JavaScript 코드 없이 CSS만으로 안전 영역을 처리**할 수 있어 가장 간편합니다.
-> 풀스크린 앱을 개발할 때는 이 방식을 우선적으로 사용하는 것을 권장합니다.
-
----
-
-## 실전 활용 예제 {#examples}
-
-### 예제 1: 풀스크린 비디오 플레이어 {#example-video}
-
-풀스크린 비디오 플레이어를 구현할 때 컨트롤 버튼이 노치나 홈 인디케이터에 가려지지 않도록 처리
-
-```css
-.video-container {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  background: black;
-}
-
-.video-controls {
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  /* 하단 Safe Area만큼 여백 추가 */
-  padding-bottom: var(--safe-area-bottom, env(safe-area-inset-bottom, 0px));
-  background: rgba(0, 0, 0, 0.5);
-}
-```
-
----
-
-### 예제 2: 하단 고정 버튼 {#example-fixed-button}
-
-화면 하단에 고정된 액션 버튼이 홈 인디케이터에 가려지지 않도록 처리
+기존 여백에 안전 영역을 더하려면 `calc()`를 사용합니다.
 
 ```css
 .fixed-button {
+  /* 기본 여백 16px + 하단 안전 영역 */
+  padding-bottom: calc(16px + var(--safe-area-bottom, 0px));
+}
+```
+
+[이미지: 하단 고정 버튼에 --safe-area-bottom 적용하기]
+
+> [!INFO] env() 대체 값
+> `env(safe-area-inset-*)`는 iOS Safari 등 일반 모바일 브라우저가 제공하는 값으로, `<meta name="viewport">`에 `viewport-fit=cover`가 있어야 값이 들어옵니다.
+> nachocode 앱 안에서는 앱이 주입한 `--safe-area-*` 값이 우선 사용됩니다. 같은 페이지를 일반 브라우저에서 열 일이 없다면 `var(--safe-area-bottom, 0px)`처럼 `0px`을 대체 값으로 써도 됩니다.
+
+더 많은 활용 방법은 [**실전 예제**](https://developer.nachocode.io/docs/guide/safe-area/safe-area-examples)를 참고하세요.
+
+---
+
+## 앱 정보 CSS 변수 {#app-info-variables}
+
+- _since :_ [Android v2.0.2] [iOS v2.0.1]
+
+안전 영역 변수와 같은 시점에 **앱 버전**과 **기기 OS**를 담은 CSS 변수도 함께 주입됩니다.
+이 변수는 **JavaScript를 거치지 않고 CSS만으로 앱 버전이나 OS를 구분**하여, 안전 영역 여백 등의 스타일을 다르게 적용할 수 있도록 제공됩니다.
+
+| 변수                    | 값                                                                                                |
+| ----------------------- | ------------------------------------------------------------------------------------------------- |
+| `--current-app-version` | 설치된 앱의 버전 (대시보드에서 빌드한 앱 버전). **따옴표가 포함된 문자열**입니다. (ex. `"1.0.0"`) |
+| `--current-device-os`   | `android` 또는 `ios`                                                                              |
+
+### 이런 경우에 활용하세요 {#app-info-use-cases}
+
+- **앱 버전에 따라 시스템 바 설정이 달라진 경우**
+  ex. `1.2.0` 버전까지는 상단 배경을 "사용"하다가 `1.3.0` 버전부터 "미사용"으로 바꾸었다면, 아직 업데이트하지 않은 사용자의 이전 버전 앱과 새 버전 앱이 같은 웹페이지를 엽니다. 이때 **새 버전 앱에서만** 헤더에 상단 안전 영역을 적용해야 합니다.
+- **Android와 iOS의 시스템 바 설정이 다른 경우**
+  ex. Android는 상단 배경을 "사용"하고 iOS는 "미사용"으로 설정했다면, **iOS에서만** 헤더가 상태 바 뒤까지 이어지도록 디자인을 다르게 둘 수 있습니다.
+
+> [!TIP] `--safe-area-*` 변수만으로 충분한 경우
+> 최신 앱소스로 빌드한 앱끼리는 `--safe-area-*` 값이 설정에 맞게 `0px` 또는 겹치는 높이로 들어오므로, 여백만 다르다면 `var(--safe-area-*)`를 그대로 써도 됩니다.
+>
+> 앱 정보 변수는 **이전 앱소스로 빌드되어 기기 값이 그대로 들어오는 버전이 남아 있을 때**, 또는 **여백 외의 디자인(헤더 배경, 높이 등)까지 버전·OS별로 다르게 둘 때** 활용하세요.
+>
+> ➡️ [앱소스 버전에 따른 차이](#css-app-source-version)
+
+### CSS 스타일 쿼리로 구분하기 {#app-info-style-queries}
+
+CSS의 **스타일 쿼리**(`@container style(...)`)를 사용하면 변수 값에 따라 스타일을 나눌 수 있습니다.
+
+#### OS별로 다르게 적용 {#app-info-by-os}
+
+```css
+/* 기본 (Android): 상단 배경 "사용" → 앱이 상태 바를 비켜 주므로 여백 없음 */
+.header {
+  padding-top: 0;
+  background: #fff;
+}
+
+/* iOS: 상단 배경 "미사용" → 헤더 배경을 상태 바 뒤까지 잇고, 내용은 상태 바 아래로 */
+@container style(--current-device-os: ios) {
+  .header {
+    padding-top: var(--safe-area-top, 0px);
+    background: #f96d32;
+  }
+}
+```
+
+#### 앱 버전별로 다르게 적용 {#app-info-by-version}
+
+```css
+/* 기본: 이전 버전 앱 (상단 배경 "사용") */
+.header {
+  padding-top: 0;
+}
+
+/* 1.3.0 버전부터 상단 배경 "미사용" → 상단 안전 영역 적용 */
+@container style(--current-app-version: "1.3.0") or
+  style(--current-app-version: "1.3.1") {
+  .header {
+    padding-top: var(--safe-area-top, 0px);
+  }
+}
+```
+
+> [!INFO] 스타일 쿼리 작성 규칙
+>
+> - **`<html>`이 아닌 하위 요소**(`body` 포함)에 적용됩니다. 조건은 요소의 부모가 가진 변수 값으로 판단하는데, 앱은 변수를 `<html>`에 넣고 하위 요소가 이를 물려받기 때문입니다.
+> - `--current-app-version`은 큰따옴표가 포함된 문자열이므로 조건에도 **큰따옴표를 붙여** `"1.3.0"`처럼 씁니다. 작은따옴표(`'1.3.0'`)로 쓰면 일치하지 않습니다. `--current-device-os`는 따옴표 없이 `ios`, `android`로 씁니다.
+> - **값이 정확히 같을 때만** 일치합니다. "1.3.0 이상"처럼 크기를 비교할 수 없으므로, 여러 버전은 `or`로 나열합니다.
+> - 앱 정보 변수가 없는 **이전 앱소스로 빌드된 앱은 어떤 조건에도 일치하지 않습니다.** 기본 스타일을 이전 앱 기준으로 작성하고, 새 버전용 스타일을 조건 안에 작성하세요.
+>
+
+> [!WARNING] 지원 환경
+> 스타일 쿼리는 **Android System WebView 111 이상**, **iOS 18 이상**에서 동작합니다. 이보다 낮은 환경에서는 조건이 무시되어 **기본 스타일만 적용**됩니다.
+> 낮은 OS 사용자까지 정확히 구분해야 한다면 아래의 [JavaScript 대비 방법](#app-info-javascript)을 함께 사용하세요.
+
+### 지원하지 않는 환경 대비 (JavaScript) {#app-info-javascript}
+
+변수 값을 읽어 `<html>`에 `data-*` 속성으로 옮겨 두면, 모든 환경에서 속성 선택자로 구분할 수 있습니다. JavaScript에서는 "1.3.0 이상"처럼 **버전 크기 비교**도 할 수 있습니다.
+
+```javascript
+function compareVersion(a, b) {
+  const pa = a.split('.').map(Number);
+  const pb = b.split('.').map(Number);
+  for (let i = 0; i < Math.max(pa.length, pb.length); i++) {
+    const diff = (pa[i] || 0) - (pb[i] || 0);
+    if (diff !== 0) return diff;
+  }
+  return 0;
+}
+
+function syncAppInfo() {
+  const root = document.documentElement;
+  const style = getComputedStyle(root);
+  // "1.3.0" 처럼 따옴표가 포함되어 있으므로 제거합니다.
+  const version = style
+    .getPropertyValue('--current-app-version')
+    .trim()
+    .replace(/^["']|["']$/g, '');
+  const os = style.getPropertyValue('--current-device-os').trim();
+
+  if (os) root.dataset.os = os;
+  if (version) {
+    root.dataset.topOverlay =
+      compareVersion(version, '1.3.0') >= 0 ? 'true' : 'false';
+  }
+}
+
+// 앱이 페이지 로드 시점에 변수를 주입하므로, <html>의 style 변경을 감지하여 다시 읽습니다.
+new MutationObserver(syncAppInfo).observe(document.documentElement, {
+  attributes: true,
+  attributeFilter: ['style'],
+});
+syncAppInfo();
+```
+
+```css
+html[data-os='ios'] .header {
+  background: #f96d32;
+}
+
+html[data-top-overlay='true'] .header {
+  padding-top: var(--safe-area-top, 0px);
+}
+```
+
+### 앱 버전 표시하기 {#app-info-display}
+
+`--current-app-version`은 문자열이므로 `content` 속성으로 화면에 바로 표시할 수도 있습니다.
+
+```css
+/* 설정 화면 하단에 앱 버전 표시 */
+.app-version::after {
+  content: 'v' var(--current-app-version, '');
+}
+```
+
+> [!INFO]
+>
+> - 변수는 페이지 로드가 시작·완료될 때 주입됩니다. 주입 전이나 일반 웹 브라우저에서는 변수가 없으므로 **기본 스타일**이 적용됩니다.
+> - SDK를 사용 중이라면 [`Nachocode.app.getCurrentAppVersion()`](https://developer.nachocode.io/docs/sdk/namespaces/app#get-current-app-version)으로도 앱 버전을 조회할 수 있습니다.
+>
+
+---
+
+## 주의사항 {#css-cautions}
+
+### 단위는 픽셀(px) {#css-unit}
+
+Safe Area 값은 **픽셀(px) 단위**로 제공됩니다.
+iOS의 포인트(pt), Android의 dp 값을 그대로 CSS 픽셀로 쓸 수 있도록 변환되어 있으므로, 별도의 변환 없이 사용하면 됩니다.
+
+> [!WARNING] 주의
+>
+> 값을 `px`로 그대로 쓰기 위해서는 반드시 올바른 **Viewport 메타 태그**가 설정되어 있어야 합니다.
+>
+> ```html
+> <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+> ```
+>
+> 이 태그가 누락되면 크기가 축소되거나 왜곡될 수 있습니다.
+>
+
+### 변수를 덮어쓰지 마세요 {#css-do-not-overwrite}
+
+- `<html>` 요소의 `--safe-area-*` 변수를 **직접 덮어쓰지** 마세요. 앱이 페이지 로드·회전 시점마다 값을 다시 주입하므로 덮어쓴 값은 유지되지 않습니다.
+- `document.documentElement.style.cssText = ...`처럼 `<html>`의 `style` 속성 전체를 교체하면 주입된 변수도 지워집니다. 개별 속성만 변경하세요.
+
+### 앱소스 버전에 따라 값의 기준이 다릅니다 {#css-app-source-version}
+
+"겹칠 때만 값을 넣는" 방식은 **Android 앱소스 v2.0.2**, **iOS 앱소스 v2.0.1**부터 적용됩니다.
+
+| 앱소스 버전                      | `--safe-area-*` 값                                                    |
+| -------------------------------- | --------------------------------------------------------------------- |
+| Android v2.0.2 / iOS v2.0.1 이상 | 웹 화면이 시스템 영역과 **실제로 겹치는 만큼**만 들어갑니다.          |
+| 그 이전 버전                     | 웹 화면과 겹치는지와 관계없이 **기기의 시스템 영역 값**이 들어갑니다. |
+
+이전 버전 앱에서는 배경을 "사용"하는 방향에도 값이 들어가 여백이 두 번 생길 수 있었습니다. 최신 앱소스로 다시 빌드하면 위의 문제 없이 같은 CSS를 그대로 사용할 수 있습니다.
+
+> [!INFO] 업데이트 적용
+> [**나쵸코드 대시보드**](https://nachocode.io/?utm_source=docs&utm_medium=documentation&utm_campaign=devguide) > **앱 빌드** > **Android 앱 빌드** 또는 **iOS 앱 빌드** > **새 버전 만들기**
+
+---
+# 안전 영역 SDK로 조회하기
+URL: https://developer.nachocode.io/docs/guide/safe-area/safe-area-sdk
+설명: nachocode SDK의 Nachocode.device.getSafeAreaInsets() 메서드로 기기의 안전 영역 값을 조회하는 방법과, 앱이 주입하는 --safe-area-* CSS 변수와의 차이를 안내합니다. SDK 값은 시스템 바 설정과 관계없이 기기 전체 값이므로 레이아웃 여백에 그대로 더하면 여백이 두 번 생길 수 있습니다.
+
+# 안전 영역 SDK로 조회하기
+
+> 🔔 **최신화 일자:** 2026-12-11
+
+## SDK 메서드를 통한 조회 {#sdk-method}
+
+nachocode SDK의 [`Nachocode.device.getSafeAreaInsets()`](https://developer.nachocode.io/docs/sdk/namespaces/device#get-safe-area-insets) 메서드를 호출하여 **JavaScript로 기기의 Safe Area Insets 값을 조회**할 수 있습니다.
+
+- _since :_ [SDK v1.8.0]
+- _lastupdated :_ [SDK v1.10.5]
+
+### 지원 플랫폼 {#sdk-supported-platform}
+
+| 플랫폼                                                             | 지원 여부        |
+| ------------------------------------------------------------------ | ---------------- |
+| [이미지: Android] | ✅ 정상 동작     |
+| [이미지: iOS]           | ✅ 정상 동작     |
+| [이미지: Web]                                 | ❌ 지원하지 않음 |
+
+### 사용 방법 {#sdk-how-to-use}
+
+```javascript
+// 네이티브 앱 환경에서만 호출합니다.
+if (Nachocode.env.isApp()) {
+  const safeAreaInsets = await Nachocode.device.getSafeAreaInsets();
+
+  if (!safeAreaInsets.isError) {
+    console.log(`Top: ${safeAreaInsets.top}px`);
+    console.log(`Bottom: ${safeAreaInsets.bottom}px`);
+    console.log(`Left: ${safeAreaInsets.left}px`);
+    console.log(`Right: ${safeAreaInsets.right}px`);
+  } else {
+    console.error(`Safe Area Insets 조회 실패: ${safeAreaInsets.errorMessage}`);
+  }
+}
+```
+
+> [!TIP] SDK 메서드 상세 정보
+> `getSafeAreaInsets()` 메서드에 대한 자세한 API 문서는 다음 링크에서 확인하세요.
+> ➡️ [**SDK 문서 - getSafeAreaInsets()**](https://developer.nachocode.io/docs/sdk/namespaces/device#get-safe-area-insets)
+
+---
+
+## CSS 변수와의 차이 {#sdk-vs-css}
+
+`getSafeAreaInsets()`는 **시스템 바 배경 설정과 관계없이 기기의 안전 영역 전체 값**을 돌려줍니다.
+반면 [CSS 변수](https://developer.nachocode.io/docs/guide/safe-area/safe-area-css-variables#css-values)에는 **웹 화면이 시스템 영역과 실제로 겹치는 만큼**만 들어갑니다.
+
+| 구분                             | 하단 배경 "사용" (웹 화면이 내비게이션 바 위에서 끝남) | 하단 배경 "미사용" (웹 화면이 내비게이션 바 뒤까지) |
+| -------------------------------- | ------------------------------------------------------ | --------------------------------------------------- |
+| `--safe-area-bottom`             | `0px`                                                  | `48px`                                              |
+| `getSafeAreaInsets()`의 `bottom` | `48`                                                   | `48`                                                |
+
+예를 들어 하단 배경을 "사용"하는 앱에서 SDK의 `bottom` 값을 레이아웃 여백에 그대로 더하면, 이미 비켜 있는 내비게이션 바 위에 **빈 공간이 한 번 더** 생깁니다.
+
+[이미지: SDK 값을 그대로 더하면 여백이 두 번 생기는 경우]
+
+> [!WARNING] 레이아웃 여백에는 CSS 변수를 사용하세요
+> SDK 값은 기기의 안전 영역 크기 자체가 필요할 때(ex. 기기 정보 수집, 화면 크기 계산) 사용하고, 레이아웃 여백에는 [CSS 변수](https://developer.nachocode.io/docs/guide/safe-area/safe-area-css-variables)를 사용하세요.
+> JavaScript에서 숫자 값이 필요하다면 SDK 대신 CSS 변수를 읽는 방법을 권장합니다. ➡️ [실전 예제 - React에서 Safe Area 적용](https://developer.nachocode.io/docs/guide/safe-area/safe-area-examples#example-react)
+
+> [!CAUTION] `--safe-area-*` 변수를 덮어쓰지 마세요
+> SDK로 조회한 값을 CSS 변수로 쓰고 싶다면 `--device-safe-area-bottom`처럼 **다른 이름**을 사용하세요.
+> `--safe-area-*` 이름으로 설정하면 앱이 주입한 값을 덮어써 "빈 공간이 두 번 생기는" 문제가 생기고, 앱이 값을 다시 주입할 때 덮어쓴 값도 사라집니다.
+>
+> ```javascript
+> const insets = await Nachocode.device.getSafeAreaInsets();
+> if (!insets.isError) {
+>   const root = document.documentElement;
+>   root.style.setProperty('--device-safe-area-top', `${insets.top}px`);
+>   root.style.setProperty('--device-safe-area-bottom', `${insets.bottom}px`);
+> }
+> ```
+>
+
+---
+# 안전 영역 실전 예제
+URL: https://developer.nachocode.io/docs/guide/safe-area/safe-area-examples
+설명: nachocode 앱에서 --safe-area-* CSS 변수로 하단 고정 버튼, 풀스크린 비디오 플레이어, React 컴포넌트, 전체 레이아웃의 안전 영역을 처리하는 예제, 앱 버전·OS별로 CSS만으로 여백을 나누는 예제와, 적용 전 확인할 주의사항 및 기기에서 실제 값을 확인하는 방법을 안내합니다.
+
+# 안전 영역 실전 예제
+
+> 🔔 **최신화 일자:** 2026-12-11
+
+## 실전 활용 예제 {#examples}
+
+아래 예제는 모두 앱이 주입하는 [`--safe-area-*` CSS 변수](https://developer.nachocode.io/docs/guide/safe-area/safe-area-css-variables)를 사용합니다.
+시스템 바 배경을 "사용"하든 "미사용"하든 **같은 코드로 동작**합니다. (겹치지 않는 방향은 `0px`)
+
+### 예제 1: 하단 고정 버튼 {#example-fixed-button}
+
+화면 하단에 고정된 액션 버튼이 홈 인디케이터나 제스처 핸들에 가려지지 않도록 처리합니다.
+버튼 영역의 배경은 화면 끝까지 채우고, 버튼은 안전 영역 위에 놓이도록 `padding-bottom`에 안전 영역을 더합니다.
+
+```css
+.fixed-button-bar {
   position: fixed;
   bottom: 0;
   left: 0;
@@ -5165,53 +5473,121 @@ CSS에서 바로 변수를 활용할 수 있습니다.
   padding-bottom: calc(
     16px + var(--safe-area-bottom, env(safe-area-inset-bottom, 0px))
   );
-  background: #007aff;
-  color: white;
+  background: #fff;
+  border-top: 1px solid #eee;
+}
+
+.fixed-button-bar button {
+  width: 100%;
+  height: 48px;
+  border-radius: 12px;
+  background: #f96d32;
+  color: #fff;
+}
+
+/* 고정 바에 가려지지 않도록 본문 아래에도 같은 만큼 여백 */
+.page {
+  padding-bottom: calc(
+    80px + var(--safe-area-bottom, env(safe-area-inset-bottom, 0px))
+  );
+}
+```
+
+[이미지: 하단 고정 버튼에 --safe-area-bottom 적용하기]
+
+---
+
+### 예제 2: 풀스크린 비디오 플레이어 {#example-video}
+
+풀스크린 비디오 플레이어를 구현할 때 컨트롤 버튼이 노치나 홈 인디케이터에 가려지지 않도록 처리합니다.
+가로 모드에서는 좌우에도 값이 들어오므로 좌우 여백도 함께 적용합니다.
+
+```css
+.video-container {
+  position: fixed;
+  inset: 0;
+  background: black;
+}
+
+.video-controls {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  /* 하단·좌우 Safe Area만큼 여백 추가 (가로 모드 포함) */
+  padding-bottom: var(--safe-area-bottom, env(safe-area-inset-bottom, 0px));
+  padding-left: var(--safe-area-left, env(safe-area-inset-left, 0px));
+  padding-right: var(--safe-area-right, env(safe-area-inset-right, 0px));
+  background: rgba(0, 0, 0, 0.5);
 }
 ```
 
 ---
 
-### 예제 3: React에서 동적으로 Safe Area 적용 {#example-react}
+### 예제 3: React에서 Safe Area 적용 {#example-react}
 
-React 환경에서 SDK를 활용하여 안전 영역을 동적으로 적용
+React에서도 **스타일에 CSS 변수를 그대로 사용**하는 것이 가장 간단합니다.
 
-```javascript
-import { useEffect, useState } from 'react';
-
-function App() {
-  const [safeArea, setSafeArea] = useState({
-    top: 0,
-    bottom: 0,
-    left: 0,
-    right: 0,
-  });
-
-  useEffect(() => {
-    async function loadSafeArea() {
-      if (window.Nachocode && window.Nachocode.env.isApp()) {
-        const result = await window.Nachocode.device.getSafeAreaInsets();
-        if (!result.isError) {
-          setSafeArea(result);
-        }
-      }
-    }
-    loadSafeArea();
-  }, []);
-
+```jsx
+function BottomActionBar({ children }) {
   return (
     <div
       style={{
-        paddingTop: `${safeArea.top}px`,
-        paddingBottom: `${safeArea.bottom}px`,
-        paddingLeft: `${safeArea.left}px`,
-        paddingRight: `${safeArea.right}px`,
+        position: 'fixed',
+        left: 0,
+        right: 0,
+        bottom: 0,
+        padding: 16,
+        paddingBottom: 'calc(16px + var(--safe-area-bottom, 0px))',
       }}
     >
-      <h1>풀스크린 앱</h1>
-      <p>Safe Area가 적용된 콘텐츠입니다.</p>
+      {children}
     </div>
   );
+}
+```
+
+스크롤 위치 계산처럼 **숫자 값이 필요한 경우**에는 CSS 변수를 읽고, 앱이 값을 다시 주입할 때(회전, 시스템 바 변화 등) 함께 갱신되도록 `<html>`의 `style` 변경을 감지합니다.
+
+```jsx
+import { useEffect, useState } from 'react';
+
+const SIDES = ['top', 'right', 'bottom', 'left'];
+
+function readSafeArea() {
+  if (typeof document === 'undefined') {
+    return { top: 0, right: 0, bottom: 0, left: 0 };
+  }
+  const style = getComputedStyle(document.documentElement);
+  return Object.fromEntries(
+    SIDES.map(side => [
+      side,
+      parseFloat(style.getPropertyValue(`--safe-area-${side}`)) || 0,
+    ])
+  );
+}
+
+export function useSafeArea() {
+  const [safeArea, setSafeArea] = useState(readSafeArea);
+
+  useEffect(() => {
+    // 앱은 <html>의 style에 변수를 설정하므로, style 속성 변경을 감지합니다.
+    const observer = new MutationObserver(() => setSafeArea(readSafeArea()));
+    observer.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['style'],
+    });
+    setSafeArea(readSafeArea());
+    return () => observer.disconnect();
+  }, []);
+
+  return safeArea;
+}
+
+// 사용 예
+function App() {
+  const safeArea = useSafeArea();
+  return <p>하단 안전 영역: {safeArea.bottom}px</p>;
 }
 ```
 
@@ -5219,12 +5595,17 @@ function App() {
 
 ### 예제 4: CSS 변수를 활용한 전체 레이아웃 {#example-layout}
 
-네이티브에서 자동 주입되는 CSS 변수를 활용한 전체 레이아웃 구성
+상단 헤더, 본문, 하단 메뉴로 구성된 화면 전체에 안전 영역을 적용합니다.
+상단·하단 배경을 모두 "미사용"으로 설정한 풀스크린 앱에서도, "사용"으로 설정한 앱에서도 같은 코드로 동작합니다.
 
 ```html
 <!DOCTYPE html>
 <html>
   <head>
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+    />
     <style>
       * {
         margin: 0;
@@ -5242,35 +5623,33 @@ function App() {
         min-height: 100vh;
       }
 
-      /* 헤더 - 상단 Safe Area 적용 */
+      /* 헤더 - 상단·좌우 Safe Area 적용 */
       .header {
         padding-top: var(--safe-area-top, env(safe-area-inset-top, 0px));
         padding-left: var(--safe-area-left, env(safe-area-inset-left, 0px));
         padding-right: var(--safe-area-right, env(safe-area-inset-right, 0px));
-        background: #007aff;
+        background: #f96d32;
         color: white;
-        padding-bottom: 16px;
       }
 
       .header h1 {
-        padding: 16px;
-        padding-top: 8px;
+        padding: 12px 16px;
+        font-size: 18px;
       }
 
       /* 메인 콘텐츠 - 좌우 Safe Area 적용 */
       .main-content {
         flex: 1;
+        padding: 16px;
         padding-left: calc(
           16px + var(--safe-area-left, env(safe-area-inset-left, 0px))
         );
         padding-right: calc(
           16px + var(--safe-area-right, env(safe-area-inset-right, 0px))
         );
-        padding-top: 16px;
-        padding-bottom: 16px;
       }
 
-      /* 하단 네비게이션 - 하단 Safe Area 적용 */
+      /* 하단 메뉴 - 하단·좌우 Safe Area 적용 */
       .bottom-nav {
         display: flex;
         justify-content: space-around;
@@ -5284,13 +5663,8 @@ function App() {
         padding-right: calc(
           12px + var(--safe-area-right, env(safe-area-inset-right, 0px))
         );
-        background: #f0f0f0;
-        border-top: 1px solid #ddd;
-      }
-
-      .nav-item {
-        padding: 8px 16px;
-        cursor: pointer;
+        background: #f5f5f5;
+        border-top: 1px solid #e8e8e8;
       }
     </style>
   </head>
@@ -5306,9 +5680,9 @@ function App() {
       </main>
 
       <nav class="bottom-nav">
-        <div class="nav-item">홈</div>
-        <div class="nav-item">검색</div>
-        <div class="nav-item">설정</div>
+        <div>홈</div>
+        <div>검색</div>
+        <div>설정</div>
       </nav>
     </div>
   </body>
@@ -5317,82 +5691,83 @@ function App() {
 
 ---
 
-## 주의사항 {#cautions}
+### 예제 5: 앱 버전·OS에 따라 안전 영역 다르게 적용 {#example-app-version-os}
 
-### 1. 웹 환경에서는 지원되지 않음
+[앱 정보 CSS 변수](https://developer.nachocode.io/docs/guide/safe-area/safe-area-css-variables#app-info-variables)(`--current-app-version`, `--current-device-os`)와 CSS 스타일 쿼리를 사용하면 **JavaScript 없이** 앱 버전·OS별로 여백을 나눌 수 있습니다.
 
-Safe Area 기능은 **네이티브 앱 환경 (Android, iOS)에서만** 동작합니다.
-웹 브라우저에서는 Safe Area 값을 조회할 수 없으므로, 환경 체크를 통해 네이티브 앱에서만 적용하도록 구현하세요.
+**상황**
 
-```javascript
-// 네이티브 앱 환경에서만 Safe Area 적용
-if (Nachocode.env.isApp()) {
-  const safeArea = await Nachocode.device.getSafeAreaInsets();
-  // Safe Area 처리
-}
-```
-
----
-
-### 2. 단위는 픽셀(px)
-
-Safe Area Insets 값은 **픽셀(px) 단위**로 제공됩니다.
-iOS의 포인트(pt) 값을 그대로 픽셀로 적용해도 올바르게 동작하므로, CSS에 적용 시 별도의 변환 없이 `px` 단위로 사용하면 됩니다.
+- iOS 앱은 `1.3.0` 버전부터 상단 배경을 "**미사용**"으로 바꾸어, 헤더 배경이 상태 바 뒤까지 이어지도록 디자인을 변경했습니다.
+- Android 앱과 iOS `1.2.x` 이하 앱은 상단 배경 "**사용**"을 유지합니다. 아직 업데이트하지 않은 사용자도 같은 웹페이지를 엽니다.
 
 ```css
-/* 올바른 사용법 */
+/* 기본: 상단 배경 "사용" (Android 전체, iOS 1.2.x 이하) → 앱이 상태 바를 비켜 줌 */
 .header {
-  padding-top: var(--safe-area-top); /* px 단위로 적용 */
+  position: sticky;
+  top: 0;
+  padding-top: 0;
+  background: #fff;
+  color: #191919;
+}
+
+/* iOS 1.3.0 이상: 상단 배경 "미사용" → 헤더 배경을 상태 바 뒤까지 잇고, 내용은 상태 바 아래로 */
+@container style(--current-device-os: ios) and
+  (style(--current-app-version: "1.3.0") or style(--current-app-version: "1.3.1")) {
+  .header {
+    padding-top: var(--safe-area-top, 0px);
+    background: #f96d32;
+    color: #fff;
+  }
 }
 ```
 
-> [!WARNING] 주의
->
-> 전달받은 `pt` 값을 `px`로 그대로 쓰기 위해서는 반드시 올바른 **Viewport 메타 태그**가 설정되어 있어야 합니다.
->
-> ```html
-> <meta name="viewport" content="width=width-device, initial-scale=1.0" />
-> ```
->
-> 이 태그가 누락되면 크기가 축소되거나 왜곡될 수 있습니다.
->
+- 조건 안의 버전 목록은 **새 버전을 배포할 때마다 추가**합니다. 스타일 쿼리는 값이 정확히 같을 때만 일치합니다.
+- 앱 정보 변수가 없는 이전 앱소스 빌드와, 스타일 쿼리를 지원하지 않는 환경(Android System WebView 111 미만, iOS 18 미만)에서는 **기본 스타일**이 적용됩니다.
+- "1.3.0 이상"처럼 버전 범위로 나누거나 낮은 OS까지 정확히 구분해야 한다면 [JavaScript 대비 방법](https://developer.nachocode.io/docs/guide/safe-area/safe-area-css-variables#app-info-javascript)을 사용하세요.
+
+> [!TIP] 여백만 다르다면
+> 모든 버전을 최신 앱소스로 빌드했고 **여백만 달라지는 경우**에는 조건 없이 `padding-top: var(--safe-area-top, 0px);`만 적용해도 됩니다. 상단 배경을 "사용"하는 앱에서는 값이 `0px`로 들어옵니다.
 
 ---
 
-### 3. 시스템 바 사용 시에는 불필요
+## 주의사항 {#cautions}
 
-nachocode 시스템 바를 사용하는 경우, **이미 Safe Area가 자동으로 처리**되므로 별도의 Safe Area 처리가 필요하지 않습니다.
-시스템 바를 비활성화하고 풀스크린 모드로 앱을 사용할 때만 Safe Area 처리가 필요합니다.
+적용하기 전에 아래 내용을 확인하세요.
 
-> [!INFO] 시스템 바 설정
-> nachocode 시스템 바에 대한 자세한 내용은 다음 링크에서 확인하세요.
-> ➡️ [**나쵸코드 사용자 가이드 - 시스템 바**](https://docs.nachocode.io/ko/articles/%EC%8B%9C%EC%8A%A4%ED%85%9C-%EB%B0%94-02dc2739)
-
----
-
-### 4. 디바이스별 테스트 필수
-
-Safe Area는 디바이스마다 다를 수 있으므로, **다양한 디바이스에서 테스트**하는 것이 중요합니다.
-
-#### 테스트 권장 디바이스
-
-- **iOS**: iPhone X 이상 (노치 있는 기기), iPhone 14 Pro 이상 (다이나믹 아일랜드)
-- **Android**: 노치/펀치홀이 있는 기기, 네비게이션 바가 있는 기기
+| 확인할 것                                     | 내용                                                                                                                                                                                           |
+| --------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **설정과 관계없이 변수를 적용해 두었나요?**   | 겹치지 않으면 `0px`이 들어오므로, 화면 가장자리에 붙는 요소(헤더, 하단 고정 버튼, 하단 메뉴)에는 항상 적용해 두세요. Android 제스처 내비게이션처럼 설정만으로 예상하기 어려운 겹침이 있습니다. |
+| **여백을 두 번 더하지 않았나요?**             | SDK [`getSafeAreaInsets()`](https://developer.nachocode.io/docs/guide/safe-area/safe-area-sdk#sdk-vs-css) 값과 `--safe-area-*` 변수를 함께 더하지 마세요.                                                                                     |
+| **`--safe-area-*` 변수를 덮어쓰지 않았나요?** | `<html>`의 변수를 직접 설정하거나 `style` 속성 전체를 교체하지 마세요. ➡️ [변수를 덮어쓰지 마세요](https://developer.nachocode.io/docs/guide/safe-area/safe-area-css-variables#css-do-not-overwrite)                                          |
+| **Viewport 메타 태그가 있나요?**              | `<meta name="viewport" content="width=device-width, initial-scale=1.0" />`가 없으면 값이 축소되거나 왜곡될 수 있습니다.                                                                        |
+| **최신 앱소스로 빌드했나요?**                 | 겹치는 만큼만 값을 넣는 방식은 Android v2.0.2, iOS v2.0.1부터 적용됩니다. ➡️ [앱소스 버전별 차이](https://developer.nachocode.io/docs/guide/safe-area/safe-area-css-variables#css-app-source-version)                                         |
+| **스타일 쿼리의 기본 스타일을 정했나요?**     | `@container style(...)` 조건에 맞지 않는 이전 앱소스 빌드·낮은 OS에서는 기본 스타일이 적용됩니다. 기본 스타일을 이전 앱 기준으로 작성하세요. ➡️ [예제 5](#example-app-version-os)              |
+| **웹 브라우저에서도 열리는 페이지인가요?**    | 웹 브라우저에서는 변수가 주입되지 않으므로 `var()`의 두 번째 인자(대체 값)가 사용됩니다.                                                                                                       |
 
 ---
 
-## 릴리즈 정보 {#releases}
+## 디바이스별 테스트 {#testing}
 
-Safe Area 기능은 다음 버전부터 지원됩니다.
+Safe Area는 디바이스마다 다를 수 있으므로, **다양한 디바이스와 설정에서 테스트**하는 것이 중요합니다.
 
-### SDK
+### 테스트 권장 환경
 
-- **iOS 지원**: [SDK v1.8.0]
-- **Android 지원 추가**: [SDK v1.10.5]
+- **iOS** : iPhone X 이상 (노치 있는 기기), iPhone 14 Pro 이상 (다이나믹 아일랜드), 가로 모드
+- **Android** : 노치/펀치홀이 있는 기기, 3버튼 내비게이션과 제스처 내비게이션 각각, 폴더블 기기 (접은 상태·펼친 상태), 가로 모드
 
-### App Source
+### 실제 값 확인하기 {#check-values}
 
-- **CSS 변수 자동 주입**: [Android v1.10.12] [iOS v1.10.12]
+원격 디버깅(Android: Chrome `chrome://inspect`, iOS: Safari 웹 속성)으로 앱의 웹 화면에 연결한 뒤, 콘솔에서 주입된 값을 직접 확인할 수 있습니다.
+
+```javascript
+const style = getComputedStyle(document.documentElement);
+['top', 'right', 'bottom', 'left'].forEach(side => {
+  console.log(side, style.getPropertyValue(`--safe-area-${side}`));
+});
+```
+
+> [!TIP] 샌드박스 앱으로 디버깅하기
+> [**샌드박스 앱**](https://developer.nachocode.io/docs/guide/sandbox/sandbox-debugging)의 웹 인스펙터로 실기기에서 바로 값을 확인할 수 있습니다.
 
 ---
 
@@ -21416,7 +21791,7 @@ URL: https://developer.nachocode.io/docs/releases/v2/intro
 
 # nachocode Version 2 릴리즈 노트
 
-> 🔔 **최신화 일자:** 2026-12-03
+> 🔔 **최신화 일자:** 2026-12-10
 
 nachocode Client SDK와 앱소스(Android, iOS) **Version 2**의 업데이트 내용을 정리한 릴리즈 노트입니다.
 
@@ -21451,7 +21826,7 @@ Version 2부터 SDK, iOS 앱소스, Android 앱소스는 아래 규칙으로 버
 
 | 버전                       | 릴리즈 날짜 | SDK   | iOS   | Android | 주요 내용                                                                 |
 | -------------------------- | ----------- | ----- | ----- | ------- | ------------------------------------------------------------------------- |
-| [ver.2.0](https://developer.nachocode.io/docs/releases/v2/release-v-2-0) | 2026-11-30  | 2.0.0 | 2.0.0 | 2.0.0   | Android Kotlin 전환, SDK 통신·요청·에러 처리 방식 개편, 탭바 커스터마이징 |
+| [ver.2.0](https://developer.nachocode.io/docs/releases/v2/release-v-2-0) | 2026-11-30  | 2.0.0 | 2.0.1 | 2.0.2   | Android Kotlin 전환, SDK 통신·요청·에러 처리 방식 개편, 탭바 커스터마이징 |
 
 > [!INFO] Version 1 릴리즈 노트
 > Version 1의 릴리즈 노트는 [SDK](https://developer.nachocode.io/docs/releases/v1/sdk/intro), [Android 앱소스](https://developer.nachocode.io/docs/releases/v1/app-source/android/intro), [iOS 앱소스](https://developer.nachocode.io/docs/releases/v1/app-source/ios/intro)에서 확인할 수 있습니다.
@@ -21463,7 +21838,7 @@ URL: https://developer.nachocode.io/docs/releases/v2/release-v-2-0
 
 # Release: ver.2.0 (2026-12-02)
 
-> 🔔 **최신화 일자:** 2026-12-03
+> 🔔 **최신화 일자:** 2026-12-10
 
 **ver.2.0**은 nachocode **Version 2**의 첫 번째 릴리즈입니다.
 
@@ -21472,8 +21847,8 @@ Version 2는 SDK와 앱소스를 처음부터 다시 정리한 버전입니다. 
 | 플랫폼              | 최신 버전               | 배포 일자  |
 | ------------------- | ----------------------- | ---------- |
 | [SDK](#sdk)         | [2.0.0](#sdk-2-0-0)     | 2026-12-02 |
-| [iOS](#ios)         | [2.0.0](#ios-2-0-0)     | 2026-11-30 |
-| [Android](#android) | [2.0.0](#android-2-0-0) | 2026-11-30 |
+| [iOS](#ios)         | [2.0.1](#ios-2-0-1)     | 2026-12-10 |
+| [Android](#android) | [2.0.2](#android-2-0-2) | 2026-12-10 |
 
 ---
 
@@ -21684,6 +22059,18 @@ if (result.status === 'error') {
 
 ## iOS {#ios}
 
+### 2.0.1 (26.12.10) — 세이프 에리어 변수 개선 {#ios-2-0-1}
+
+> 🔔 **배포 일자:** 2026-12-10
+
+#### 개선 및 수정 사항 {#ios-2-0-1-fixes}
+
+- **세이프 에리어 변수** : `--safe-area-*` CSS 변수가 웹뷰가 시스템 영역과 실제로 겹치는 만큼만 전달됩니다.
+- **화면 회전** : 화면 회전이 끝난 뒤 세이프 에리어 변수를 다시 계산합니다.
+- **CSS 변수 추가** : 앱 버전을 담은 `--current-app-version`, 기기 OS를 담은 `--current-device-os` 변수가 추가되었습니다.
+
+---
+
 ### 2.0.0 (26.11.30) — Version 2 구조 개편, 탭바 커스터마이징 {#ios-2-0-0}
 
 > 🔔 **배포 일자:** 2026-11-30
@@ -21699,18 +22086,39 @@ if (result.status === 'error') {
 - **네이티브 탭바** : 탭바가 웹이 아닌 네이티브 UI로 제공됩니다. 시스템 탭바와 캡슐(플로팅) 탭바를 지원하며, 탭 전환과 터치 시 햅틱 피드백이 개선되었습니다.
 - **탭 배지·말풍선** : SDK의 [`tabbar.setBadge()`, `tabbar.setBubble()`](#sdk-2-0-0-tabbar)로 탭에 배지와 말풍선을 표시할 수 있습니다.
 - **탭바 자동 숨김** : 화면 하단에 고정된 요소(고정 버튼, 바텀시트, 팝업, 모달 등)가 감지되면 탭바가 자동으로 숨겨집니다. shadow DOM, iframe, 반투명 배경막 안의 팝업도 감지합니다.
-- **탭바 숨김 페이지 지정** : 지정한 페이지에서는 하단 고정 요소와 관계없이 탭바가 항상 숨겨집니다.
-- **채널톡** : 채널톡 연동이 추가되었으며, 앱 설정 화면 URL이 앱에 반영됩니다.
+- **탭바 숨김 페이지 지정** : 지정한 페이지에서는 하단 고정 요소와 관계없이 탭바가 항상 숨겨지는 옵션이 추가되었습니다.
+- **채널톡** : 채널톡 URL이 별도 페이지로 뜨도록 변경되었습니다.
 
 #### 개선 및 수정 사항 {#ios-2-0-0-fixes}
 
-- **푸시·딥링크 진입** : 푸시, 딥링크, 위젯으로 들어온 페이지에 하단 고정 요소가 있으면 뒤로 갈 곳이 없어도 탭바가 숨겨집니다.
+- **푸시·딥링크 진입** : 푸시, 딥링크, 위젯으로 들어온 페이지에 하단 고정 요소가 있으면 뒤로 갈 곳이 없어도 탭바를 숨기는 옵션이 추가되었습니다.
 - **뒤로가기** : 홈 탭이 아닌 탭의 메인 주소에서 뒤로가기를 하면 앱이 종료되는 대신 홈 탭으로 이동합니다.
-- **팝업 결제** : `window.open`으로 열린 팝업(ex. PayPal 결제)에서 결제가 실패하던 문제가 수정되었습니다.
 
 ---
 
 ## Android {#android}
+
+### 2.0.2 (26.12.10) — 제스처 내비게이션·세이프 에리어 개선 {#android-2-0-2}
+
+> 🔔 **배포 일자:** 2026-12-10
+
+#### 개선 및 수정 사항 {#android-2-0-2-fixes}
+
+- **제스처 내비게이션** : 제스처 내비게이션 여부를 시스템 설정값으로 판단하여 핸들 영역을 세이프 에리어로 처리합니다. 폴더블 기기를 펼쳤을 때 제스처 내비게이션으로 잘못 인식되던 문제가 수정되었습니다.
+- **세이프 에리어 변수** : `--safe-area-*` CSS 변수가 웹뷰가 시스템 영역과 실제로 겹치는 만큼만 전달됩니다.
+- **CSS 변수 추가** : 앱 버전을 담은 `--current-app-version`, 기기 OS를 담은 `--current-device-os` 변수가 추가되었습니다.
+
+---
+
+### 2.0.1 (26.12.09) — 상태바 영역 표시 개선 {#android-2-0-1}
+
+> 🔔 **배포 일자:** 2026-12-09
+
+#### 개선 및 수정 사항 {#android-2-0-1-fixes}
+
+- **상태바 영역** : 상태바 배경을 사용하지 않는 설정일 때 웹뷰가 상태바 뒤까지 표시되도록 개선되었습니다.
+
+---
 
 ### 2.0.0 (26.11.30) — Kotlin 전면 재작성, 탭바 커스터마이징 {#android-2-0-0}
 
@@ -21728,14 +22136,13 @@ if (result.status === 'error') {
 - **네이티브 탭바** : 탭바가 웹이 아닌 네이티브 UI로 제공됩니다. 시스템 탭바와 캡슐(플로팅) 탭바를 지원하며, 탭 전환과 터치 시 햅틱 피드백이 개선되었습니다.
 - **탭 배지·말풍선** : SDK의 [`tabbar.setBadge()`, `tabbar.setBubble()`](#sdk-2-0-0-tabbar)로 탭에 배지와 말풍선을 표시할 수 있습니다.
 - **탭바 자동 숨김** : 화면 하단에 고정된 요소(고정 버튼, 바텀시트, 팝업, 모달 등)가 감지되면 탭바가 자동으로 숨겨집니다. shadow DOM, iframe, 반투명 배경막 안의 팝업도 감지합니다.
-- **탭바 숨김 페이지 지정** : 지정한 페이지에서는 하단 고정 요소와 관계없이 탭바가 항상 숨겨집니다.
-- **채널톡** : 채널톡 연동이 추가되었으며, 앱 설정 화면 URL이 앱에 반영됩니다.
+- **탭바 숨김 페이지 지정** : 지정한 페이지에서는 하단 고정 요소와 관계없이 탭바가 항상 숨겨지는 옵션이 추가되었습니다.
+- **채널톡** : 채널톡 URL이 별도 페이지로 뜨도록 변경되었습니다.
 
 #### 개선 및 수정 사항 {#android-2-0-0-fixes}
 
-- **푸시·딥링크 진입** : 푸시, 딥링크, 위젯으로 들어온 페이지에 하단 고정 요소가 있으면 뒤로 갈 곳이 없어도 탭바가 숨겨집니다.
+- **푸시·딥링크 진입** : 푸시, 딥링크, 위젯으로 들어온 페이지에 하단 고정 요소가 있으면 뒤로 갈 곳이 없어도 탭바를 숨기는 옵션이 추가되었습니다.
 - **뒤로가기** : 홈 탭이 아닌 탭의 메인 주소에서 뒤로가기를 하면 앱이 종료되는 대신 홈 탭으로 이동합니다.
-- **인앱 브라우저** : 키보드가 올라올 때 입력창이 가려지지 않도록 개선되었고, `vh`·`dvh` 단위가 0 높이로 계산되던 문제와 다운로드가 동작하지 않던 문제가 수정되었습니다.
 
 ---
 
@@ -22430,7 +22837,7 @@ nachocode Android App Source **Version 1**의 버전별 업데이트 내용을 �
 | ---------------------------------- | ----------- | ------------------------------------------------------------------------- |
 | [ver.1.11.11](https://developer.nachocode.io/docs/releases/v1/app-source/android/release-v-1-11-11) | 2026-11-24  | 웹 카메라·마이크 권한 및 미디어 자동재생 개선                             |
 | [ver.1.11.10](https://developer.nachocode.io/docs/releases/v1/app-source/android/release-v-1-11-10) | 2026-11-18  | 웹 응답 처리, 권한, 카카오 응답 개선                                      |
-| [ver.1.11.9](https://developer.nachocode.io/docs/releases/v1/app-source/android/release-v-1-11-9)   | 2026-11-04  | 푸시 클릭 중복 집계 수정                                                  |
+| [ver.1.11.9](https://developer.nachocode.io/docs/releases/v1/app-source/android/release-v-1-11-9)   | 2026-11-04  | 푸시 클릭 집계 수정                                                  |
 | [ver.1.11.8](https://developer.nachocode.io/docs/releases/v1/app-source/android/release-v-1-11-8)   | 2026-10-26  | 호스트가 없는 URL 처리 시 크래시 수정                                     |
 | [ver.1.11.7](https://developer.nachocode.io/docs/releases/v1/app-source/android/release-v-1-11-7)   | 2026-10-16  | 영상·음악 재생 중 화면 유지 개선                                          |
 | [ver.1.11.6](https://developer.nachocode.io/docs/releases/v1/app-source/android/release-v-1-11-6)   | 2026-10-14  | 화면 표시 및 전체화면 영상 개선                                           |
@@ -22529,15 +22936,11 @@ URL: https://developer.nachocode.io/docs/releases/v1/app-source/android/release-
 
 nachocode Android App Source **1.11.10** 버전이 반영되었습니다.
 
-이번 업데이트 **ver.1.11.10**에서는 웹과 앱 간 응답 처리, 권한 요청, 카카오 로그인 관련 기능이 개선되었습니다.
+이번 업데이트 **ver.1.11.10**에서는 SDK 응답 처리, 회원 탈퇴, 카카오 로그인 관련 기능이 개선되었습니다.
 
 ## 개선 및 수정 사항
 
-- **웹 응답 처리** : 응답 데이터에 작은따옴표(`'`), 역슬래시(`\`), 줄바꿈이 포함된 경우 웹으로 응답이 전달되지 않거나 한글이 깨지던 문제가 수정되었습니다.
-- **권한 응답** : 권한 확인 응답에 요청한 권한 종류를 나타내는 `type` 값이 함께 전달됩니다. 기존 필드는 그대로 유지됩니다.
-- **동시 권한 요청** : 여러 권한을 동시에 요청해도 응답이 서로 섞이지 않도록 개선되었습니다.
-- **푸시 권한** : 시스템 알림 권한 창의 결과가 웹으로 전달되지 않던 문제가 수정되었습니다.
-- **카카오** : 카카오 로그아웃·연결 끊기(unlink) 요청의 성공/실패 결과가 웹으로 전달됩니다.
+- **SDK 응답 개선** : 응답 데이터가 웹으로 응답이 전달되지 않거나 한글이 깨지던 문제가 수정되었습니다.
 - **뒤로가기** : 페이지를 새로 고치거나 이동할 때 이전 페이지에서 등록한 뒤로가기(backKey) 설정이 남아 뒤로가기 동작에 영향을 주던 문제가 수정되었습니다.
 - **회원 탈퇴** : 회원 탈퇴 요청 시 서버 응답을 기다리지 않고 로컬 로그아웃을 바로 처리하며, 서버 요청이 실패해도 앱이 게스트 상태로 전환됩니다.
 
@@ -22563,7 +22966,7 @@ nachocode Android App Source **1.11.9** 버전이 반영되었습니다.
 
 ## 개선 및 수정 사항
 
-- **푸시 클릭 집계** : 시스템이 앱 화면을 복원하는 경우 이전에 클릭한 푸시 알림이 다시 집계되던 문제가 수정되었습니다.
+- **푸시 클릭 집계** : 푸시 알림 클릭 집계가 개선되었습니다.
 
 ## 업데이트 적용 방법
 
@@ -22728,7 +23131,7 @@ nachocode iOS App Source **1.11.7** 버전이 반영되었습니다.
 ## 개선 및 수정 사항
 
 - **영상 자동재생** : 소리가 있는 영상도 사용자의 터치 없이 재생을 시작할 수 있도록 개선되었습니다.
-- **팝업 결제** : `window.open`으로 열린 팝업(예: PayPal 결제)에서 요청이 취소 후 다시 로드되어 결제가 실패하던 문제가 수정되었습니다.
+- **팝업 결제** : `window.open`으로 열린 팝업에서 요청이 취소 후 다시 로드되어 로드가 실패하던 문제가 수정되었습니다.
 - **통신사 위젯** : SKT 요금제의 기본 데이터와 결합·추천 무료데이터가 있는 경우 두 항목이 합산되어 표시됩니다.
 
 ## 업데이트 적용 방법
@@ -22754,12 +23157,8 @@ nachocode iOS App Source **1.11.6** 버전이 반영되었습니다.
 ## 개선 및 수정 사항
 
 - **인앱결제** : 승인 대기(구매 요청 승인 등)로 결제가 바로 완료되지 않는 경우에도 웹으로 승인 대기 상태가 응답됩니다. 승인이 완료되면 이어서 결제 검증이 진행됩니다. 검증되지 않은 결제 결과도 응답이 끊기지 않고 실패로 전달됩니다.
-- **웹 응답 처리** : 응답 데이터에 작은따옴표(`'`), 역슬래시(`\`), 줄바꿈이 포함된 경우 웹으로 응답이 전달되지 않던 문제가 수정되었습니다.
-- **권한 응답** : 권한 확인 응답에 요청한 권한 종류를 나타내는 `type` 값이 함께 전달됩니다. 기존 필드는 그대로 유지되며, `type`이 없거나 알 수 없는 값이면 오류로 응답합니다.
-- **로컬 푸시** : SDK가 전달하는 예약 시간(초 단위 Unix timestamp)을 올바르게 계산하도록 수정되어, 예약한 시각에 로컬 푸시가 발송됩니다.
-- **회원 탈퇴** : 회원 탈퇴 요청 시 서버 응답을 기다리지 않고 로컬 로그아웃을 바로 처리합니다.
+- **SDK 응답 개선** : 응답 데이터가 웹으로 응답이 전달되지 않거나 한글이 깨지던 문제가 수정되었습니다.
 - **스플래시** : 스플래시 영상 정보를 불러오지 못할 때 스플래시 화면이 멈추던 문제가 수정되었습니다.
-- **프로젝트 설정** : 불필요한 전역 AccentColor 설정이 제거되었습니다.
 
 ## 업데이트 적용 방법
 

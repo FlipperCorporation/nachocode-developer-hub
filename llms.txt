@@ -32,7 +32,10 @@ nachocode는 웹사이트를 Android·iOS 네이티브 앱으로 만들어 주�
 - [샌드박스 앱 이해하기](https://developer.nachocode.io/docs/guide/sandbox/sandbox-overview): nachocode에서 제공하는 샌드박스 앱 빌드란 무엇이고, 왜 필요한지, 어떤 점이 좋은지 상세히 설명합니다.
 - [웹 인스펙터 설정하기](https://developer.nachocode.io/docs/guide/sandbox/sandbox-inspector): Android, iOS 웹 인스펙터를 활용해 실기기에서 웹뷰(WebView)의 웹 클라이언트 디버깅을 할 수 있는 방법을 안내합니다. 웹뷰(WebView) 앱을 개발하다 보면 실제 모바일 디바이스에서의 동작을 확인하고 디버깅해야 할 때가 많습니다. 웹 인스펙터는 Android/iOS 디바이스와의 연결을 통해 이러한 작업을 가능하게 합니다.
 - [샌드박스 앱 디버깅하기](https://developer.nachocode.io/docs/guide/sandbox/sandbox-debugging): nachocode 샌드박스 앱에서 Android/iOS 웹 인스펙터를 활용해 실기기에서 웹 디버깅을 할 수 있는 방법을 안내합니다.
-- [안전 영역 (Safe Area)](https://developer.nachocode.io/docs/guide/safe-area): nachocode 안전 영역 (Safe Area) 가이드는 iOS와 Android에서 디바이스 안전 영역을 처리하는 방법을 제공합니다. SDK 메서드와 CSS 변수를 활용한 구현 방법을 안내합니다.
+- [안전 영역 (Safe Area) 이해하기](https://developer.nachocode.io/docs/guide/safe-area/safe-area-overview): nachocode 안전 영역 (Safe Area) 가이드는 iOS와 Android에서 디바이스 안전 영역을 처리하는 방법을 제공합니다. 안전 영역의 개념과 nachocode 앱의 시스템 바 설정에 따라 웹 화면이 어디까지 그려지는지 설명하고, CSS 변수와 SDK 메서드 중 어떤 방식을 써야 하는지 안내합니다.
+- [안전 영역 CSS 변수로 처리하기](https://developer.nachocode.io/docs/guide/safe-area/safe-area-css-variables): nachocode 앱이 웹페이지에 자동으로 주입하는 --safe-area-* CSS 변수의 값이 시스템 바 설정, Android 제스처 내비게이션, 가로 모드에 따라 어떻게 정해지는지 설명하고, CSS로 안전 영역을 적용하는 방법과, 앱 버전·OS를 담은 --current-app-version, --current-device-os 변수로 JavaScript 없이 버전·OS별 스타일을 나누는 방법을 안내합니다.
+- [안전 영역 SDK로 조회하기](https://developer.nachocode.io/docs/guide/safe-area/safe-area-sdk): nachocode SDK의 Nachocode.device.getSafeAreaInsets() 메서드로 기기의 안전 영역 값을 조회하는 방법과, 앱이 주입하는 --safe-area-* CSS 변수와의 차이를 안내합니다. SDK 값은 시스템 바 설정과 관계없이 기기 전체 값이므로 레이아웃 여백에 그대로 더하면 여백이 두 번 생길 수 있습니다.
+- [안전 영역 실전 예제](https://developer.nachocode.io/docs/guide/safe-area/safe-area-examples): nachocode 앱에서 --safe-area-* CSS 변수로 하단 고정 버튼, 풀스크린 비디오 플레이어, React 컴포넌트, 전체 레이아웃의 안전 영역을 처리하는 예제, 앱 버전·OS별로 CSS만으로 여백을 나누는 예제와, 적용 전 확인할 주의사항 및 기기에서 실제 값을 확인하는 방법을 안내합니다.
 - [스토어 앱 ID 확인하기](https://developer.nachocode.io/docs/guide/check-store-id): 본 가이드에서는 Android와 iOS에서 자신의 구글 플래이 스토어(Google Play Store)와 애플 앱스토어(Apple App Store) 앱 ID 확인하는 방법을 안내합니다.
 - [자주 묻는 질문 (FAQ)](https://developer.nachocode.io/docs/guide/faq): nachocode 개발 시 자주 묻는 질문과 개발 팁을 확인할 수 있습니다. 환경 구분, 버전 관리, API 키 관리 등 실무에 필요한 핵심 내용을 담았습니다.
 
