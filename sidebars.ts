@@ -100,7 +100,16 @@ const sidebars: SidebarsConfig = {
         'guide/sandbox/sandbox-debugging',
       ],
     },
-    'guide/safe-area',
+    {
+      type: 'category',
+      label: '안전 영역',
+      link: { type: 'doc', id: 'guide/safe-area' },
+      items: [
+        'guide/safe-area/safe-area-css-variables',
+        'guide/safe-area/safe-area-sdk',
+        'guide/safe-area/safe-area-examples',
+      ],
+    },
     'guide/check-store-id',
     'guide/faq',
   ],
