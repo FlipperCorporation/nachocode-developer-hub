@@ -229,6 +229,10 @@ const config: Config = {
               label: 'Facebook',
               href: 'https://www.facebook.com/people/Nachocodeofficial/61554676677985',
             },
+            {
+              label: 'YouTube',
+              href: 'https://www.youtube.com/@nachocode-official',
+            },
           ],
         },
         {

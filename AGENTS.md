@@ -2,7 +2,7 @@
 
 AI 코딩 에이전트(Claude Code, Codex, Cursor 등)가 이 저장소에서 작업할 때 따르는 안내서입니다. `CLAUDE.md`는 이 파일을 가져오는 링크일 뿐이므로 내용은 여기에만 씁니다.
 
-> 최신화 일자: 2026-12-02
+> 최신화 일자: 2026-12-17
 
 ## 프로젝트 개요
 
@@ -54,7 +54,7 @@ AI 코딩 에이전트(Claude Code, Codex, Cursor 등)가 이 저장소에서 �
 - `sidebars.ts`: 문서 구조와 내비게이션
 - `openapi/nachocode-open-api.yaml`: Open API 명세(OpenAPI 3.1)
 - `src/plugins/llms-txt/`: `/llms.txt`, `/llms-full.txt` 생성 플러그인
-- `src/components/`: `common/`(analytics, button, image, message, tag), `home/`, `svg/`(`BadgeWithVersion` 포함)
+- `src/components/`: `common/`(analytics, button, image, message, tag, video), `home/`, `svg/`(`BadgeWithVersion` 포함)
 - `src/pages/index.tsx`: 랜딩 페이지 / `src/theme/Root.tsx`: 루트 래퍼 / `src/hooks`, `src/utils`: 애널리틱스
 - `tailwind.config.js`, `src/css/custom.css`: 스타일
 - `.github/workflows/`: `main` push → 개발 배포, `prod` push → 운영 배포(GitHub Pages)
@@ -73,6 +73,7 @@ AI 코딩 에이전트(Claude Code, Codex, Cursor 등)가 이 저장소에서 �
 - 새 문서는 알맞은 `docs/` 하위 폴더에 만들고 `sidebars.ts`에 등록한다.
 - 기존 한국어 문서의 형식을 따른다: 프론트매터(`sidebar_label`, `description`, `keywords`, `image`), 썸네일(`ThumbnailImage`), `> 🔔 **최신화 일자:** YYYY-MM-DD`, 소개 → 구현 방법 → 코드 예시 → 플랫폼(Android/iOS) 주의 사항.
 - 문서를 고치면 최신화 일자를 갱신하고, API 문서라면 OpenAPI 명세도 같이 맞춘다.
+- 영상은 nachocode 유튜브 채널(<https://www.youtube.com/@nachocode-official>) 영상을 `<YouTubePlayer id='..' title='..' caption='..' />`로 **한 줄에** 넣는다. 쇼츠는 `vertical`을 붙인다. 여러 줄로 쓴 JSX는 llms.txt 정제에서 태그가 벗겨지지 않아 원문이 그대로 남는다.
 - `docs/api/push/integrated.endpoints.md`(통합 푸시 전송)는 작성 중인 초안이라 main에 두지 않고 `docs/integrated-push` 브랜치(워크트리 `../nachocode-developer-hub-integrated-push`)에서 작업한다. 공개 전까지 OpenAPI 명세에 넣지 않는다.
 
 ### 컴포넌트

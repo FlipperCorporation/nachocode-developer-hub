@@ -27,11 +27,12 @@ image: /img/docs/thumbnails/SDK/tabbar.png
 
 import { BadgeWithVersion } from '@site/src/components/svg/badge-with-version';
 import { ThumbnailImage } from '@site/src/components/common/image/thumbnail-image';
+import { YouTubePlayer } from '@site/src/components/common/video/youtube-player';
 
 <ThumbnailImage src='/img/docs/thumbnails/SDK/tabbar.png'/>
 
 > 🚀 **추가된 버전 :** <BadgeWithVersion type="SDK" version="v1.0.3" link="/docs/releases/v1/sdk/release-v-1-0-3" /> <BadgeWithVersion type="Android" version="v1.0.0" link="/docs/releases/v1/app-source/android/release-v-1-0-0" /> <BadgeWithVersion type="iOS" version="v1.0.0" link="/docs/releases/v1/app-source/ios/release-v-1-0-0" />  
-> 🔔 **최신화 일자:** 2026-12-03
+> 🔔 **최신화 일자:** 2026-12-17
 
 ## **개요** {#overview}
 
@@ -57,6 +58,8 @@ import { ThumbnailImage } from '@site/src/components/common/image/thumbnail-imag
 ### 필수 선행 작업 {#prerequisite}
 
 nachocode SDK로 **탭바 기능**을 사용하기 위해서는 nachocode 대시보드에서 **탭바가 먼저 등록된 후 빌드된 경우에만** 작동합니다.
+
+<YouTubePlayer id='rAU6S2tm-gM' title='nachocode 탭바 소개 영상' caption='탭 구성부터 디자인·동작까지 대시보드에서 클릭으로 설정합니다. nachocode 탭바 소개 영상 (49초)' />
 
 :::info 탭바 유저 가이드
 ➡️ [탭바 유저 가이드 보러가기](https://docs.nachocode.io/ko/articles/%ED%83%AD-%EB%B0%94-44189fd7)

@@ -38,12 +38,12 @@ image: /img/docs/deep-link/deep-link_thumbnail.png
 
 import { BadgeWithVersion } from '@site/src/components/svg/badge-with-version';
 import { ThumbnailImage } from '@site/src/components/common/image/thumbnail-image';
-import { VideoPlayer } from '@site/src/components/common/video/video-player';
+import { YouTubePlayer } from '@site/src/components/common/video/youtube-player';
 
 <ThumbnailImage src='/img/docs/deep-link/deep-link_thumbnail.png'/>
 
 > 🚀 **추가된 버전:** <BadgeWithVersion type="Android" version="v1.6.2" link="/docs/releases/v1/app-source/android/release-v-1-6-2" /> <BadgeWithVersion type="iOS" version="v1.6.2" link="/docs/releases/v1/app-source/ios/release-v-1-6-2" />  
-> 🔔 **최신화 일자:** 2026-11-24
+> 🔔 **최신화 일자:** 2026-12-17
 
 ![Android](https://img.shields.io/badge/Android-gray?logo=android)
 ![iOS](https://img.shields.io/badge/iOS-gray?logo=apple)
@@ -53,12 +53,7 @@ import { VideoPlayer } from '@site/src/components/common/video/video-player';
 
 **나쵸 링크** (**nachocode.link**)는 [**nachocode 플랫폼**](https://nachocode.io/?utm_source=docs&utm_medium=documentation&utm_campaign=devguide)이 제공하는 **통합 딥링크 서비스**입니다. **링크 하나로 앱을 열거나, 앱이 없으면 스토어로 보내고, PC에서는 QR 코드로 스마트폰까지 이어 줍니다.**
 
-<VideoPlayer
-  src='/video/nacholink-intro.mp4'
-  poster='/img/docs/video/nacholink-intro_poster.jpg'
-  title='나쵸 링크 소개 영상'
-  caption='앱 링크, 하나면 됩니다. 나쵸 링크 소개 영상 (35초)'
-/>
+<YouTubePlayer id='J8J40gy65Pc' title='나쵸 링크 소개 영상' caption='앱 링크, 하나면 됩니다. 나쵸 링크 소개 영상 (35초)' />
 
 나쵸 링크 서비스를 사용하면 전용 딥링크 도메인인 [**nachocode.link**](https://nachocode.link)를 활용하여 **딥링크를 더욱 쉽게 관리**할 수 있습니다. **별도의 도메인 구축이나 복잡한 설정 없이도, 하나의 URL로 Android, iOS, PC 모든 플랫폼에서 앱 실행, 스토어 이동, 웹 열람 등을 한 번에 처리할 수 있습니다.**
 

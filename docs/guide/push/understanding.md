@@ -27,10 +27,11 @@ image: /img/docs/thumbnails/GUIDE/push.png
 # 푸시 알림 이해하기 {#understanding}
 
 import { ThumbnailImage } from '@site/src/components/common/image/thumbnail-image';
+import { YouTubePlayer } from '@site/src/components/common/video/youtube-player';
 
 <ThumbnailImage src='/img/docs/thumbnails/GUIDE/push.png'/>
 
-> 🔔 **최신화 일자:** 2026-04-04
+> 🔔 **최신화 일자:** 2026-12-17
 
 **푸시 알림** (**Push Notification**)은 **모바일 앱이 사용자의 스마트폰 화면에 직접 메시지를 전송**하여 정보를 알리는 기능입니다.  
 푸시 알림은 **앱이 실행 중이지 않을 때도 사용자에게 알림을 보낼 수 있어**, 사용자와의 지속적인 소통과 재방문 유도에 매우 효과적입니다.
@@ -170,6 +171,8 @@ import { ThumbnailImage } from '@site/src/components/common/image/thumbnail-imag
 
 **재입고 및 가격 변동 알림은 사용자가 중요한 기회를 놓치지 않도록 도와줍니다.**  
 품절된 상품을 찜한 사용자에게 "찜한 상품이 재입고되었습니다. 빠르게 주문하세요!"라고 알림을 보내면 즉각적인 구매로 이어질 확률이 높습니다. "관심 상품의 가격이 10,000원 내렸습니다!"라는 알림을 받은 사용자는 기다린 보람이 있다고 느끼며 즉시 구매 결정을 내립니다. 이미 관심을 표시한 사용자이므로 전환율이 일반 상품 알림보다 5~7배 높습니다.
+
+<YouTubePlayer id='XScKfrxeG8U' title='재입고 알림 푸시 영상' caption='재입고 푸시를 누르면 기다리던 상품의 상세 페이지가 바로 열립니다. 재입고 알림 쇼츠 (15초)' vertical />
 
 ---
 
