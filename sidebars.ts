@@ -133,6 +133,16 @@ const sidebars: SidebarsConfig = {
         'api/push/personal-push.endpoints',
         'api/push/topic-push.endpoints',
         'api/push/all-push.endpoints',
+        {
+          type: 'category',
+          label: '푸시 알림 V3',
+          link: { type: 'doc', id: 'api/push/v3/intro' },
+          items: [
+            'api/push/v3/notifications.endpoints',
+            'api/push/v3/schedules.endpoints',
+            'api/push/v3/push-templates.endpoints',
+          ],
+        },
       ],
     },
     {

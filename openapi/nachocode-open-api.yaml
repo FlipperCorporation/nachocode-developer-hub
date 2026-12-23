@@ -2,7 +2,7 @@ openapi: 3.1.0
 
 info:
   title: nachocode Open API
-  version: 2.0.0
+  version: 2.1.0
   summary: nachocode 앱의 푸시 알림 전송과 앱 유저 관리를 위한 서버 사이드 Open API
   description: |
     nachocode Open API는 nachocode로 빌드한 앱의 **푸시 알림 전송**, **토픽 구독 관리**, **푸시 토큰 관리**,
@@ -24,19 +24,38 @@ info:
 
     - 요청·응답 본문은 모두 JSON입니다. `Content-Type: application/json`을 지정하세요.
     - 오류 응답은 `{ statusCode, path, code, message }` 형태입니다. (ex. `ERR-AB-VAL-00`)
+    - V2 푸시 API의 크레딧 관련 오류(402 `ERR-AB-PCR-*`)도 이 4개 필드만 돌려주고, `message` 끝에 `(balance: <잔액>, required: <필요량>)`을 붙입니다.
+    - 푸시 알림 V3 API는 오류 응답에 경우에 따라 `field`(문제가 된 필드 경로), `notificationId`, `credits`(크레딧 잔액 정보)가 더 붙습니다.
     - 에러 코드 전체 표는 `components.x-nachocode-error-codes`에 있습니다.
 
-    ## 서버 액션(Server Action)
+    ## 크레딧
 
-    푸시 전송·토픽 구독·토큰 삭제 요청은 서버 액션을 차감합니다.
-    개인화 푸시·토픽 구독·토큰 삭제는 유저 1명당 0.5, 토픽 푸시·전체 푸시는 요청 1건당 0.5가 차감됩니다.
+    푸시 전송(V2·V3)과 V2 토픽 구독·구독 해제, 토큰 삭제는 **크레딧**을 차감합니다. 크레딧 단가는 요금제 페이지(https://nachocode.io/pricing)에서 확인하세요.
+
+    - 요청을 받을 때, 요청을 처리하기 전에 차감합니다. 예약 전송은 예약을 만들 때 차감합니다.
+    - V2 전송: `POST /api/push/v2/users`는 중복을 뺀 유저 1명당, `POST /api/push/v2/messages`는 메시지 1개당, `POST /api/push/v2/topic`·`POST /api/push/v2/all`은 요청 1건당 차감합니다.
+    - V2 토픽 구독·구독 해제(`POST`·`DELETE /api/push/v2/topic/subscription`)와 토큰 삭제(`DELETE /api/push/v2/token`)는 `userIds` 수와 상관없이 요청 1건당 차감합니다.
+    - 크레딧이 모자라면 402(`ERR-AB-PCR-*`)로 거절하고 요청을 처리하지 않습니다. 토큰 삭제는 거절하지 않고, 크레딧을 차감할 수 없으면 차감하지 않고 삭제합니다.
+    - V3: 개인화는 중복을 뺀 유저 1명당, 토픽은 요청 1건당 차감합니다.
+    - 자동충전을 켠 앱은 잔액이 모자라도 요청을 접수합니다. 남은 잔액을 먼저 차감하고, 모자란 크레딧은 자동충전 결제가 끝난 뒤 차감합니다.
+    - 전송을 접수하지 못하거나 실패한 경우, 예약을 취소한 경우 등에는 크레딧을 돌려줍니다. 토픽 구독·구독 해제, 토큰 삭제는 처리 중 에러로 끝난 경우에만 돌려줍니다. V2는 https://developer.nachocode.io/docs/api/intro#v2-push-credits, V3는 https://developer.nachocode.io/docs/api/push/v3/intro#v3-credits 를 참고하세요.
+
+    ## 푸시 알림 V3
+
+    `/api/push/v3/*` API는 개인화·나쵸토픽·커스텀 토픽 발송, 발송 결과 조회, 예약 조회·취소, 템플릿 관리를 제공합니다.
+
+    - 플랜과 상관없이 모든 앱에서 호출할 수 있습니다.
+    - 발송은 **크레딧**을 차감합니다. 개인화는 중복을 뺀 유저 1명당, 토픽은 요청 1건당 차감하고, 예약은 예약을 만들 때 차감합니다. 크레딧 단가는 요금제 페이지(https://nachocode.io/pricing)에서 확인하세요.
+    - API Key마다 1분에 400회까지 받습니다. 넘으면 429와 `Retry-After` 헤더를 돌려줍니다. 같은 IP 주소에서 오는 요청 수도 따로 제한합니다(429 `ERR-AB-GRL-01`).
+    - `POST` 발송·템플릿 생성은 `Idempotency-Key` 헤더(선택)로 중복 처리를 막을 수 있습니다.
+    - 응답 시각은 모두 한국 시간 `YYYY-MM-DDTHH:mm:ss+09:00` 형식입니다.
 
     ## 확장 필드
 
     이 명세는 nachocode MCP 서버가 읽는 확장 필드를 사용합니다.
 
     - `x-nachocode-limit`: 오퍼레이션 단위 한도 (ex. `{ "userIds": 500 }`)
-    - `x-nachocode-cost`: 서버 액션 비용 (ex. `{ "serverActionPerUser": 0.5 }`)
+    - `x-nachocode-cost`: 서버 액션 비용. 이전 버전 오퍼레이션(`POST /api/push/v2/nacho-topic`)에만 남아 있으며, 다른 오퍼레이션의 크레딧 차감 단위는 각 오퍼레이션 설명에 있습니다. (ex. `{ "serverActionPerRequest": 0.5 }`)
     - `x-nachocode-since`: 필요한 앱소스·SDK 최소 버전 (ex. `{ "appSource": "1.5.0" }`)
     - `x-nachocode-notes`: 문서의 보충 설명·주의 사항 메모 (문자열 배열)
     - `x-nachocode-doc`: 해당 오퍼레이션을 설명하는 개발자 허브 페이지 URL (앵커 포함)
@@ -81,6 +100,18 @@ tags:
     description: 앱 유저의 회원 탈퇴와 마케팅 수신 동의를 관리합니다. 비즈니스 멤버십 이상에서 nachocode 문의를 통해 활성화됩니다.
     externalDocs:
       url: https://developer.nachocode.io/docs/api/app-user
+  - name: Push V3 Notifications
+    description: 푸시 알림 V3 - 개인화·나쵸토픽·커스텀 토픽 푸시를 발송하고 발송 결과를 조회합니다.
+    externalDocs:
+      url: https://developer.nachocode.io/docs/api/push/v3/notifications.endpoints
+  - name: Push V3 Schedules
+    description: 푸시 알림 V3 - V3 API로 만든 예약을 조회하고 취소합니다.
+    externalDocs:
+      url: https://developer.nachocode.io/docs/api/push/v3/schedules.endpoints
+  - name: Push V3 Templates
+    description: 푸시 알림 V3 - 발송에 쓸 메시지 템플릿을 만들고 조회·수정·삭제합니다.
+    externalDocs:
+      url: https://developer.nachocode.io/docs/api/push/v3/push-templates.endpoints
 
 paths:
   /api/push/v2/users:
@@ -93,15 +124,14 @@ paths:
         유저 ID로 조회된 **모든 푸시 토큰**(여러 디바이스)이 전송 대상입니다.
 
         - 요청당 `userIds`는 최대 500개입니다.
-        - 전송 요청된 유저 1명당 0.5 서버 액션이 차감됩니다.
-        - `options.scheduleTime`으로 예약 전송할 수 있습니다.
+        - 요청을 받을 때 유저 1명당 크레딧을 차감합니다. 중복된 `userIds`는 한 번만 셉니다.
+        - `options.scheduleTime`으로 예약 전송할 수 있습니다. 예약은 예약을 만들 때 크레딧을 차감합니다.
+        - 크레딧이 모자라거나 결제 상태 때문에 전송할 수 없으면 402(`ERR-AB-PCR-*`)를 돌려줍니다. 크레딧 단가·환급·자동충전은 [푸시 API 크레딧](https://developer.nachocode.io/docs/api/intro#v2-push-credits)을 참고하세요.
         - 토큰이 없거나 만료되어 전송할 수 없는 유저 목록은
           [전송불가 유저 웹훅](https://developer.nachocode.io/docs/guide/webhook/personal-push/unavailable-users)으로 확인할 수 있습니다.
       x-nachocode-doc: https://developer.nachocode.io/docs/api/push/personal-push.endpoints#post-v2-users
       x-nachocode-limit:
         userIds: 500
-      x-nachocode-cost:
-        serverActionPerUser: 0.5
       requestBody:
         required: true
         content:
@@ -146,6 +176,8 @@ paths:
           $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
+        '402':
+          $ref: '#/components/responses/PaymentRequired'
         '404':
           description: 앱 미등록, FCM 서비스 계정 미등록 또는 유효하지 않은 API Key
           content:
@@ -169,7 +201,8 @@ paths:
         각 유저 ID마다 서로 다른 제목·내용의 푸시 알림을 한 번의 요청으로 전송합니다.
 
         - 요청당 `messages`는 최대 200개, 요청 본문 크기는 150KB 이하여야 합니다.
-        - 전송 요청된 유저 1명당 0.5 서버 액션이 차감됩니다.
+        - 요청을 받을 때 `messages`의 메시지 1개당 크레딧을 차감합니다.
+        - 크레딧이 모자라거나 결제 상태 때문에 전송할 수 없으면 402(`ERR-AB-PCR-*`)를 돌려줍니다. 크레딧 단가·환급·자동충전은 [푸시 API 크레딧](https://developer.nachocode.io/docs/api/intro#v2-push-credits)을 참고하세요.
         - 사용 가능한 옵션은 `isUsingBadge`, `requestGroupId`입니다.
         - 토큰이 없거나 만료되어 전송할 수 없는 유저 목록은
           [전송불가 유저 웹훅](https://developer.nachocode.io/docs/guide/webhook/personal-push/unavailable-users)으로 확인할 수 있습니다.
@@ -177,8 +210,6 @@ paths:
       x-nachocode-limit:
         messages: 200
         bodyBytes: 153600
-      x-nachocode-cost:
-        serverActionPerUser: 0.5
       requestBody:
         required: true
         content:
@@ -215,6 +246,8 @@ paths:
           $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
+        '402':
+          $ref: '#/components/responses/PaymentRequired'
         '404':
           description: 앱 미등록, FCM 서비스 계정 미등록 또는 유효하지 않은 API Key
           content:
@@ -238,13 +271,12 @@ paths:
         `topicName`으로 지정한 커스텀 토픽을 구독 중인 모든 디바이스로 동일한 푸시 알림을 전송합니다.
         구독은 `POST /api/push/v2/topic/subscription` 또는 SDK로 미리 등록해야 합니다.
 
-        - 토픽 푸시 전송 요청 1건당 0.5 서버 액션이 차감됩니다.
+        - 요청을 받을 때 요청 1건당 크레딧을 차감합니다.
         - 전송 가능한 구독자가 없거나 존재하지 않는 토픽이면 `ERR-AB-CST-51`(400)을 반환합니다.
+        - 크레딧이 모자라거나 결제 상태 때문에 전송할 수 없으면 402(`ERR-AB-PCR-*`)를 돌려줍니다. 크레딧 단가·환급·자동충전은 [푸시 API 크레딧](https://developer.nachocode.io/docs/api/intro#v2-push-credits)을 참고하세요.
       x-nachocode-doc: https://developer.nachocode.io/docs/api/push/topic-push.endpoints#post-v2-topic
       x-nachocode-limit:
         topicNameLength: 500
-      x-nachocode-cost:
-        serverActionPerRequest: 0.5
       requestBody:
         required: true
         content:
@@ -285,6 +317,8 @@ paths:
                   $ref: '#/components/examples/ErrCst51'
         '401':
           $ref: '#/components/responses/Unauthorized'
+        '402':
+          $ref: '#/components/responses/PaymentRequired'
         '404':
           description: 앱 미등록, FCM 서비스 계정 미등록 또는 유효하지 않은 API Key
           content:
@@ -309,13 +343,12 @@ paths:
         FCM 구독 과정에서 발견된 유효하지 않은 토큰은 nachocode 서버에서 자동 삭제되며 `tokenDeleted`에 담깁니다.
 
         - 요청당 `userIds`는 최대 100개입니다.
-        - 유저 1명당 0.5 서버 액션이 차감됩니다.
+        - 요청을 받을 때 `userIds` 수와 상관없이 요청 1건당 크레딧을 차감합니다. 처리 중 에러로 끝난 경우에만 돌려주고, 처리를 마쳤다면 일부 유저가 실패했거나 토큰이 없는 유저가 있어도 돌려주지 않습니다.
+        - 크레딧이 모자라거나 결제 상태 때문에 처리할 수 없으면 402(`ERR-AB-PCR-*`)를 돌려주고 요청을 처리하지 않습니다. 크레딧 단가·환급·자동충전은 [푸시 API 크레딧](https://developer.nachocode.io/docs/api/intro#v2-push-credits)을 참고하세요.
       x-nachocode-doc: https://developer.nachocode.io/docs/api/push/topic-push.endpoints#post-v2-topic-subscription
       x-nachocode-limit:
         userIds: 100
         topicNameLength: 500
-      x-nachocode-cost:
-        serverActionPerUser: 0.5
       requestBody:
         required: true
         content:
@@ -341,6 +374,8 @@ paths:
           $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
+        '402':
+          $ref: '#/components/responses/PaymentRequired'
         '404':
           description: 앱 미등록, FCM 서비스 계정 미등록 또는 유효하지 않은 API Key
           content:
@@ -363,13 +398,12 @@ paths:
         FCM 구독 해제 과정에서 발견된 유효하지 않은 토큰은 nachocode 서버에서 자동 삭제되며 `tokenDeleted`에 담깁니다.
 
         - 요청당 `userIds`는 최대 100개입니다.
-        - 유저 1명당 0.5 서버 액션이 차감됩니다.
+        - 요청을 받을 때 `userIds` 수와 상관없이 요청 1건당 크레딧을 차감합니다. 처리 중 에러로 끝난 경우에만 돌려주고, 처리를 마쳤다면 일부 유저가 실패했거나 토큰이 없는 유저가 있어도 돌려주지 않습니다.
+        - 크레딧이 모자라거나 결제 상태 때문에 처리할 수 없으면 402(`ERR-AB-PCR-*`)를 돌려주고 요청을 처리하지 않습니다. 크레딧 단가·환급·자동충전은 [푸시 API 크레딧](https://developer.nachocode.io/docs/api/intro#v2-push-credits)을 참고하세요.
       x-nachocode-doc: https://developer.nachocode.io/docs/api/push/topic-push.endpoints#delete-v2-topic-subscription
       x-nachocode-limit:
         userIds: 100
         topicNameLength: 500
-      x-nachocode-cost:
-        serverActionPerUser: 0.5
       requestBody:
         required: true
         content:
@@ -395,6 +429,8 @@ paths:
           $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
+        '402':
+          $ref: '#/components/responses/PaymentRequired'
         '404':
           description: 앱 미등록, FCM 서비스 계정 미등록 또는 유효하지 않은 API Key
           content:
@@ -418,11 +454,10 @@ paths:
         토큰 등록 여부나 회원 여부와 관계없이 **앱이 설치된 모든 디바이스**로 푸시 알림을 전송합니다.
         별도의 구독·대상 선별 작업 없이 즉시 사용할 수 있습니다.
 
-        - 전체 푸시 전송 요청 1건당 0.5 서버 액션이 차감됩니다.
-        - `options.scheduleTime`으로 예약 전송할 수 있습니다.
+        - 요청을 받을 때 요청 1건당 크레딧을 차감합니다.
+        - `options.scheduleTime`으로 예약 전송할 수 있습니다. 예약은 예약을 만들 때 크레딧을 차감합니다.
+        - 크레딧이 모자라거나 결제 상태 때문에 전송할 수 없으면 402(`ERR-AB-PCR-*`)를 돌려줍니다. 크레딧 단가·환급·자동충전은 [푸시 API 크레딧](https://developer.nachocode.io/docs/api/intro#v2-push-credits)을 참고하세요.
       x-nachocode-doc: https://developer.nachocode.io/docs/api/push/all-push.endpoints#post-v2-all
-      x-nachocode-cost:
-        serverActionPerRequest: 0.5
       requestBody:
         required: true
         content:
@@ -460,6 +495,8 @@ paths:
           $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
+        '402':
+          $ref: '#/components/responses/PaymentRequired'
         '404':
           description: 앱 미등록, FCM 서비스 계정 미등록 또는 유효하지 않은 API Key
           content:
@@ -483,14 +520,13 @@ paths:
         SDK의 `registerPushToken()`으로 토큰이 등록된 유저에 한하여, 각 유저에게 매핑된 **모든 토큰**을 삭제합니다.
 
         - 요청당 `userIds`는 최대 500개입니다.
-        - 유저 1명당 0.5 서버 액션이 차감됩니다.
+        - 요청을 받을 때 `userIds` 수와 상관없이 요청 1건당 크레딧을 차감합니다. 처리 중 에러로 끝난 경우에만 돌려주고, 처리를 마쳤다면 일부 유저가 실패했거나 토큰이 없는 유저가 있어도 돌려주지 않습니다.
+        - 크레딧이 모자라도 거절하지 않습니다(402를 돌려주지 않습니다). 잔액 부족, 결제 상태, 자동충전 한도 때문에 크레딧을 차감할 수 없으면 크레딧을 차감하지 않고 토큰을 삭제합니다. 크레딧 단가·환급·자동충전은 [푸시 API 크레딧](https://developer.nachocode.io/docs/api/intro#v2-push-credits)을 참고하세요.
         - 응답의 `failed`는 토큰 존재 여부를 판별하는 용도로 적합하지 않습니다.
         - 이 오퍼레이션의 응답에는 `tokenDeleted`가 포함되지 않습니다.
       x-nachocode-doc: https://developer.nachocode.io/docs/api/push/push-token.endpoints#delete-v2-token
       x-nachocode-limit:
         userIds: 500
-      x-nachocode-cost:
-        serverActionPerUser: 0.5
       requestBody:
         required: true
         content:
@@ -585,6 +621,631 @@ paths:
                   $ref: '#/components/examples/ErrPss92'
                 apiKeyNotFound:
                   $ref: '#/components/examples/ErrKsy13'
+
+  /api/push/v3/notifications:
+    post:
+      operationId: sendNotificationV3
+      tags: [Push V3 Notifications]
+      summary: 푸시 발송·예약 (개인화·나쵸토픽·커스텀 토픽)
+      description: |
+        개인화(`INLINE_USER_IDS`), 나쵸토픽(`NACHO_TOPIC`), 커스텀 토픽(`CUSTOM_TOPIC`) 푸시를 하나의 엔드포인트로 보내거나 예약합니다.
+
+        - `options.scheduleTime`이 있으면 예약(202, `scheduleId`), 없으면 즉시 발송입니다.
+        - 개인화 즉시 발송은 접수한 뒤 차례로 보내므로 202, 토픽 즉시 발송은 FCM에 보낸 뒤 200을 돌려줍니다.
+        - 내용은 직접 넣거나(`INLINE_MESSAGE`) 템플릿(`TEMPLATE_ID`)을 씁니다.
+        - 제목·내용·링크·이미지 URL에 `${{name}}` 변수를 넣을 수 있습니다. 개인화는 유저별 값 → fallback 순서로, 토픽은 fallback으로만 채웁니다.
+        - 요청을 받을 때 크레딧을 차감합니다. 개인화는 중복을 뺀 유저 1명당, 토픽은 요청 1건당 차감합니다.
+        - `Idempotency-Key` 헤더로 재시도 때문에 같은 푸시가 두 번 나가는 일을 막을 수 있습니다.
+      x-nachocode-doc: https://developer.nachocode.io/docs/api/push/v3/notifications.endpoints#post-v3-notifications
+      x-nachocode-limit:
+        userIds: 200
+        titleLength: 100
+        messageBytes: 4096
+        topicNameLength: 492
+        requestsPerMinutePerApiKey: 400
+      x-nachocode-notes:
+        - 발송 대상·내용 유형과 맞지 않는 필드를 보내면 400 ERR-AB-NTF-01입니다. (예 NACHO_TOPIC에 userIds)
+        - isMarketingPush는 INLINE_USER_IDS·NACHO_TOPIC에서만 쓸 수 있고, 대시보드에서 마케팅 푸시를 켠 앱만 true로 보낼 수 있습니다.
+        - 앱 유저 API를 활성화한 앱은 개인화 마케팅 푸시를 수신 동의한 유저에게만 보냅니다. 그 밖의 앱은 수신 동의 여부를 고객사가 확인한 뒤 보내야 합니다.
+        - 마케팅 푸시의 야간(한국 시간 21:00~08:00) 여부는 즉시 발송·예약 모두 실제로 보내는 시각으로 판단합니다.
+        - 토픽 발송은 모든 변수에 fallback이 있어야 합니다.
+        - 예약은 예약 시각 60초 전까지 API로 취소할 수 있고, 취소하면 크레딧을 돌려줍니다.
+        - 대시보드에서 예약을 취소하면 같은 requestGroupId를 가진 예약이 함께 취소되고, 각 예약의 크레딧을 돌려줍니다.
+        - 예약은 템플릿 내용을 복사해 두므로, 템플릿을 고치거나 지워도 이미 만든 예약은 바뀌지 않습니다.
+        - 커스텀 토픽의 isSandboxPush는 지금은 발송 내역에만 표시하며, 앞으로 샌드박스 앱 빌드를 설치한 기기에만 보내도록 바뀔 예정입니다.
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/V3SendNotificationRequest'
+            examples:
+              personal:
+                summary: 개인화 즉시 발송 (변수 사용)
+                value:
+                  audienceConfig:
+                    type: INLINE_USER_IDS
+                    userIds: ['USER_ID_1', 'USER_ID_2']
+                  contentConfig:
+                    type: INLINE_MESSAGE
+                    contents:
+                      title: '${{name}}님, 주문하신 상품이 출발했어요'
+                      content: '주문번호 ${{orderNo}} 배송을 시작했습니다.'
+                      linkURL: 'https://SERVICE_DOMAIN/orders/${{orderNo}}'
+                  variableConfig:
+                    valuesByUser:
+                      USER_ID_1: { name: 나쵸, orderNo: A-1001 }
+                      USER_ID_2: { orderNo: A-1002 }
+                    fallbacks: { name: 고객 }
+                  options:
+                    requestGroupId: ORDER_2026_12
+                    isUsingBadge: true
+              nachoTopicScheduled:
+                summary: 나쵸토픽 마케팅 푸시 예약
+                value:
+                  audienceConfig:
+                    type: NACHO_TOPIC
+                    target: USERS
+                  contentConfig:
+                    type: INLINE_MESSAGE
+                    contents:
+                      title: (광고) 연말 할인 이벤트
+                      content: 지금 앱에서 확인하세요.
+                      linkURL: https://SERVICE_DOMAIN/event
+                  options:
+                    isMarketingPush: true
+                    scheduleTime: '2026-12-24T10:00'
+              customTopicTemplate:
+                summary: 커스텀 토픽 템플릿 발송
+                value:
+                  audienceConfig:
+                    type: CUSTOM_TOPIC
+                    topicName: TOPIC_EVENT_AD
+                  contentConfig:
+                    type: TEMPLATE_ID
+                    templateId: tpl_01JF9ZK2W3E4R5T6Y7X8C9V0BN
+      responses:
+        '200':
+          description: 토픽 즉시 발송 완료 (FCM에 보낸 뒤 응답)
+          headers:
+            Idempotent-Replayed:
+              $ref: '#/components/headers/IdempotentReplayed'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/V3NotificationAccepted'
+              examples:
+                sent:
+                  value:
+                    notificationId: ntf_01JFA8QZ3K7W5V2H9G4M1N8B6C
+        '202':
+          description: 개인화 즉시 발송 접수(`notificationId`) 또는 예약 생성(`scheduleId`)
+          headers:
+            Idempotent-Replayed:
+              $ref: '#/components/headers/IdempotentReplayed'
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - $ref: '#/components/schemas/V3NotificationAccepted'
+                  - $ref: '#/components/schemas/V3ScheduleAccepted'
+              examples:
+                accepted:
+                  summary: 개인화 즉시 발송 접수
+                  value:
+                    notificationId: ntf_01JFA8QZ3K7W5V2H9G4M1N8B6C
+                scheduled:
+                  summary: 예약 생성
+                  value:
+                    scheduleId: sch_01JFA8R0D2M2X9TB4N6CZP1R5S
+        '400':
+          description: 요청 본문 검증 실패, 유형과 맞지 않는 필드, 변수·메시지 오류, 마케팅 푸시가 꺼진 앱, 멱등 키 형식 오류 또는 인증 헤더 누락
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/V3ErrorResponse'
+              examples:
+                validation:
+                  $ref: '#/components/examples/V3ErrV3c01'
+                fieldNotAllowed:
+                  $ref: '#/components/examples/V3ErrNtf01'
+                variableMissing:
+                  $ref: '#/components/examples/V3ErrNtf03'
+                marketingOff:
+                  $ref: '#/components/examples/V3ErrNtf08'
+                idempotencyKeyFormat:
+                  $ref: '#/components/examples/V3ErrIdm01'
+                apiKeyMissing:
+                  $ref: '#/components/examples/ErrAgk11'
+                secretKeyMissing:
+                  $ref: '#/components/examples/ErrSgk11'
+        '401':
+          $ref: '#/components/responses/V3Unauthorized'
+        '402':
+          $ref: '#/components/responses/V3PaymentRequired'
+        '403':
+          $ref: '#/components/responses/V3ExpiredKey'
+        '404':
+          description: 쓸 수 없는 템플릿, 없거나 비활성인 커스텀 토픽 또는 유효하지 않은 API Key
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/V3ErrorResponse'
+              examples:
+                templateNotFound:
+                  $ref: '#/components/examples/V3ErrNtf10'
+                customTopicNotFound:
+                  $ref: '#/components/examples/V3ErrNtf11'
+                apiKeyNotFound:
+                  $ref: '#/components/examples/ErrKsy13'
+        '409':
+          $ref: '#/components/responses/V3IdempotencyConflict'
+        '422':
+          description: 푸시 설정 전인 앱 또는 유효하지 않은 FCM 서비스 계정
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/V3ErrorResponse'
+              examples:
+                pushNotSetUp:
+                  $ref: '#/components/examples/V3ErrV3c03'
+                invalidFcmAccount:
+                  $ref: '#/components/examples/V3ErrNtf13'
+        '429':
+          $ref: '#/components/responses/V3TooManyRequests'
+        '500':
+          $ref: '#/components/responses/V3ServerError'
+        '502':
+          description: 토픽 즉시 발송을 FCM이 받지 않음. `notificationId`가 함께 오고, 차감한 크레딧은 돌려줍니다.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/V3ErrorResponse'
+              examples:
+                fcmRejected:
+                  $ref: '#/components/examples/V3ErrNtf14'
+
+  /api/push/v3/notifications/{notificationId}:
+    get:
+      operationId: getNotificationV3
+      tags: [Push V3 Notifications]
+      summary: 발송 결과 조회
+      description: |
+        발송 API가 돌려준 `notificationId`로 발송 상태와 집계를 조회합니다.
+        V3 API로 만든 발송만 조회할 수 있으며, 예약에서 나온 발송도 포함합니다.
+
+        - 발송하지 못한 유저 목록은 돌려주지 않습니다. 개인화 발송에서 받지 못한 유저는
+          [전송불가 유저 웹훅](https://developer.nachocode.io/docs/guide/webhook/personal-push/unavailable-users)으로 확인합니다.
+      x-nachocode-doc: https://developer.nachocode.io/docs/api/push/v3/notifications.endpoints#get-v3-notification
+      parameters:
+        - $ref: '#/components/parameters/NotificationId'
+      responses:
+        '200':
+          description: 발송 상태와 집계
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/V3Notification'
+              examples:
+                personal:
+                  summary: 개인화 발송
+                  value:
+                    notificationId: ntf_01JFA8QZ3K7W5V2H9G4M1N8B6C
+                    scheduleId: null
+                    audienceType: INLINE_USER_IDS
+                    status: completed
+                    requestedAt: '2026-12-18T14:00:00+09:00'
+                    sentAt: '2026-12-18T14:00:02+09:00'
+                    isSandboxPush: false
+                    isMarketingPush: false
+                    counts:
+                      requestedUsers: 2
+                      tokenNotFoundUsers: 0
+                      sentUsers: 2
+                      failedUsers: 0
+                nachoTopic:
+                  summary: 나쵸토픽 예약 발송
+                  value:
+                    notificationId: ntf_01JFA8QZ3K7W5V2H9G4M1N8B6C
+                    scheduleId: sch_01JFA8R0D2M2X9TB4N6CZP1R5S
+                    audienceType: NACHO_TOPIC
+                    target: USERS
+                    status: completed
+                    requestedAt: '2026-12-24T10:00:00+09:00'
+                    sentAt: '2026-12-24T10:00:01+09:00'
+                    isSandboxPush: false
+                    isMarketingPush: true
+                    counts:
+                      subscribedTokens: 15230
+        '400':
+          $ref: '#/components/responses/V3BadRequestAuth'
+        '401':
+          $ref: '#/components/responses/V3Unauthorized'
+        '403':
+          $ref: '#/components/responses/V3ExpiredKey'
+        '404':
+          description: 없거나 다른 앱의 발송, 형식이 틀린 ID 또는 유효하지 않은 API Key
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/V3ErrorResponse'
+              examples:
+                notificationNotFound:
+                  $ref: '#/components/examples/V3ErrNtf12'
+                apiKeyNotFound:
+                  $ref: '#/components/examples/ErrKsy13'
+        '429':
+          $ref: '#/components/responses/V3TooManyRequests'
+
+  /api/push/v3/schedules:
+    get:
+      operationId: listSchedulesV3
+      tags: [Push V3 Schedules]
+      summary: 예약 목록 조회
+      description: |
+        V3 API로 만든 예약 목록을 최근에 만든 순서로 돌려줍니다. 예약 시각 순서가 아닙니다.
+        다음 페이지는 응답의 `nextCursor`를 `cursor`로 보내 가져옵니다.
+
+        - `status=canceled`는 API와 대시보드에서 취소한 예약을 모두 포함합니다.
+      x-nachocode-doc: https://developer.nachocode.io/docs/api/push/v3/schedules.endpoints#get-v3-schedules
+      x-nachocode-limit:
+        limit: 100
+      parameters:
+        - $ref: '#/components/parameters/Limit'
+        - name: cursor
+          in: query
+          required: false
+          description: 앞 페이지 응답의 `nextCursor` 값. 없으면 첫 페이지
+          schema:
+            type: string
+            pattern: '^sch_[0-9A-HJKMNP-TV-Z]{26}$'
+        - name: status
+          in: query
+          required: false
+          description: 이 상태의 예약만 조회합니다. 대소문자를 구분하지 않습니다.
+          schema:
+            $ref: '#/components/schemas/V3ScheduleStatus'
+      responses:
+        '200':
+          description: 예약 목록
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/V3ScheduleList'
+              examples:
+                default:
+                  value:
+                    data:
+                      - scheduleId: sch_01JFA8R0D2M2X9TB4N6CZP1R5S
+                        status: pending
+                        scheduledTime: '2026-12-24T10:00:00+09:00'
+                        audienceType: NACHO_TOPIC
+                        target: USERS
+                        notificationId: null
+                        createdAt: '2026-12-18T14:00:00+09:00'
+                      - scheduleId: sch_01JFA7MZ4B8V3N2C1X9K6H5G4F
+                        status: pending
+                        scheduledTime: '2026-12-20T09:00:00+09:00'
+                        audienceType: INLINE_USER_IDS
+                        userCount: 120
+                        notificationId: null
+                        createdAt: '2026-12-18T13:20:00+09:00'
+                    nextCursor: sch_01JFA7MZ4B8V3N2C1X9K6H5G4F
+        '400':
+          $ref: '#/components/responses/V3BadRequestQuery'
+        '401':
+          $ref: '#/components/responses/V3Unauthorized'
+        '403':
+          $ref: '#/components/responses/V3ExpiredKey'
+        '404':
+          $ref: '#/components/responses/ApiKeyNotFound'
+        '429':
+          $ref: '#/components/responses/V3TooManyRequests'
+
+  /api/push/v3/schedules/{scheduleId}:
+    get:
+      operationId: getScheduleV3
+      tags: [Push V3 Schedules]
+      summary: 예약 조회
+      description: |
+        `scheduleId`로 예약 하나를 조회합니다. V3 API로 만든 예약만 조회할 수 있습니다.
+        예약한 발송이 시작되면 `notificationId`가 채워지며, 이 값으로 발송 결과를 조회합니다.
+      x-nachocode-doc: https://developer.nachocode.io/docs/api/push/v3/schedules.endpoints#get-v3-schedule
+      parameters:
+        - $ref: '#/components/parameters/ScheduleId'
+      responses:
+        '200':
+          description: 예약 정보
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/V3Schedule'
+              examples:
+                default:
+                  value:
+                    scheduleId: sch_01JFA8R0D2M2X9TB4N6CZP1R5S
+                    status: completed
+                    scheduledTime: '2026-12-24T10:00:00+09:00'
+                    audienceType: NACHO_TOPIC
+                    target: USERS
+                    notificationId: ntf_01JFA8QZ3K7W5V2H9G4M1N8B6C
+                    createdAt: '2026-12-18T14:00:00+09:00'
+        '400':
+          $ref: '#/components/responses/V3BadRequestAuth'
+        '401':
+          $ref: '#/components/responses/V3Unauthorized'
+        '403':
+          $ref: '#/components/responses/V3ExpiredKey'
+        '404':
+          $ref: '#/components/responses/V3ScheduleNotFound'
+        '429':
+          $ref: '#/components/responses/V3TooManyRequests'
+    delete:
+      operationId: cancelScheduleV3
+      tags: [Push V3 Schedules]
+      summary: 예약 취소
+      description: |
+        예약 하나를 취소하고, 예약을 만들 때 차감한 크레딧을 돌려줍니다.
+
+        - `pending` 상태이고 예약 시각까지 60초 이상 남은 예약만 취소할 수 있습니다.
+        - 이미 취소된 예약(대시보드에서 취소한 예약 포함)을 다시 취소하면 같은 200 응답을 돌려줍니다. 크레딧은 한 번만 돌려줍니다.
+        - 이 API는 예약 하나만 취소합니다. 대시보드에서 취소하면 같은 `requestGroupId`를 가진 예약이 함께 취소됩니다.
+      x-nachocode-doc: https://developer.nachocode.io/docs/api/push/v3/schedules.endpoints#delete-v3-schedule
+      parameters:
+        - $ref: '#/components/parameters/ScheduleId'
+      responses:
+        '200':
+          description: 취소 완료
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/V3ScheduleCanceled'
+              examples:
+                default:
+                  value:
+                    scheduleId: sch_01JFA8R0D2M2X9TB4N6CZP1R5S
+                    status: canceled
+        '400':
+          $ref: '#/components/responses/V3BadRequestAuth'
+        '401':
+          $ref: '#/components/responses/V3Unauthorized'
+        '403':
+          $ref: '#/components/responses/V3ExpiredKey'
+        '404':
+          $ref: '#/components/responses/V3ScheduleNotFound'
+        '409':
+          description: 이미 발송을 시작했거나 끝난 예약, 또는 예약 시각까지 60초 미만 남은 예약
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/V3ErrorResponse'
+              examples:
+                notCancelable:
+                  $ref: '#/components/examples/V3ErrSch02'
+        '429':
+          $ref: '#/components/responses/V3TooManyRequests'
+
+  /api/push/v3/templates:
+    post:
+      operationId: createTemplateV3
+      tags: [Push V3 Templates]
+      summary: 템플릿 생성
+      description: |
+        발송 API에서 `TEMPLATE_ID`로 쓸 템플릿을 만듭니다. 변수와 그 기본값(`fallbacks`)을 함께 저장할 수 있습니다.
+
+        - `fallbacks`에는 템플릿에 쓴 변수만 넣을 수 있습니다.
+        - 제목 100자·메시지 4KB는 발송할 때 변수를 채운 뒤 검사합니다.
+        - 이 엔드포인트는 멱등 키를 본문 검증보다 먼저 확인합니다.
+      x-nachocode-doc: https://developer.nachocode.io/docs/api/push/v3/push-templates.endpoints#post-v3-templates
+      x-nachocode-limit:
+        nameLength: 200
+        descriptionLength: 300
+        titleLength: 100
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/V3CreateTemplateRequest'
+            examples:
+              default:
+                value:
+                  name: 배송 시작 알림
+                  description: 주문 상품 출고 시 발송
+                  title: '${{name}}님, 주문하신 상품이 출발했어요'
+                  content: '주문번호 ${{orderNo}} 배송을 시작했습니다.'
+                  linkURL: 'https://SERVICE_DOMAIN/orders/${{orderNo}}'
+                  fallbacks: { name: 고객 }
+      responses:
+        '201':
+          description: 템플릿 생성 완료
+          headers:
+            Idempotent-Replayed:
+              $ref: '#/components/headers/IdempotentReplayed'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/V3TemplateCreated'
+              examples:
+                default:
+                  value:
+                    templateId: tpl_01JF9ZK2W3E4R5T6Y7X8C9V0BN
+        '400':
+          $ref: '#/components/responses/V3BadRequestTemplate'
+        '401':
+          $ref: '#/components/responses/V3Unauthorized'
+        '403':
+          $ref: '#/components/responses/V3ExpiredKey'
+        '404':
+          $ref: '#/components/responses/ApiKeyNotFound'
+        '409':
+          $ref: '#/components/responses/V3IdempotencyConflict'
+        '429':
+          $ref: '#/components/responses/V3TooManyRequests'
+    get:
+      operationId: listTemplatesV3
+      tags: [Push V3 Templates]
+      summary: 템플릿 목록 조회
+      description: |
+        V3 API로 만든 템플릿 목록을 최근에 만든 순서로 돌려줍니다. 비활성 템플릿은 포함하고, 삭제한 템플릿은 빠집니다.
+        다음 페이지는 응답의 `nextCursor`를 `cursor`로 보내 가져옵니다.
+      x-nachocode-doc: https://developer.nachocode.io/docs/api/push/v3/push-templates.endpoints#get-v3-templates
+      x-nachocode-limit:
+        limit: 100
+      parameters:
+        - $ref: '#/components/parameters/Limit'
+        - name: cursor
+          in: query
+          required: false
+          description: 앞 페이지 응답의 `nextCursor` 값. 없으면 첫 페이지
+          schema:
+            type: string
+            pattern: '^tpl_[0-9A-HJKMNP-TV-Z]{26}$'
+      responses:
+        '200':
+          description: 템플릿 목록
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/V3TemplateList'
+              examples:
+                default:
+                  value:
+                    data:
+                      - templateId: tpl_01JF9ZK2W3E4R5T6Y7X8C9V0BN
+                        name: 배송 시작 알림
+                        description: 주문 상품 출고 시 발송
+                        title: '${{name}}님, 주문하신 상품이 출발했어요'
+                        content: '주문번호 ${{orderNo}} 배송을 시작했습니다.'
+                        linkURL: 'https://SERVICE_DOMAIN/orders/${{orderNo}}'
+                        imageURL: null
+                        variables: [name, orderNo]
+                        fallbacks: { name: 고객 }
+                        isActive: true
+                        createdAt: '2026-12-18T14:00:00+09:00'
+                        updatedAt: '2026-12-18T14:00:00+09:00'
+                    nextCursor: null
+        '400':
+          $ref: '#/components/responses/V3BadRequestQuery'
+        '401':
+          $ref: '#/components/responses/V3Unauthorized'
+        '403':
+          $ref: '#/components/responses/V3ExpiredKey'
+        '404':
+          $ref: '#/components/responses/ApiKeyNotFound'
+        '429':
+          $ref: '#/components/responses/V3TooManyRequests'
+
+  /api/push/v3/templates/{templateId}:
+    get:
+      operationId: getTemplateV3
+      tags: [Push V3 Templates]
+      summary: 템플릿 조회
+      description: 템플릿 하나를 조회합니다. 비활성 템플릿도 조회할 수 있습니다.
+      x-nachocode-doc: https://developer.nachocode.io/docs/api/push/v3/push-templates.endpoints#get-v3-template
+      parameters:
+        - $ref: '#/components/parameters/TemplateId'
+      responses:
+        '200':
+          description: 템플릿
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/V3Template'
+              examples:
+                default:
+                  $ref: '#/components/examples/V3TemplateExample'
+        '400':
+          $ref: '#/components/responses/V3BadRequestAuth'
+        '401':
+          $ref: '#/components/responses/V3Unauthorized'
+        '403':
+          $ref: '#/components/responses/V3ExpiredKey'
+        '404':
+          $ref: '#/components/responses/V3TemplateNotFound'
+        '429':
+          $ref: '#/components/responses/V3TooManyRequests'
+    patch:
+      operationId: updateTemplateV3
+      tags: [Push V3 Templates]
+      summary: 템플릿 수정
+      description: |
+        보낸 필드만 바꾸고, 수정한 뒤의 템플릿 전체를 돌려줍니다. 이미 만든 예약은 바뀌지 않습니다.
+
+        - `description`, `content`, `linkURL`, `imageURL`에 `""`를 보내면 값을 지웁니다. `name`, `title`은 비울 수 없습니다.
+        - `fallbacks`를 보내면 전체를 그 값으로 바꿉니다. `{}`는 모두 지웁니다.
+        - `fallbacks`를 빼고 내용만 고치면, 더 이상 쓰지 않는 변수의 fallback만 지웁니다.
+        - 필드 값으로 `null`을 보내면 400입니다.
+      x-nachocode-doc: https://developer.nachocode.io/docs/api/push/v3/push-templates.endpoints#patch-v3-template
+      parameters:
+        - $ref: '#/components/parameters/TemplateId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/V3UpdateTemplateRequest'
+            examples:
+              default:
+                value:
+                  title: '${{name}}님, 상품이 곧 도착해요'
+                  isActive: false
+      responses:
+        '200':
+          description: 수정한 뒤의 템플릿
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/V3Template'
+              examples:
+                default:
+                  $ref: '#/components/examples/V3TemplateExample'
+        '400':
+          $ref: '#/components/responses/V3BadRequestTemplate'
+        '401':
+          $ref: '#/components/responses/V3Unauthorized'
+        '403':
+          $ref: '#/components/responses/V3ExpiredKey'
+        '404':
+          $ref: '#/components/responses/V3TemplateNotFound'
+        '429':
+          $ref: '#/components/responses/V3TooManyRequests'
+    delete:
+      operationId: deleteTemplateV3
+      tags: [Push V3 Templates]
+      summary: 템플릿 삭제
+      description: |
+        템플릿을 삭제합니다. 삭제한 템플릿은 조회·수정·발송에 쓸 수 없습니다.
+        이미 만든 예약은 예약할 때 복사해 둔 내용으로 그대로 발송됩니다. 이미 삭제한 템플릿을 다시 삭제하면 404입니다.
+      x-nachocode-doc: https://developer.nachocode.io/docs/api/push/v3/push-templates.endpoints#delete-v3-template
+      parameters:
+        - $ref: '#/components/parameters/TemplateId'
+      responses:
+        '200':
+          description: 삭제 완료
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/V3TemplateDeleted'
+              examples:
+                default:
+                  value:
+                    templateId: tpl_01JF9ZK2W3E4R5T6Y7X8C9V0BN
+                    status: deleted
+        '400':
+          $ref: '#/components/responses/V3BadRequestAuth'
+        '401':
+          $ref: '#/components/responses/V3Unauthorized'
+        '403':
+          $ref: '#/components/responses/V3ExpiredKey'
+        '404':
+          $ref: '#/components/responses/V3TemplateNotFound'
+        '429':
+          $ref: '#/components/responses/V3TooManyRequests'
 
   /api/app-user/v2:
     delete:
@@ -728,6 +1389,74 @@ components:
       name: x-secret-key
       description: nachocode 대시보드 [앱 설정] > [개발자 설정]에서 발급한 Secret Key. 서버 사이드에서만 사용하세요. 예시의 `SECRET_KEY_VALUE` 자리에 넣습니다.
 
+  parameters:
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: false
+      description: |
+        (선택) 재시도 때문에 같은 요청이 두 번 처리되지 않게 하는 멱등 키. 같은 앱·같은 엔드포인트에서 24시간 동안 기억합니다.
+        처음 요청이 성공으로 끝났으면 같은 키·같은 본문의 요청에 처음 응답을 그대로 돌려주고 `Idempotent-Replayed: true`를 붙입니다.
+        같은 키에 다른 본문이면 409 `ERR-AB-IDM-02`, 처음 요청이 처리 중이면 409 `ERR-AB-IDM-03`입니다. 에러로 끝난 요청은 기억하지 않습니다.
+        단, 개인화 즉시 발송이 `500`으로 끝났지만 접수됐을 수 있으면 24시간 동안 기억합니다. 같은 키·같은 본문으로 다시 보내면 접수됐는지 먼저 확인해,
+        접수됐으면 처음 요청이 성공했을 때의 응답(`202`, 같은 `notificationId`)을 돌려주고, 접수되지 않았으면 처음 요청의 크레딧을 돌려준 뒤 새 요청으로 처리합니다.
+        아직 확인할 수 없으면 409 `ERR-AB-IDM-03`입니다.
+      schema:
+        type: string
+        minLength: 1
+        maxLength: 255
+        pattern: '^[\x21-\x7E]{1,255}$'
+      example: 5f0c2a1e-8d4b-4c3a-9e7f-1b2c3d4e5f60
+    NotificationId:
+      name: notificationId
+      in: path
+      required: true
+      description: 발송 ID. 형식이 틀리면 404입니다.
+      schema:
+        type: string
+        pattern: '^ntf_[0-9A-HJKMNP-TV-Z]{26}$'
+      example: ntf_01JFA8QZ3K7W5V2H9G4M1N8B6C
+    ScheduleId:
+      name: scheduleId
+      in: path
+      required: true
+      description: 예약 ID. 형식이 틀리면 404입니다.
+      schema:
+        type: string
+        pattern: '^sch_[0-9A-HJKMNP-TV-Z]{26}$'
+      example: sch_01JFA8R0D2M2X9TB4N6CZP1R5S
+    TemplateId:
+      name: templateId
+      in: path
+      required: true
+      description: 템플릿 ID. 형식이 틀리면 404입니다.
+      schema:
+        type: string
+        pattern: '^tpl_[0-9A-HJKMNP-TV-Z]{26}$'
+      example: tpl_01JF9ZK2W3E4R5T6Y7X8C9V0BN
+    Limit:
+      name: limit
+      in: query
+      required: false
+      description: 한 페이지에 가져올 개수 (1~100 사이의 정수, 기본 20)
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 100
+        default: 20
+
+  headers:
+    IdempotentReplayed:
+      description: 멱등 키로 저장해 둔 처음 응답을 돌려줄 때 `true`
+      schema:
+        type: string
+        enum: ['true']
+    RetryAfter:
+      description: 다시 요청할 수 있을 때까지 남은 초
+      schema:
+        type: integer
+        minimum: 1
+
   responses:
     BadRequest:
       description: 잘못된 요청 본문 또는 인증 헤더 누락
@@ -758,6 +1487,154 @@ components:
           schema:
             $ref: '#/components/schemas/ErrorResponse'
           examples:
+            apiKeyNotFound:
+              $ref: '#/components/examples/ErrKsy13'
+    PaymentRequired:
+      description: |
+        크레딧 부족 또는 결제 상태 때문에 요청을 처리할 수 없음 (V2 푸시 전송·토픽 구독·구독 해제). 토큰 삭제는 402를 돌려주지 않습니다.
+        응답은 `statusCode`, `path`, `code`, `message` 4개 필드뿐이며, `message` 끝에 `(balance: <잔액>, required: <필요량>)`이 붙습니다.
+        필요한 크레딧을 계산할 수 없으면 `required: unknown`으로 표시합니다.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          examples:
+            insufficientCredits:
+              $ref: '#/components/examples/ErrPcr01'
+            sendBlocked:
+              $ref: '#/components/examples/ErrPcr02'
+            deferredLimitReached:
+              $ref: '#/components/examples/ErrPcr03'
+            tooManyDeferredRequests:
+              $ref: '#/components/examples/ErrPcr04'
+            deferredSuspended:
+              $ref: '#/components/examples/ErrPcr05'
+            deferredSuspendedRepeated:
+              $ref: '#/components/examples/ErrPcr05Repeated'
+
+    V3BadRequestAuth:
+      description: 인증 헤더 누락 또는 형식 오류
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/V3ErrorResponse'
+          examples:
+            apiKeyMissing:
+              $ref: '#/components/examples/ErrAgk11'
+            secretKeyMissing:
+              $ref: '#/components/examples/ErrSgk11'
+    V3BadRequestQuery:
+      description: 쿼리 파라미터 검증 실패 또는 인증 헤더 누락
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/V3ErrorResponse'
+          examples:
+            invalidQuery:
+              $ref: '#/components/examples/V3ErrV3c01Query'
+            apiKeyMissing:
+              $ref: '#/components/examples/ErrAgk11'
+            secretKeyMissing:
+              $ref: '#/components/examples/ErrSgk11'
+    V3BadRequestTemplate:
+      description: 요청 본문 검증 실패, 변수 표기 오류, 템플릿에 쓰지 않은 fallback, 멱등 키 형식 오류 또는 인증 헤더 누락
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/V3ErrorResponse'
+          examples:
+            invalidVariable:
+              $ref: '#/components/examples/V3ErrTpl02'
+            unusedFallback:
+              $ref: '#/components/examples/V3ErrTpl03'
+            idempotencyKeyFormat:
+              $ref: '#/components/examples/V3ErrIdm01'
+            apiKeyMissing:
+              $ref: '#/components/examples/ErrAgk11'
+    V3Unauthorized:
+      description: 유효하지 않은 Secret Key, 또는 키를 사용할 수 없는 앱·계정
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/V3ErrorResponse'
+          examples:
+            incorrectSecretKey:
+              $ref: '#/components/examples/ErrSgk13'
+            notEligible:
+              $ref: '#/components/examples/V3ErrKsy16'
+    V3ExpiredKey:
+      description: 만료된 API Key
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/V3ErrorResponse'
+          examples:
+            expiredKey:
+              $ref: '#/components/examples/V3ErrKsy15'
+    V3PaymentRequired:
+      description: 크레딧 부족 또는 결제 상태 때문에 발송할 수 없음. `credits`에 잔액 정보가 있습니다.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/V3ErrorResponse'
+          examples:
+            insufficientCredits:
+              $ref: '#/components/examples/V3ErrNtf15'
+            sendBlocked:
+              $ref: '#/components/examples/V3ErrNtf16'
+            deferredSuspended:
+              $ref: '#/components/examples/V3ErrNtf20'
+    V3IdempotencyConflict:
+      description: 같은 멱등 키를 다른 본문에 썼거나, 처음 요청이 아직 처리 중이거나 접수됐는지 아직 확인하지 못함
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/V3ErrorResponse'
+          examples:
+            differentBody:
+              $ref: '#/components/examples/V3ErrIdm02'
+            inProgress:
+              $ref: '#/components/examples/V3ErrIdm03'
+    V3TooManyRequests:
+      description: 요청 한도 초과 (API Key당 분당 400회 또는 IP 주소별 한도)
+      headers:
+        Retry-After:
+          $ref: '#/components/headers/RetryAfter'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/V3ErrorResponse'
+          examples:
+            rateLimited:
+              $ref: '#/components/examples/V3ErrV3c02'
+            ipRateLimited:
+              $ref: '#/components/examples/V3ErrGrl01'
+    V3ServerError:
+      description: 일시적인 서버 오류. `code` 값은 경우에 따라 다를 수 있으니 상태 코드로 판단하고 잠시 뒤 다시 시도하세요.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/V3ErrorResponse'
+    V3ScheduleNotFound:
+      description: 없거나 다른 앱의 예약, V3 API로 만들지 않은 예약, 형식이 틀린 ID 또는 유효하지 않은 API Key
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/V3ErrorResponse'
+          examples:
+            scheduleNotFound:
+              $ref: '#/components/examples/V3ErrSch01'
+            apiKeyNotFound:
+              $ref: '#/components/examples/ErrKsy13'
+    V3TemplateNotFound:
+      description: 없거나 삭제된 템플릿, 다른 앱의 템플릿, 형식이 틀린 ID 또는 유효하지 않은 API Key
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/V3ErrorResponse'
+          examples:
+            templateNotFound:
+              $ref: '#/components/examples/V3ErrTpl01'
             apiKeyNotFound:
               $ref: '#/components/examples/ErrKsy13'
 
@@ -1152,6 +2029,567 @@ components:
           description: 에러 메시지
           type: string
 
+    V3ErrorResponse:
+      description: |
+        V3 API 오류 응답. 기존 4개 필드에 경우에 따라 `field`, `notificationId`, `credits`가 붙습니다.
+        검증 에러는 첫 번째 위반 하나만 돌려줍니다.
+      type: object
+      required: [statusCode, path, code, message]
+      properties:
+        statusCode:
+          description: HTTP 상태 코드
+          type: integer
+        path:
+          description: 요청 경로 (쿼리 문자열 포함)
+          type: string
+        code:
+          description: 에러 코드 (예 `ERR-AB-V3C-01`)
+          type: string
+        message:
+          description: 에러 메시지
+          type: string
+        field:
+          description: (선택) 문제가 된 필드 경로. 점으로 이어 씁니다. (예 `audienceConfig.userIds`)
+          type: string
+        notificationId:
+          description: (선택) 발송 기록을 만든 뒤에 난 에러에서, 그 발송의 ID (예 502 `ERR-AB-NTF-14`)
+          type: string
+        credits:
+          $ref: '#/components/schemas/V3CreditShortage'
+
+    V3CreditShortage:
+      description: (선택) 크레딧이 모자라 거절한 경우(402)의 잔액 정보
+      type: object
+      required: [balance, required]
+      properties:
+        balance:
+          description: 지금 쓸 수 있는 크레딧 잔액
+          type: number
+        required:
+          description: 이 요청에 필요한 크레딧. 알 수 없으면 `null`
+          type: [number, 'null']
+        deferredPending:
+          description: (선택) 자동충전 결제를 기다리는 크레딧. 자동충전 관련 거절(`ERR-AB-NTF-18`~`20`)에서 함께 올 수 있습니다.
+          type: number
+        deferredLimit:
+          description: (선택) 결제를 기다릴 수 있는 크레딧 한도. 자동충전 관련 거절(`ERR-AB-NTF-18`~`20`)에서 함께 올 수 있습니다.
+          type: number
+        blockReason:
+          description: |
+            (선택) 잔액을 넘는 발송이 정지된 사유 (`ERR-AB-NTF-20`)
+            - `waiver`: 크레딧을 충전하면 풀립니다.
+            - `repeated_waiver`: 고객센터에 문의해야 풀립니다.
+          type: string
+          enum: [waiver, repeated_waiver]
+
+    V3SendNotificationRequest:
+      description: |
+        `POST /api/push/v3/notifications` 요청 본문. 정의되지 않은 필드를 보내면 400입니다.
+        `type` 값은 대소문자를 구분하지 않습니다. 필드 값으로 `null`을 보내지 마세요.
+      type: object
+      required: [audienceConfig, contentConfig]
+      additionalProperties: false
+      properties:
+        audienceConfig:
+          $ref: '#/components/schemas/V3AudienceConfig'
+        contentConfig:
+          $ref: '#/components/schemas/V3ContentConfig'
+        variableConfig:
+          $ref: '#/components/schemas/V3VariableConfig'
+        options:
+          $ref: '#/components/schemas/V3SendOptions'
+
+    V3AudienceConfig:
+      description: |
+        발송 대상. `type`에 맞는 필드 하나만 보냅니다. 맞지 않는 필드를 함께 보내면 400 `ERR-AB-NTF-01`입니다.
+        - `INLINE_USER_IDS`: `userIds` 필수. 유저에게 등록된 모든 푸시 토큰으로 보냅니다.
+        - `NACHO_TOPIC`: `target` 필수. nachocode가 관리하는 나쵸토픽으로 보냅니다.
+        - `CUSTOM_TOPIC`: `topicName` 필수. 대시보드에 등록한 활성 커스텀 토픽으로 보냅니다.
+      type: object
+      required: [type]
+      additionalProperties: false
+      properties:
+        type:
+          description: 발송 대상 유형 (대소문자 구분 없음)
+          type: string
+          enum: [INLINE_USER_IDS, NACHO_TOPIC, CUSTOM_TOPIC]
+        userIds:
+          description: (`INLINE_USER_IDS`) 받을 유저 ID 목록. 숫자는 문자열로 바꾸고 중복은 빼며, 개수는 중복을 뺀 뒤 셉니다.
+          type: array
+          minItems: 1
+          maxItems: 200
+          items:
+            type: [string, number]
+            minLength: 1
+            maxLength: 255
+          examples:
+            - ['USER_ID_1', 'USER_ID_2']
+        target:
+          description: |
+            (`NACHO_TOPIC`) 나쵸토픽 대상 (대소문자 구분 없음)
+            - `ALL`: 앱을 설치한 모든 기기
+            - `USERS`: 로그인한 회원의 기기
+            - `GUESTS`: 로그인하지 않은 기기
+          type: string
+          enum: [ALL, USERS, GUESTS]
+        topicName:
+          description: (`CUSTOM_TOPIC`) 커스텀 토픽 이름. `_SANDBOX`로 끝나는 이름은 쓸 수 없습니다.
+          type: string
+          minLength: 1
+          maxLength: 492
+          pattern: '^[a-zA-Z0-9\-_.~%]+$'
+          examples:
+            - TOPIC_EVENT_AD
+
+    V3ContentConfig:
+      description: |
+        발송 내용
+        - `INLINE_MESSAGE`: `contents` 필수
+        - `TEMPLATE_ID`: `templateId` 필수. 활성 템플릿만 쓸 수 있고, 템플릿에 등록한 fallback을 씁니다.
+      type: object
+      required: [type]
+      additionalProperties: false
+      properties:
+        type:
+          description: 내용 유형 (대소문자 구분 없음)
+          type: string
+          enum: [INLINE_MESSAGE, TEMPLATE_ID]
+        contents:
+          $ref: '#/components/schemas/V3Contents'
+        templateId:
+          description: (`TEMPLATE_ID`) 템플릿 API가 돌려준 템플릿 ID
+          type: string
+          pattern: '^tpl_[0-9A-HJKMNP-TV-Z]{26}$'
+          examples:
+            - tpl_01JF9ZK2W3E4R5T6Y7X8C9V0BN
+
+    V3Contents:
+      description: (`INLINE_MESSAGE`) 직접 넣는 메시지. 모든 필드에 `${{name}}` 변수를 쓸 수 있습니다.
+      type: object
+      required: [title]
+      additionalProperties: false
+      properties:
+        title:
+          description: 푸시 알림 제목. 변수를 채운 뒤에도 100자 이하여야 합니다.
+          type: string
+          minLength: 1
+          maxLength: 100
+        content:
+          description: 푸시 알림 내용. 변수를 채운 메시지 전체가 FCM 크기 한도(4096바이트) 이하여야 합니다.
+          type: string
+        linkURL:
+          description: 푸시 클릭 시 이동할 URL (URL 형식은 검사하지 않음)
+          type: string
+          maxLength: 255
+        imageURL:
+          description: 푸시에 표시될 이미지의 링크 (App Source 1.6.0 이상). URL 형식은 검사하지 않습니다.
+          type: string
+          maxLength: 255
+          x-nachocode-since:
+            appSource: 1.6.0
+
+    V3VariableValues:
+      description: |
+        변수 이름 → 값. 이름은 영문자나 `_`로 시작하고 영문자·숫자·`_`만 씁니다(100자 이하).
+        값은 4096자 이하의 문자열 또는 숫자이며 `null`은 받지 않습니다.
+      type: object
+      propertyNames:
+        pattern: '^[a-zA-Z_]\w*$'
+        maxLength: 100
+      additionalProperties:
+        type: [string, number]
+        maxLength: 4096
+      examples:
+        - name: 고객
+          orderNo: A-1001
+
+    V3VariableConfig:
+      description: 내용에 쓴 변수를 채울 값. 내용에 쓰지 않은 변수의 값은 무시합니다.
+      type: object
+      additionalProperties: false
+      properties:
+        valuesByUser:
+          description: |
+            (`INLINE_USER_IDS`) 유저 ID → 변수 값. 키의 유저 ID는 `userIds`에 있어야 합니다.
+            값을 고르는 순서는 유저별 값 → fallback이며, 둘 다 없으면 400 `ERR-AB-NTF-03`입니다.
+          type: object
+          additionalProperties:
+            $ref: '#/components/schemas/V3VariableValues'
+        fallbacks:
+          description: |
+            (`INLINE_MESSAGE`) 유저별 값이 없을 때 쓸 기본값. 토픽 발송은 이 값으로 모든 변수를 채웁니다.
+            템플릿 발송에 보내면 400 `ERR-AB-NTF-05`입니다.
+          $ref: '#/components/schemas/V3VariableValues'
+
+    V3SendOptions:
+      description: 예약·마케팅·표시 옵션
+      type: object
+      additionalProperties: false
+      properties:
+        scheduleTime:
+          description: |
+            예약 시각. `YYYY-MM-DDTHH:mm`에 초와 오프셋(`+09:00`, `Z`)을 붙일 수 있고, 오프셋이 없으면 한국 시간입니다.
+            요청을 받은 시각보다 60초 이상 뒤여야 하며, 최대 기한은 없습니다.
+          type: string
+          pattern: '^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d{1,3})?)?(Z|[+-]\d{2}:\d{2})?$'
+          examples:
+            - '2026-12-24T09:00'
+            - '2026-12-24T09:00+09:00'
+        requestGroupId:
+          description: |
+            (`INLINE_USER_IDS`) 여러 요청을 하나의 발송 내역으로 묶는 값.
+            대시보드에서 예약을 취소하면 같은 값을 가진 예약이 함께 취소됩니다.
+          type: string
+          pattern: '^(?!\d+$)[A-Za-z0-9_.\-@#$%&*+=!?~]{5,20}$'
+          examples:
+            - ORDER_2026_12
+        isMarketingPush:
+          description: (`INLINE_USER_IDS`, `NACHO_TOPIC`) 마케팅(광고성) 푸시 여부. 대시보드에서 마케팅 푸시를 켠 앱만 `true`로 보낼 수 있습니다. 커스텀 토픽에는 보낼 수 없습니다.
+          type: boolean
+          default: false
+        isSandboxPush:
+          description: 샌드박스 푸시 여부. 나쵸토픽은 샌드박스 앱 빌드를 설치한 기기에만 보내고, 개인화·커스텀 토픽은 발송 내역에만 표시합니다.
+          type: boolean
+          default: false
+        checkClicked:
+          description: '`false`면 이 발송을 클릭 수 집계에서 뺍니다.'
+          type: boolean
+          default: true
+        checkForeground:
+          description: '`true`면 앱이 열려 있고 보고 있는 화면이 `linkURL`과 같을 때 알림을 띄우지 않습니다.'
+          type: boolean
+          default: false
+        isUsingBadge:
+          description: 푸시 뱃지 제어 여부 (App Source 1.5.0 이상)
+          type: boolean
+          default: false
+          x-nachocode-since:
+            appSource: 1.5.0
+        isUsingPushIcon:
+          description: 앱에 등록한 푸시 아이콘 사용 여부. 아이콘 없이 빌드한 앱은 Android에서 기본 확성기 아이콘이 표시됩니다.
+          type: boolean
+          default: false
+        notificationCenterIconColor:
+          description: Android 알림센터 아이콘 색. `isUsingPushIcon`이 `true`일 때만 적용됩니다.
+          type: string
+          pattern: '^#[0-9A-Fa-f]{6}$'
+          examples:
+            - '#ff6600'
+
+    V3NotificationAccepted:
+      description: 즉시 발송 응답
+      type: object
+      required: [notificationId]
+      properties:
+        notificationId:
+          description: 발송 ID
+          type: string
+          pattern: '^ntf_[0-9A-HJKMNP-TV-Z]{26}$'
+
+    V3ScheduleAccepted:
+      description: 예약 응답
+      type: object
+      required: [scheduleId]
+      properties:
+        scheduleId:
+          description: 예약 ID
+          type: string
+          pattern: '^sch_[0-9A-HJKMNP-TV-Z]{26}$'
+
+    V3Notification:
+      description: 발송 결과. 시각은 `YYYY-MM-DDTHH:mm:ss+09:00` 형식입니다.
+      type: object
+      required:
+        [
+          notificationId,
+          scheduleId,
+          audienceType,
+          status,
+          requestedAt,
+          sentAt,
+          isSandboxPush,
+          isMarketingPush,
+          counts,
+        ]
+      properties:
+        notificationId:
+          type: string
+        scheduleId:
+          description: 예약에서 나온 발송이면 그 예약 ID
+          type: [string, 'null']
+        audienceType:
+          type: string
+          enum: [INLINE_USER_IDS, NACHO_TOPIC, CUSTOM_TOPIC]
+        target:
+          description: (`NACHO_TOPIC`만) 나쵸토픽 대상
+          type: string
+          enum: [ALL, USERS, GUESTS]
+        topicName:
+          description: (`CUSTOM_TOPIC`만) 커스텀 토픽 이름. 토픽을 삭제했으면 빠집니다.
+          type: string
+        status:
+          description: |
+            - `queued`: 접수했고 아직 보내기 전 (개인화)
+            - `processing`: 보내는 중
+            - `completed`: 처리 끝. 유저별 성공·실패는 `counts`로 확인
+            - `failed`: 요청 전체가 발송되지 못함
+          type: string
+          enum: [queued, processing, completed, failed]
+        requestedAt:
+          description: 요청 시각
+          type: string
+        sentAt:
+          description: 발송 시각. 보내기 전이면 `null`
+          type: [string, 'null']
+        isSandboxPush:
+          type: boolean
+        isMarketingPush:
+          type: boolean
+        counts:
+          $ref: '#/components/schemas/V3NotificationCounts'
+
+    V3NotificationCounts:
+      description: 발송 집계. 개인화는 유저 수, 토픽은 구독 토큰 수를 돌려줍니다.
+      type: object
+      properties:
+        requestedUsers:
+          description: (개인화) 요청한 유저 수 (중복 제외)
+          type: integer
+        tokenNotFoundUsers:
+          description: (개인화) 토큰이 없는 유저 수 (마케팅 동의로 걸러진 유저 포함). 처리가 끝나기 전에는 0
+          type: integer
+        sentUsers:
+          description: (개인화) 발송에 성공한 유저 수. 유저의 기기(토큰) 중 하나라도 FCM이 발송을 받았으면 성공으로 셉니다.
+          type: integer
+        failedUsers:
+          description: (개인화) 토큰은 있지만 모든 기기로의 발송이 실패한 유저 수. sentUsers와 겹치지 않습니다.
+          type: integer
+        subscribedTokens:
+          description: (토픽) 실제로 보낸 대상의 발송 당시 구독 토큰 수. 나쵸토픽 마케팅 푸시는 보낸 시각의 야간 여부에 맞는 대상 기준입니다.
+          type: integer
+
+    V3ScheduleStatus:
+      description: |
+        예약 상태
+        - `pending`: 예약 시각을 기다리는 중. 60초 전까지 취소 가능
+        - `processing`: 예약한 발송을 처리하는 중
+        - `completed`: 예약한 발송을 시작함. 전달 결과는 `notificationId`로 발송 결과 조회
+        - `failed`: 발송하지 못하고 끝남. 크레딧을 돌려줌
+        - `canceled`: 취소됨 (API·대시보드 모두)
+      type: string
+      enum: [pending, processing, completed, failed, canceled]
+
+    V3Schedule:
+      description: 예약 정보. 예약 내용(제목 등)은 돌려주지 않습니다. 시각은 `YYYY-MM-DDTHH:mm:ss+09:00` 형식입니다.
+      type: object
+      required:
+        [
+          scheduleId,
+          status,
+          scheduledTime,
+          audienceType,
+          notificationId,
+          createdAt,
+        ]
+      properties:
+        scheduleId:
+          type: string
+        status:
+          $ref: '#/components/schemas/V3ScheduleStatus'
+        scheduledTime:
+          description: 예약 시각
+          type: string
+        audienceType:
+          type: string
+          enum: [INLINE_USER_IDS, NACHO_TOPIC, CUSTOM_TOPIC]
+        userCount:
+          description: (`INLINE_USER_IDS`만) 받을 유저 수 (중복 제외)
+          type: integer
+        target:
+          description: (`NACHO_TOPIC`만) 나쵸토픽 대상
+          type: string
+          enum: [ALL, USERS, GUESTS]
+        topicName:
+          description: (`CUSTOM_TOPIC`만) 커스텀 토픽 이름. 토픽을 삭제했으면 빠집니다.
+          type: string
+        notificationId:
+          description: 예약한 발송이 시작된 뒤의 발송 ID. 시작 전이면 `null`
+          type: [string, 'null']
+        createdAt:
+          description: 예약을 만든 시각
+          type: string
+
+    V3ScheduleList:
+      type: object
+      required: [data, nextCursor]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/V3Schedule'
+        nextCursor:
+          description: 다음 페이지를 가져올 `cursor` 값. 마지막 페이지면 `null`
+          type: [string, 'null']
+
+    V3ScheduleCanceled:
+      type: object
+      required: [scheduleId, status]
+      properties:
+        scheduleId:
+          type: string
+        status:
+          type: string
+          enum: [canceled]
+
+    V3CreateTemplateRequest:
+      description: 템플릿 생성 요청. 정의되지 않은 필드를 보내면 400입니다.
+      type: object
+      required: [name, title]
+      additionalProperties: false
+      properties:
+        name:
+          description: 템플릿 이름 (관리용). 같은 이름을 여러 템플릿에 써도 됩니다.
+          type: string
+          minLength: 1
+          maxLength: 200
+        description:
+          description: 템플릿 설명 (관리용)
+          type: string
+          maxLength: 300
+        title:
+          description: 푸시 알림 제목
+          type: string
+          minLength: 1
+          maxLength: 100
+        content:
+          description: 푸시 알림 내용
+          type: string
+        linkURL:
+          description: 푸시 클릭 시 이동할 URL
+          type: string
+          maxLength: 255
+        imageURL:
+          description: 푸시에 표시될 이미지의 링크 (이미지 파일이 아닌 URL)
+          type: string
+          maxLength: 255
+        fallbacks:
+          description: 변수의 기본값. 템플릿에 쓴 변수만 넣을 수 있습니다.
+          $ref: '#/components/schemas/V3VariableValues'
+        isActive:
+          description: 활성 여부. 비활성 템플릿으로는 보낼 수 없습니다.
+          type: boolean
+          default: true
+
+    V3UpdateTemplateRequest:
+      description: |
+        템플릿 수정 요청. 보낸 필드만 바꿉니다. 필드 값으로 `null`을 보내면 400입니다.
+        `description`, `content`, `linkURL`, `imageURL`은 `""`로 지웁니다. `fallbacks`는 전체를 교체합니다.
+      type: object
+      additionalProperties: false
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 200
+        description:
+          type: string
+          maxLength: 300
+        title:
+          type: string
+          minLength: 1
+          maxLength: 100
+        content:
+          type: string
+        linkURL:
+          type: string
+          maxLength: 255
+        imageURL:
+          type: string
+          maxLength: 255
+        fallbacks:
+          $ref: '#/components/schemas/V3VariableValues'
+        isActive:
+          type: boolean
+
+    V3Template:
+      description: 템플릿. 시각은 `YYYY-MM-DDTHH:mm:ss+09:00` 형식입니다.
+      type: object
+      required:
+        [
+          templateId,
+          name,
+          description,
+          title,
+          content,
+          linkURL,
+          imageURL,
+          variables,
+          fallbacks,
+          isActive,
+          createdAt,
+          updatedAt,
+        ]
+      properties:
+        templateId:
+          type: string
+        name:
+          type: string
+        description:
+          type: [string, 'null']
+        title:
+          type: string
+        content:
+          description: 없으면 `""`
+          type: string
+        linkURL:
+          type: [string, 'null']
+        imageURL:
+          type: [string, 'null']
+        variables:
+          description: 템플릿에 쓴 변수 이름. 처음 나온 순서대로 담습니다.
+          type: array
+          items:
+            type: string
+        fallbacks:
+          $ref: '#/components/schemas/V3VariableValues'
+        isActive:
+          type: boolean
+        createdAt:
+          type: string
+        updatedAt:
+          description: 마지막으로 수정한 시각
+          type: string
+
+    V3TemplateList:
+      type: object
+      required: [data, nextCursor]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/V3Template'
+        nextCursor:
+          description: 다음 페이지를 가져올 `cursor` 값. 마지막 페이지면 `null`
+          type: [string, 'null']
+
+    V3TemplateCreated:
+      type: object
+      required: [templateId]
+      properties:
+        templateId:
+          type: string
+          pattern: '^tpl_[0-9A-HJKMNP-TV-Z]{26}$'
+
+    V3TemplateDeleted:
+      type: object
+      required: [templateId, status]
+      properties:
+        templateId:
+          type: string
+        status:
+          type: string
+          enum: [deleted]
+
   examples:
     PushResultExample:
       summary: 구독 처리 결과
@@ -1216,6 +2654,48 @@ components:
         path: /api/push/v2/topic
         code: ERR-AB-CST-51
         message: No topics are available to send.
+    ErrPcr01:
+      summary: ERR-AB-PCR-01 크레딧 부족
+      value:
+        statusCode: 402
+        path: /api/push/v2/users
+        code: ERR-AB-PCR-01
+        message: 'Not enough credits to send this notification. (balance: 120, required: 500)'
+    ErrPcr02:
+      summary: ERR-AB-PCR-02 결제 상태 때문에 전송 차단
+      value:
+        statusCode: 402
+        path: /api/push/v2/users
+        code: ERR-AB-PCR-02
+        message: 'Sending is blocked for this app. Please check the billing status in the dashboard. (balance: 0, required: 500)'
+    ErrPcr03:
+      summary: ERR-AB-PCR-03 자동충전 결제를 기다리는 크레딧이 한도에 닿음
+      value:
+        statusCode: 402
+        path: /api/push/v2/users
+        code: ERR-AB-PCR-03
+        message: 'Not enough credits. The credits waiting for the auto top-up payment have reached the limit. Please retry after the auto top-up is completed. (balance: 120, required: 500)'
+    ErrPcr04:
+      summary: ERR-AB-PCR-04 자동충전 결제를 기다리는 요청이 너무 많음
+      value:
+        statusCode: 402
+        path: /api/push/v2/users
+        code: ERR-AB-PCR-04
+        message: 'Not enough credits. Too many requests are waiting for the auto top-up payment. Please retry after the auto top-up is completed. (balance: 120, required: 500)'
+    ErrPcr05:
+      summary: ERR-AB-PCR-05 잔액을 넘는 전송 정지 (자동충전 결제 미완료)
+      value:
+        statusCode: 402
+        path: /api/push/v2/users
+        code: ERR-AB-PCR-05
+        message: 'Not enough credits. Sending beyond the balance is suspended for this app because a previous auto top-up payment was not completed. Top up credits in the dashboard to resume it. You can still send within the remaining balance. (balance: 120, required: 500)'
+    ErrPcr05Repeated:
+      summary: ERR-AB-PCR-05 잔액을 넘는 전송 정지 (자동충전 결제 반복 실패)
+      value:
+        statusCode: 402
+        path: /api/push/v2/users
+        code: ERR-AB-PCR-05
+        message: 'Not enough credits. Sending beyond the balance is suspended for this app because auto top-up payments failed repeatedly. Please contact support to resume it. You can still send within the remaining balance. (balance: 120, required: 500)'
     ErrAcs21:
       summary: ERR-AB-ACS-21 앱 유저 관리 기능 사용 불가
       value:
@@ -1244,6 +2724,221 @@ components:
         path: /api/app-user/v2/marketing
         code: ERR-AB-ACS-32
         message: User withdrawn. Please re-register.
+    V3TemplateExample:
+      summary: 템플릿
+      value:
+        templateId: tpl_01JF9ZK2W3E4R5T6Y7X8C9V0BN
+        name: 배송 시작 알림
+        description: 주문 상품 출고 시 발송
+        title: '${{name}}님, 주문하신 상품이 출발했어요'
+        content: '주문번호 ${{orderNo}} 배송을 시작했습니다.'
+        linkURL: 'https://SERVICE_DOMAIN/orders/${{orderNo}}'
+        imageURL: null
+        variables: [name, orderNo]
+        fallbacks: { name: 고객 }
+        isActive: true
+        createdAt: '2026-12-18T14:00:00+09:00'
+        updatedAt: '2026-12-18T14:00:00+09:00'
+    V3ErrV3c01:
+      summary: ERR-AB-V3C-01 요청 본문 검증 실패
+      value:
+        statusCode: 400
+        path: /api/push/v3/notifications
+        code: ERR-AB-V3C-01
+        message: userIds must contain at least 1 elements
+        field: audienceConfig.userIds
+    V3ErrV3c01Query:
+      summary: ERR-AB-V3C-01 쿼리 파라미터 검증 실패
+      value:
+        statusCode: 400
+        path: /api/push/v3/schedules?limit=500
+        code: ERR-AB-V3C-01
+        message: limit must not be greater than 100
+        field: limit
+    V3ErrGrl01:
+      summary: ERR-AB-GRL-01 IP 주소별 요청 한도 초과
+      value:
+        statusCode: 429
+        path: /api/push/v3/notifications
+        code: ERR-AB-GRL-01
+        message: Too many requests from this IP address. Please retry after the time given in the Retry-After header.
+    V3ErrV3c02:
+      summary: ERR-AB-V3C-02 요청 한도 초과
+      value:
+        statusCode: 429
+        path: /api/push/v3/notifications
+        code: ERR-AB-V3C-02
+        message: Too many requests for this API key. Please retry after the time given in the Retry-After header.
+    V3ErrV3c03:
+      summary: ERR-AB-V3C-03 푸시 설정 전인 앱
+      value:
+        statusCode: 422
+        path: /api/push/v3/notifications
+        code: ERR-AB-V3C-03
+        message: Push is not set up for this app. Register the FCM service account in the dashboard first.
+    V3ErrIdm01:
+      summary: ERR-AB-IDM-01 멱등 키 형식 오류
+      value:
+        statusCode: 400
+        path: /api/push/v3/notifications
+        code: ERR-AB-IDM-01
+        message: Idempotency-Key header must be a single value of 1 to 255 visible ASCII characters without spaces.
+    V3ErrIdm02:
+      summary: ERR-AB-IDM-02 같은 멱등 키를 다른 본문에 사용
+      value:
+        statusCode: 409
+        path: /api/push/v3/notifications
+        code: ERR-AB-IDM-02
+        message: This Idempotency-Key was already used with a different request body. Use a new key for a different request.
+    V3ErrIdm03:
+      summary: ERR-AB-IDM-03 처음 요청이 아직 처리 중 (또는 접수 여부 확인 전)
+      value:
+        statusCode: 409
+        path: /api/push/v3/notifications
+        code: ERR-AB-IDM-03
+        message: A request with this Idempotency-Key is still being processed. Please retry later.
+    V3ErrKsy15:
+      summary: ERR-AB-KSY-15 만료된 API Key
+      value:
+        statusCode: 403
+        path: /api/push/v3/notifications
+        code: ERR-AB-KSY-15
+        message: Expired key. Please reissue the key.
+    V3ErrKsy16:
+      summary: ERR-AB-KSY-16 키를 사용할 수 없는 앱·계정
+      value:
+        statusCode: 401
+        path: /api/push/v3/notifications
+        code: ERR-AB-KSY-16
+        message: The app or user is not eligible to use the key.
+    V3ErrNtf01:
+      summary: ERR-AB-NTF-01 유형과 맞지 않는 필드
+      value:
+        statusCode: 400
+        path: /api/push/v3/notifications
+        code: ERR-AB-NTF-01
+        message: audienceConfig.userIds is not allowed when audienceConfig.type is 'NACHO_TOPIC'.
+        field: audienceConfig.userIds
+    V3ErrNtf03:
+      summary: ERR-AB-NTF-03 변수 값 없음
+      value:
+        statusCode: 400
+        path: /api/push/v3/notifications
+        code: ERR-AB-NTF-03
+        message: "Neither a value nor a fallback was given for the variable 'orderNo'. (userId: USER_ID_2) Add it to variableConfig.valuesByUser or variableConfig.fallbacks."
+        field: variableConfig.valuesByUser.USER_ID_2.orderNo
+    V3ErrNtf08:
+      summary: ERR-AB-NTF-08 마케팅 푸시가 꺼진 앱
+      value:
+        statusCode: 400
+        path: /api/push/v3/notifications
+        code: ERR-AB-NTF-08
+        message: Marketing push is turned off for this app. Turn it on in the dashboard before sending marketing notifications.
+        field: options.isMarketingPush
+    V3ErrNtf10:
+      summary: ERR-AB-NTF-10 쓸 수 없는 템플릿
+      value:
+        statusCode: 404
+        path: /api/push/v3/notifications
+        code: ERR-AB-NTF-10
+        message: Template not found. Deleted, inactive or campaign-only templates cannot be used.
+    V3ErrNtf11:
+      summary: ERR-AB-NTF-11 없거나 비활성인 커스텀 토픽
+      value:
+        statusCode: 404
+        path: /api/push/v3/notifications
+        code: ERR-AB-NTF-11
+        message: 'Custom topic not found or inactive. (topicName: TOPIC_EVENT_AD)'
+    V3ErrNtf12:
+      summary: ERR-AB-NTF-12 발송을 찾을 수 없음
+      value:
+        statusCode: 404
+        path: /api/push/v3/notifications/ntf_01JFA8QZ3K7W5V2H9G4M1N8B6C
+        code: ERR-AB-NTF-12
+        message: Notification not found.
+    V3ErrNtf13:
+      summary: ERR-AB-NTF-13 유효하지 않은 FCM 서비스 계정
+      value:
+        statusCode: 422
+        path: /api/push/v3/notifications
+        code: ERR-AB-NTF-13
+        message: The app's FCM service account is invalid. Upload a valid service account file in the dashboard.
+    V3ErrNtf14:
+      summary: ERR-AB-NTF-14 FCM이 토픽 발송을 받지 않음
+      value:
+        statusCode: 502
+        path: /api/push/v3/notifications
+        code: ERR-AB-NTF-14
+        message: FCM could not accept the notification. Please retry later.
+        notificationId: ntf_01JFA8QZ3K7W5V2H9G4M1N8B6C
+    V3ErrNtf15:
+      summary: ERR-AB-NTF-15 크레딧 부족
+      value:
+        statusCode: 402
+        path: /api/push/v3/notifications
+        code: ERR-AB-NTF-15
+        message: Not enough credits to send this notification.
+        credits:
+          balance: 120
+          required: 500
+    V3ErrNtf16:
+      summary: ERR-AB-NTF-16 결제 상태 때문에 발송 차단
+      value:
+        statusCode: 402
+        path: /api/push/v3/notifications
+        code: ERR-AB-NTF-16
+        message: Sending is blocked for this app. Please check the billing status in the dashboard.
+        credits:
+          balance: 0
+          required: 500
+    V3ErrNtf20:
+      summary: ERR-AB-NTF-20 잔액을 넘는 발송 정지
+      value:
+        statusCode: 402
+        path: /api/push/v3/notifications
+        code: ERR-AB-NTF-20
+        message: Not enough credits. Sending beyond the balance is suspended for this app because a previous auto top-up payment was not completed. Top up credits in the dashboard to resume it. You can still send within the remaining balance.
+        credits:
+          balance: 120
+          required: 500
+          blockReason: waiver
+    V3ErrSch01:
+      summary: ERR-AB-SCH-01 예약을 찾을 수 없음
+      value:
+        statusCode: 404
+        path: /api/push/v3/schedules/sch_01JFA8R0D2M2X9TB4N6CZP1R5S
+        code: ERR-AB-SCH-01
+        message: Schedule not found.
+    V3ErrSch02:
+      summary: ERR-AB-SCH-02 취소할 수 없는 예약
+      value:
+        statusCode: 409
+        path: /api/push/v3/schedules/sch_01JFA8R0D2M2X9TB4N6CZP1R5S
+        code: ERR-AB-SCH-02
+        message: This schedule can no longer be canceled. Only pending schedules can be canceled until 60 seconds before the scheduled time.
+    V3ErrTpl01:
+      summary: ERR-AB-TPL-01 템플릿을 찾을 수 없음
+      value:
+        statusCode: 404
+        path: /api/push/v3/templates/tpl_01JF9ZK2W3E4R5T6Y7X8C9V0BN
+        code: ERR-AB-TPL-01
+        message: Template not found.
+    V3ErrTpl02:
+      summary: ERR-AB-TPL-02 변수 표기 오류
+      value:
+        statusCode: 400
+        path: /api/push/v3/templates
+        code: ERR-AB-TPL-02
+        message: "title: An unclosed variable was found at index 0. Variables starting with '${{' must end with '}}'."
+        field: title
+    V3ErrTpl03:
+      summary: ERR-AB-TPL-03 템플릿에 쓰지 않은 fallback
+      value:
+        statusCode: 400
+        path: /api/push/v3/templates
+        code: ERR-AB-TPL-03
+        message: fallbacks has a variable that is not used in the template. (coupon)
+        field: fallbacks.coupon
 
   x-nachocode-error-codes:
     description: 개발자 허브 API 페이지의 에러 표를 모은 전체 목록. 명세되지 않은 코드를 받으면 nachocode에 문의하세요.
@@ -1316,6 +3011,66 @@ components:
         scope: push
         operations:
           - sendTopicPush
+      - code: ERR-AB-PCR-01
+        statusCode: 402
+        message: 'Not enough credits to send this notification. (balance: <잔액>, required: <필요량>)'
+        description: '크레딧 부족 (V2 푸시 API). 필요한 크레딧을 계산할 수 없으면 required는 unknown'
+        scope: push
+        operations:
+          - sendPersonalPushToUsers
+          - sendPersonalPushMessages
+          - sendTopicPush
+          - sendPushToAll
+          - subscribeTopic
+          - unsubscribeTopic
+      - code: ERR-AB-PCR-02
+        statusCode: 402
+        message: 'Sending is blocked for this app. Please check the billing status in the dashboard. (balance: <잔액>, required: <필요량>)'
+        description: '결제 상태 때문에 전송이 차단됨. 대시보드에서 결제 상태 확인 (V2 푸시 API)'
+        scope: push
+        operations:
+          - sendPersonalPushToUsers
+          - sendPersonalPushMessages
+          - sendTopicPush
+          - sendPushToAll
+          - subscribeTopic
+          - unsubscribeTopic
+      - code: ERR-AB-PCR-03
+        statusCode: 402
+        message: 'Not enough credits. The credits waiting for the auto top-up payment have reached the limit. Please retry after the auto top-up is completed. (balance: <잔액>, required: <필요량>)'
+        description: '자동충전 결제를 기다리는 크레딧이 한도에 닿음. 자동충전이 끝난 뒤 다시 요청 (V2 푸시 API)'
+        scope: push
+        operations:
+          - sendPersonalPushToUsers
+          - sendPersonalPushMessages
+          - sendTopicPush
+          - sendPushToAll
+          - subscribeTopic
+          - unsubscribeTopic
+      - code: ERR-AB-PCR-04
+        statusCode: 402
+        message: 'Not enough credits. Too many requests are waiting for the auto top-up payment. Please retry after the auto top-up is completed. (balance: <잔액>, required: <필요량>)'
+        description: '자동충전 결제를 기다리는 요청이 너무 많음. 자동충전이 끝난 뒤 다시 요청 (V2 푸시 API)'
+        scope: push
+        operations:
+          - sendPersonalPushToUsers
+          - sendPersonalPushMessages
+          - sendTopicPush
+          - sendPushToAll
+          - subscribeTopic
+          - unsubscribeTopic
+      - code: ERR-AB-PCR-05
+        statusCode: 402
+        message: 'Not enough credits. Sending beyond the balance is suspended for this app because ... You can still send within the remaining balance. (balance: <잔액>, required: <필요량>)'
+        description: '이전 자동충전 결제가 완료되지 않아 잔액을 넘는 전송이 정지됨. 메시지에 따라 대시보드에서 크레딧을 충전하거나 고객센터에 문의하면 풀림. 남은 잔액 안에서는 계속 전송 가능 (V2 푸시 API)'
+        scope: push
+        operations:
+          - sendPersonalPushToUsers
+          - sendPersonalPushMessages
+          - sendTopicPush
+          - sendPushToAll
+          - subscribeTopic
+          - unsubscribeTopic
       - code: ERR-AB-ACS-21
         statusCode: 403
         message: This app is unable to handle user preference.
@@ -1344,3 +3099,287 @@ components:
         scope: app-user
         operations:
           - updateMarketingPreference
+      - code: ERR-AB-V3C-01
+        statusCode: 400
+        message: '(위반한 규칙에 따라 다름)'
+        description: '요청 본문·쿼리 검증 실패. field에 필드 경로가 있습니다. (V3)'
+        scope: push
+        operations:
+          - sendNotificationV3
+          - getNotificationV3
+          - listSchedulesV3
+          - getScheduleV3
+          - cancelScheduleV3
+          - createTemplateV3
+          - listTemplatesV3
+          - getTemplateV3
+          - updateTemplateV3
+          - deleteTemplateV3
+      - code: ERR-AB-V3C-02
+        statusCode: 429
+        message: 'Too many requests for this API key. Please retry after the time given in the Retry-After header.'
+        description: 'API Key당 분당 요청 한도(400회) 초과. Retry-After 헤더의 초만큼 기다린 뒤 다시 요청 (V3)'
+        scope: push
+        operations:
+          - sendNotificationV3
+          - getNotificationV3
+          - listSchedulesV3
+          - getScheduleV3
+          - cancelScheduleV3
+          - createTemplateV3
+          - listTemplatesV3
+          - getTemplateV3
+          - updateTemplateV3
+          - deleteTemplateV3
+      - code: ERR-AB-GRL-01
+        statusCode: 429
+        message: 'Too many requests from this IP address. Please retry after the time given in the Retry-After header.'
+        description: '같은 IP 주소의 요청 한도 초과 (nachocode API 전체 합산). Retry-After 헤더의 초만큼 기다린 뒤 다시 요청 (V3)'
+        scope: push
+        operations:
+          - sendNotificationV3
+          - getNotificationV3
+          - listSchedulesV3
+          - getScheduleV3
+          - cancelScheduleV3
+          - createTemplateV3
+          - listTemplatesV3
+          - getTemplateV3
+          - updateTemplateV3
+          - deleteTemplateV3
+      - code: ERR-AB-V3C-03
+        statusCode: 422
+        message: 'Push is not set up for this app. Register the FCM service account in the dashboard first.'
+        description: '푸시 설정 전인 앱 (FCM 서비스 계정 미등록)'
+        scope: push
+        operations:
+          - sendNotificationV3
+      - code: ERR-AB-IDM-01
+        statusCode: 400
+        message: 'Idempotency-Key header must be a single value of 1 to 255 visible ASCII characters without spaces.'
+        description: '멱등 키 형식 오류'
+        scope: push
+        operations:
+          - sendNotificationV3
+          - createTemplateV3
+      - code: ERR-AB-IDM-02
+        statusCode: 409
+        message: 'This Idempotency-Key was already used with a different request body. Use a new key for a different request.'
+        description: '같은 멱등 키를 다른 본문에 사용'
+        scope: push
+        operations:
+          - sendNotificationV3
+          - createTemplateV3
+      - code: ERR-AB-IDM-03
+        statusCode: 409
+        message: 'A request with this Idempotency-Key is still being processed. Please retry later.'
+        description: '같은 멱등 키의 처음 요청이 아직 처리 중이거나, 처음 요청이 접수됐는지 아직 확인하지 못함'
+        scope: push
+        operations:
+          - sendNotificationV3
+          - createTemplateV3
+      - code: ERR-AB-KSY-15
+        statusCode: 403
+        message: 'Expired key. Please reissue the key.'
+        description: '만료된 API Key. 대시보드에서 다시 발급 (V3)'
+        scope: push
+        operations:
+          - sendNotificationV3
+          - getNotificationV3
+          - listSchedulesV3
+          - getScheduleV3
+          - cancelScheduleV3
+          - createTemplateV3
+          - listTemplatesV3
+          - getTemplateV3
+          - updateTemplateV3
+          - deleteTemplateV3
+      - code: ERR-AB-KSY-16
+        statusCode: 401
+        message: 'The app or user is not eligible to use the key.'
+        description: '키를 사용할 수 없는 앱 또는 계정 (V3)'
+        scope: push
+        operations:
+          - sendNotificationV3
+          - getNotificationV3
+          - listSchedulesV3
+          - getScheduleV3
+          - cancelScheduleV3
+          - createTemplateV3
+          - listTemplatesV3
+          - getTemplateV3
+          - updateTemplateV3
+          - deleteTemplateV3
+      - code: ERR-AB-NTF-01
+        statusCode: 400
+        message: "<field> is not allowed when <audienceConfig.type|contentConfig.type> is '<TYPE>'."
+        description: '발송 대상·내용 유형과 맞지 않는 필드'
+        scope: push
+        operations:
+          - sendNotificationV3
+      - code: ERR-AB-NTF-02
+        statusCode: 400
+        message: '<field>: <원인>'
+        description: '변수 표기 오류 (예 닫히지 않은 ${{)'
+        scope: push
+        operations:
+          - sendNotificationV3
+      - code: ERR-AB-NTF-03
+        statusCode: 400
+        message: "Neither a value nor a fallback was given for the variable '<name>'. ..."
+        description: '변수 값과 fallback이 모두 없음. 토픽 발송은 모든 변수에 fallback 필요'
+        scope: push
+        operations:
+          - sendNotificationV3
+      - code: ERR-AB-NTF-04
+        statusCode: 400
+        message: 'variableConfig.valuesByUser has a user that is not in audienceConfig.userIds. (userId: <userId>)'
+        description: 'valuesByUser에 userIds에 없는 유저가 있음'
+        scope: push
+        operations:
+          - sendNotificationV3
+      - code: ERR-AB-NTF-05
+        statusCode: 400
+        message: 'variableConfig.fallbacks is not allowed for template notifications. The fallbacks registered in the template are used.'
+        description: '템플릿 발송에 variableConfig.fallbacks를 보냄'
+        scope: push
+        operations:
+          - sendNotificationV3
+      - code: ERR-AB-NTF-06
+        statusCode: 400
+        message: 'The message is <N> bytes after the variables are filled in, which is over the FCM limit of 4096 bytes.'
+        description: '변수를 채운 메시지가 FCM 크기 한도(4KB)를 넘음'
+        scope: push
+        operations:
+          - sendNotificationV3
+      - code: ERR-AB-NTF-07
+        statusCode: 400
+        message: 'The title is longer than 100 characters after the variables are filled in.'
+        description: '변수를 채운 제목이 100자를 넘음'
+        scope: push
+        operations:
+          - sendNotificationV3
+      - code: ERR-AB-NTF-08
+        statusCode: 400
+        message: 'Marketing push is turned off for this app. Turn it on in the dashboard before sending marketing notifications.'
+        description: '대시보드에서 마케팅 푸시를 꺼 둔 앱에 isMarketingPush true를 보냄'
+        scope: push
+        operations:
+          - sendNotificationV3
+      - code: ERR-AB-NTF-09
+        statusCode: 400
+        message: "Topic names ending with '_SANDBOX' are reserved for sandbox delivery."
+        description: '_SANDBOX로 끝나는 커스텀 토픽 이름은 쓸 수 없음'
+        scope: push
+        operations:
+          - sendNotificationV3
+      - code: ERR-AB-NTF-10
+        statusCode: 404
+        message: 'Template not found. Deleted, inactive or campaign-only templates cannot be used.'
+        description: '없거나 삭제·비활성 상태인 템플릿'
+        scope: push
+        operations:
+          - sendNotificationV3
+      - code: ERR-AB-NTF-11
+        statusCode: 404
+        message: 'Custom topic not found or inactive. (topicName: <topicName>)'
+        description: '대시보드에 없거나 비활성 상태인 커스텀 토픽'
+        scope: push
+        operations:
+          - sendNotificationV3
+      - code: ERR-AB-NTF-12
+        statusCode: 404
+        message: 'Notification not found.'
+        description: '없거나 다른 앱의 발송, 또는 형식이 틀린 ID'
+        scope: push
+        operations:
+          - getNotificationV3
+      - code: ERR-AB-NTF-13
+        statusCode: 422
+        message: "The app's FCM service account is invalid. Upload a valid service account file in the dashboard."
+        description: '유효하지 않은 FCM 서비스 계정'
+        scope: push
+        operations:
+          - sendNotificationV3
+      - code: ERR-AB-NTF-14
+        statusCode: 502
+        message: 'FCM could not accept the notification. Please retry later.'
+        description: '토픽 즉시 발송을 FCM이 받지 않음. 응답에 notificationId가 있고 크레딧을 돌려줌. FCM이 거부하면 message에 FCM 에러 코드가 함께 옴'
+        scope: push
+        operations:
+          - sendNotificationV3
+      - code: ERR-AB-NTF-15
+        statusCode: 402
+        message: 'Not enough credits to send this notification.'
+        description: '크레딧 부족. credits에 잔액 정보'
+        scope: push
+        operations:
+          - sendNotificationV3
+      - code: ERR-AB-NTF-16
+        statusCode: 402
+        message: 'Sending is blocked for this app. Please check the billing status in the dashboard.'
+        description: '결제 상태 때문에 발송 차단'
+        scope: push
+        operations:
+          - sendNotificationV3
+      - code: ERR-AB-NTF-18
+        statusCode: 402
+        message: 'Not enough credits. The credits waiting for the auto top-up payment have reached the limit. Please retry after the auto top-up is completed.'
+        description: '자동충전 결제를 기다리는 크레딧이 한도에 닿음'
+        scope: push
+        operations:
+          - sendNotificationV3
+      - code: ERR-AB-NTF-19
+        statusCode: 402
+        message: 'Not enough credits. Too many requests are waiting for the auto top-up payment. Please retry after the auto top-up is completed.'
+        description: '자동충전 결제를 기다리는 요청이 너무 많음'
+        scope: push
+        operations:
+          - sendNotificationV3
+      - code: ERR-AB-NTF-20
+        statusCode: 402
+        message: 'Not enough credits. Sending beyond the balance is suspended for this app because ... You can still send within the remaining balance.'
+        description: '이전 자동충전 결제가 완료되지 않아 잔액을 넘는 발송이 정지됨. credits.blockReason 확인'
+        scope: push
+        operations:
+          - sendNotificationV3
+      - code: ERR-AB-SCH-01
+        statusCode: 404
+        message: 'Schedule not found.'
+        description: '없거나 다른 앱의 예약, V3 API로 만들지 않은 예약, 또는 형식이 틀린 ID'
+        scope: push
+        operations:
+          - getScheduleV3
+          - cancelScheduleV3
+      - code: ERR-AB-SCH-02
+        statusCode: 409
+        message: 'This schedule can no longer be canceled. Only pending schedules can be canceled until 60 seconds before the scheduled time.'
+        description: '이미 발송을 시작했거나 끝난 예약, 또는 예약 시각까지 60초 미만 남은 예약'
+        scope: push
+        operations:
+          - cancelScheduleV3
+      - code: ERR-AB-TPL-01
+        statusCode: 404
+        message: 'Template not found.'
+        description: '없거나 삭제된 템플릿, 다른 앱의 템플릿, 또는 형식이 틀린 ID'
+        scope: push
+        operations:
+          - getTemplateV3
+          - updateTemplateV3
+          - deleteTemplateV3
+      - code: ERR-AB-TPL-02
+        statusCode: 400
+        message: '<field>: <원인>'
+        description: '템플릿 변수 표기 오류'
+        scope: push
+        operations:
+          - createTemplateV3
+          - updateTemplateV3
+      - code: ERR-AB-TPL-03
+        statusCode: 400
+        message: 'fallbacks has a variable that is not used in the template. (<name>)'
+        description: '템플릿에 쓰지 않은 변수가 fallbacks에 있음'
+        scope: push
+        operations:
+          - createTemplateV3
+          - updateTemplateV3

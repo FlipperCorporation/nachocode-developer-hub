@@ -30,9 +30,10 @@ import { ThumbnailImage } from '@site/src/components/common/image/thumbnail-imag
 
 <ThumbnailImage src='/img/docs/thumbnails/API/push.png'/>
 
-> 🔔 **최신화 일자:** 2026-01-12
+> 🔔 **최신화 일자:** 2026-12-21
 
 <!-- 2026-01-12 최초 생성(endpoint페이지 분리) / 기존 토픽푸시 API 페이지 분리 생성 -->
+<!-- 2026-12-21 토픽 푸시 전송·구독·구독 해제의 서버 액션 차감을 크레딧 차감으로 변경, 크레딧 관련 에러코드(ERR-AB-PCR) 추가 -->
 
 <br/>
 
@@ -45,7 +46,8 @@ nachocode 토픽 푸시 API는 다양한 엔드포인트를 제공하여 푸시 
 ### 설명 {#post-v2-topic-summary}
 
 - 특정 토픽에 대한 구독 과정을 통해 구독된 모든 디바이스로 푸시를 전송합니다.
-- 한 번의 토픽 푸시 전송요청은 0.5 Server Action이 차감됩니다.
+- 요청을 받을 때 **요청 1건당** 크레딧을 차감합니다.
+- 크레딧 단가·환급·자동충전은 [푸시 API 크레딧](../intro#v2-push-credits)을 참고하세요.
 
 ---
 
@@ -57,16 +59,16 @@ nachocode 토픽 푸시 API는 다양한 엔드포인트를 제공하여 푸시 
 
   | **Parameter** | **Type** | **Required** | **Description** |
   | ------------- | -------- | ------------ | --------------- |
-  | x-api-key     | `string` | ✔           | API 키          |
-  | x-secret-key  | `string` | ✔           | Secret 키       |
+  | x-api-key     | `string` | ✔            | API 키          |
+  | x-secret-key  | `string` | ✔            | Secret 키       |
 
 - **Body**
 
   | **Parameter** | **Type**                                        | **Required** | **Constraints**                                                                                                                                                                                                                                                                                                                                                                                     | **Description**             |
   | ------------- | ----------------------------------------------- | ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------- |
-  | topicName     | `string`                                        | ✔           | 길이 500이하의 문자열                                                                                                                                                                                                                                                                                                                                                                               | 푸시를 전송할 토픽명        |
-  | title         | `string`                                        | ✔           |                                                                                                                                                                                                                                                                                                                                                                                                     | 푸시 알림 제목              |
-  | content       | `string`                                        | ✔           |                                                                                                                                                                                                                                                                                                                                                                                                     | 푸시 알림 내용              |
+  | topicName     | `string`                                        | ✔            | 길이 500이하의 문자열                                                                                                                                                                                                                                                                                                                                                                               | 푸시를 전송할 토픽명        |
+  | title         | `string`                                        | ✔            |                                                                                                                                                                                                                                                                                                                                                                                                     | 푸시 알림 제목              |
+  | content       | `string`                                        | ✔            |                                                                                                                                                                                                                                                                                                                                                                                                     | 푸시 알림 내용              |
   | linkURL       | `string`                                        |              | 길이 255이하의 문자열                                                                                                                                                                                                                                                                                                                                                                               | 푸시 클릭 시 이동할 URL     |
   | imageURL      | `string`                                        |              | - 길이 500이하의 문자열<br/> - [App Source](/docs/guide/app-source) ver.1.6.0이상의 앱 <br/> <i style={{fontSize: "13px"}}>&nbsp;&nbsp;(25년 06월 11일 이후 빌드된 앱에서만 노출) <br/><br/> ⚠️FCM정책에 따라 아래 조건에서는 이미지가 노출되지 않을 수 있습니다.<br/> - SSL인증이 되지 않은 **http프로토콜 링크**<br/> - 용량이 **1MB**를 초과하는 이미지<br/> - **리다이렉션 처리 되는 링크**</i> | 푸시에 표시될 이미지의 링크 |
   | options       | [`PushOptions`](#topic-push-options-definition) |              |                                                                                                                                                                                                                                                                                                                                                                                                     | 푸시 상세 옵션              |
@@ -121,11 +123,18 @@ nachocode 토픽 푸시 API는 다양한 엔드포인트를 제공하여 푸시 
 
     <i style={{fontSize: "14px"}}>이 외 에러코드는 공통 [에러코드 명세](#topic-push-common-error-code-definition)에서 확인 가능합니다.</i>
 
-    | **ErrorCode** | **Status Code** | **Message**                      | **Description**                      |
-    | ------------- | --------------- | -------------------------------- | ------------------------------------ |
-    | ERR-AB-PSS-91 | 404             | App data not found.              | 미등록 앱                            |
-    | ERR-AB-PSS-92 | 404             | FCM Account data not found.      | FCM Service Account파일 미등록       |
-    | ERR-AB-CST-51 | 400             | No topics are available to send. | 전송이 불가하거나 존재하지 않는 토픽 |
+    | **ErrorCode** | **Status Code** | **Message**                                                                                     | **Description**                                              |
+    | ------------- | --------------- | ----------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
+    | ERR-AB-PSS-91 | 404             | App data not found.                                                                             | 미등록 앱                                                    |
+    | ERR-AB-PSS-92 | 404             | FCM Account data not found.                                                                     | FCM Service Account파일 미등록                               |
+    | ERR-AB-CST-51 | 400             | No topics are available to send.                                                                | 전송이 불가하거나 존재하지 않는 토픽                         |
+    | ERR-AB-PCR-01 | 402             | Not enough credits to send this notification.                                                   | 크레딧 부족                                                  |
+    | ERR-AB-PCR-02 | 402             | Sending is blocked for this app. Please check the billing status in the dashboard.              | 결제 상태 때문에 전송이 차단됨                               |
+    | ERR-AB-PCR-03 | 402             | Not enough credits. The credits waiting for the auto top-up payment have reached the limit. ... | 자동충전 결제를 기다리는 크레딧이 한도에 닿음                |
+    | ERR-AB-PCR-04 | 402             | Not enough credits. Too many requests are waiting for the auto top-up payment. ...              | 자동충전 결제를 기다리는 요청이 너무 많음                    |
+    | ERR-AB-PCR-05 | 402             | Not enough credits. Sending beyond the balance is suspended for this app because ...            | 이전 자동충전 결제가 완료되지 않아 잔액을 넘는 전송이 정지됨 |
+
+    <i style={{fontSize: "14px"}}>`ERR-AB-PCR-*` 메시지 끝에는 `(balance: <잔액>, required: <필요량>)`이 붙습니다. 전체 메시지는 [크레딧 관련 에러](../intro#v2-push-credits-errors)에서 확인 가능합니다.</i>
 
 <br/><br/><hr style={{ border: "1px solid #8E8C8C"}} /><br/>
 
@@ -135,7 +144,8 @@ nachocode 토픽 푸시 API는 다양한 엔드포인트를 제공하여 푸시 
 
 - SDK의 [`registerPushToken()`](../../sdk/namespaces/push#register-push-token)을 통해 토큰이 등록된 유저에 한하여, 해당 유저들의 토큰을 토픽에 구독시킵니다.
 - FCM으로의 구독과정 중 발견된 유효하지 않은 토큰의 경우, nachocode server에서 자동 삭제됩니다.
-- 유저 1명당 0.5 Server Action을 차감합니다.
+- 요청을 받을 때 **요청 1건당** 크레딧을 차감합니다. `userIds` 수와 상관없습니다.
+- 크레딧 단가·환급·자동충전은 [푸시 API 크레딧](../intro#v2-push-credits)을 참고하세요.
 
 :::warning 제한
 
@@ -151,15 +161,15 @@ nachocode 토픽 푸시 API는 다양한 엔드포인트를 제공하여 푸시 
 
   | **Parameter** | **Type** | **Required** | **Description** |
   | ------------- | -------- | ------------ | --------------- |
-  | x-api-key     | `string` | ✔           | API 키          |
-  | x-secret-key  | `string` | ✔           | Secret 키       |
+  | x-api-key     | `string` | ✔            | API 키          |
+  | x-secret-key  | `string` | ✔            | Secret 키       |
 
 - **Body**
 
   | **Parameter** | **Type**               | **Required** | **Constraints**       | **Description**     |
   | ------------- | ---------------------- | ------------ | --------------------- | ------------------- |
-  | userIds       | `(string \| number)[]` | ✔           | 길이 100이하의 배열   | 구독할 유저 ID 배열 |
-  | topicName     | `string`               | ✔           | 길이 500이하의 문자열 | 구독시킬 토픽 명    |
+  | userIds       | `(string \| number)[]` | ✔            | 길이 100이하의 배열   | 구독할 유저 ID 배열 |
+  | topicName     | `string`               | ✔            | 길이 500이하의 문자열 | 구독시킬 토픽 명    |
 
 - **Example**
 
@@ -208,10 +218,17 @@ nachocode 토픽 푸시 API는 다양한 엔드포인트를 제공하여 푸시 
 
     <i style={{fontSize: "14px"}}>이 외 에러코드는 공통 [에러코드 명세](#topic-push-common-error-code-definition)에서 확인 가능합니다.</i>
 
-    | **ErrorCode** | **Status Code** | **Message**                 | **Description**                |
-    | ------------- | --------------- | --------------------------- | ------------------------------ |
-    | ERR-AB-PSS-91 | 404             | App data not found.         | 미등록 앱                      |
-    | ERR-AB-PSS-92 | 404             | FCM Account data not found. | FCM Service Account파일 미등록 |
+    | **ErrorCode** | **Status Code** | **Message**                                                                                     | **Description**                                              |
+    | ------------- | --------------- | ----------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
+    | ERR-AB-PSS-91 | 404             | App data not found.                                                                             | 미등록 앱                                                    |
+    | ERR-AB-PSS-92 | 404             | FCM Account data not found.                                                                     | FCM Service Account파일 미등록                               |
+    | ERR-AB-PCR-01 | 402             | Not enough credits to send this notification.                                                   | 크레딧 부족                                                  |
+    | ERR-AB-PCR-02 | 402             | Sending is blocked for this app. Please check the billing status in the dashboard.              | 결제 상태 때문에 전송이 차단됨                               |
+    | ERR-AB-PCR-03 | 402             | Not enough credits. The credits waiting for the auto top-up payment have reached the limit. ... | 자동충전 결제를 기다리는 크레딧이 한도에 닿음                |
+    | ERR-AB-PCR-04 | 402             | Not enough credits. Too many requests are waiting for the auto top-up payment. ...              | 자동충전 결제를 기다리는 요청이 너무 많음                    |
+    | ERR-AB-PCR-05 | 402             | Not enough credits. Sending beyond the balance is suspended for this app because ...            | 이전 자동충전 결제가 완료되지 않아 잔액을 넘는 전송이 정지됨 |
+
+    <i style={{fontSize: "14px"}}>`ERR-AB-PCR-*` 메시지 끝에는 `(balance: <잔액>, required: <필요량>)`이 붙습니다. 전체 메시지는 [크레딧 관련 에러](../intro#v2-push-credits-errors)에서 확인 가능합니다.</i>
 
 <br/><br/><hr style={{ border: "1px solid black", opacity: "0.5"}} /><br/>
 
@@ -221,7 +238,8 @@ nachocode 토픽 푸시 API는 다양한 엔드포인트를 제공하여 푸시 
 
 - SDK의 [`registerPushToken()`](../../sdk/namespaces/push#register-push-token)을 통해 토큰이 등록된 유저에 한하여, 해당 유저들의 토큰을 토픽에서 구독을 해제합니다.
 - FCM으로의 구독해제 과정 중 발견된 유효하지 않은 토큰의 경우, nachocode server에서 자동 삭제됩니다.
-- 유저 1명당 0.5 Server Action을 차감합니다.
+- 요청을 받을 때 **요청 1건당** 크레딧을 차감합니다. `userIds` 수와 상관없습니다.
+- 크레딧 단가·환급·자동충전은 [푸시 API 크레딧](../intro#v2-push-credits)을 참고하세요.
 
 :::warning 제한
 
@@ -237,15 +255,15 @@ nachocode 토픽 푸시 API는 다양한 엔드포인트를 제공하여 푸시 
 
   | **Parameter** | **Type** | **Required** | **Description** |
   | ------------- | -------- | ------------ | --------------- |
-  | x-api-key     | `string` | ✔           | API 키          |
-  | x-secret-key  | `string` | ✔           | Secret 키       |
+  | x-api-key     | `string` | ✔            | API 키          |
+  | x-secret-key  | `string` | ✔            | Secret 키       |
 
 - **Body**
 
   | **Parameter** | **Type**               | **Required** | **Constraints**       | **Description**         |
   | ------------- | ---------------------- | ------------ | --------------------- | ----------------------- |
-  | userIds       | `(string \| number)[]` | ✔           | 길이 100이하의 배열   | 구독해제할 유저 ID 배열 |
-  | topicName     | `string`               | ✔           | 길이 500이하의 문자열 | 구독을 해제시킬 토픽 명 |
+  | userIds       | `(string \| number)[]` | ✔            | 길이 100이하의 배열   | 구독해제할 유저 ID 배열 |
+  | topicName     | `string`               | ✔            | 길이 500이하의 문자열 | 구독을 해제시킬 토픽 명 |
 
 - **Example**
 
@@ -294,10 +312,17 @@ nachocode 토픽 푸시 API는 다양한 엔드포인트를 제공하여 푸시 
 
     <i style={{fontSize: "14px"}}>이 외 에러코드는 공통 [에러코드 명세](#topic-push-common-error-code-definition)에서 확인 가능합니다.</i>
 
-    | **ErrorCode** | **Status Code** | **Message**                 | **Description**                |
-    | ------------- | --------------- | --------------------------- | ------------------------------ |
-    | ERR-AB-PSS-91 | 404             | App data not found.         | 미등록 앱                      |
-    | ERR-AB-PSS-92 | 404             | FCM Account data not found. | FCM Service Account파일 미등록 |
+    | **ErrorCode** | **Status Code** | **Message**                                                                                     | **Description**                                              |
+    | ------------- | --------------- | ----------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
+    | ERR-AB-PSS-91 | 404             | App data not found.                                                                             | 미등록 앱                                                    |
+    | ERR-AB-PSS-92 | 404             | FCM Account data not found.                                                                     | FCM Service Account파일 미등록                               |
+    | ERR-AB-PCR-01 | 402             | Not enough credits to send this notification.                                                   | 크레딧 부족                                                  |
+    | ERR-AB-PCR-02 | 402             | Sending is blocked for this app. Please check the billing status in the dashboard.              | 결제 상태 때문에 전송이 차단됨                               |
+    | ERR-AB-PCR-03 | 402             | Not enough credits. The credits waiting for the auto top-up payment have reached the limit. ... | 자동충전 결제를 기다리는 크레딧이 한도에 닿음                |
+    | ERR-AB-PCR-04 | 402             | Not enough credits. Too many requests are waiting for the auto top-up payment. ...              | 자동충전 결제를 기다리는 요청이 너무 많음                    |
+    | ERR-AB-PCR-05 | 402             | Not enough credits. Sending beyond the balance is suspended for this app because ...            | 이전 자동충전 결제가 완료되지 않아 잔액을 넘는 전송이 정지됨 |
+
+    <i style={{fontSize: "14px"}}>`ERR-AB-PCR-*` 메시지 끝에는 `(balance: <잔액>, required: <필요량>)`이 붙습니다. 전체 메시지는 [크레딧 관련 에러](../intro#v2-push-credits-errors)에서 확인 가능합니다.</i>
 
 <br/><br/><hr style={{ border: "1px solid #8E8C8C"}} /><br/>
 

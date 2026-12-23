@@ -31,10 +31,11 @@ import { ThumbnailImage } from '@site/src/components/common/image/thumbnail-imag
 
 <ThumbnailImage src='/img/docs/thumbnails/API/push.png'/>
 
-> 🔔 **최신화 일자:** 2026-09-09
+> 🔔 **최신화 일자:** 2026-12-21
 
 <!-- 2026-01-12 최초 생성(endpoint페이지 분리) / User ID로 토큰 삭제 API 생성 -->
 <!-- 2026-09-09 userIds 최대 개수 100 → 500 수정 -->
+<!-- 2026-12-21 서버 액션 차감을 크레딧 차감으로 변경 (크레딧이 모자라도 삭제는 거절하지 않음) -->
 
 <br/>
 
@@ -47,7 +48,9 @@ nachocode 푸시 토큰 관리 API를 활용하여 푸시 토큰을 관리 할 �
 ### 설명 {#delete-v2-token-summary}
 
 - SDK의 [`registerPushToken()`](../../sdk/namespaces/push.md#register-push-token)을 통해 토큰이 등록된 유저에 한하여, **해당 유저에게 매칭된 토큰을 모두** 삭제합니다.
-- 유저 1명당 0.5 Server Action을 차감합니다.
+- 요청을 받을 때 **요청 1건당** 크레딧을 차감합니다. `userIds` 수와 상관없습니다.
+- 크레딧이 모자라도 삭제를 거절하지 않습니다. 잔액 부족, 결제 상태, 자동충전 한도 때문에 크레딧을 차감할 수 없으면 크레딧을 차감하지 않고 토큰을 삭제합니다.
+- 크레딧 단가·환급·자동충전은 [푸시 API 크레딧](../intro#v2-push-credits)을 참고하세요.
 
 :::warning 제한
 
