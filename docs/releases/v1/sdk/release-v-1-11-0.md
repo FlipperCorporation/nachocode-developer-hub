@@ -155,7 +155,7 @@ export declare type GetStoreCountryCodeSuccessResult = {
   statusCode: 200;
   message: string;
   /**
-   * 국가 코드 (alpha-3 형식, 예: "KOR")
+   * 국가 코드 (alpha-3 형식, ex. "KOR")
    */
   data: string;
 };
@@ -178,7 +178,7 @@ export declare type GetStoreCountryCodeResult =
 const result = await Nachocode.store.getStoreCountryCode();
 
 if (result.status === 'success') {
-  console.log('국가 코드:', result.data); // 예: "KOR", "USA", "JPN"
+  console.log('국가 코드:', result.data); // ex. "KOR", "USA", "JPN"
 
   // 국가별 맞춤 콘텐츠 제공
   if (result.data === 'KOR') {

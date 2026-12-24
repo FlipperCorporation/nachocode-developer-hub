@@ -105,7 +105,7 @@ export const trackSearch = (
 
 /**
  * 컨버전 이벤트를 추적합니다.
- * @param conversionType - 컨버전 타입 (예: 'sdk_download', 'api_key_generated')
+ * @param conversionType - 컨버전 타입 (ex. 'sdk_download', 'api_key_generated')
  * @param conversionValue - 컨버전 값
  * @param additionalInfo - 추가 정보
  */
@@ -125,7 +125,7 @@ export const trackConversion = (
 
 /**
  * 사용자 참여 이벤트를 추적합니다.
- * @param engagementType - 참여 타입 (예: 'scroll_depth', 'time_on_page')
+ * @param engagementType - 참여 타입 (ex. 'scroll_depth', 'time_on_page')
  * @param engagementValue - 참여 값
  * @param additionalInfo - 추가 정보
  */

@@ -128,7 +128,7 @@ import { ThumbnailImage } from '@site/src/components/common/image/thumbnail-imag
 
     | **ErrorCode** | **Status Code** | **Message**                                                           | **Description**                                                     |
     | ------------- | --------------- | --------------------------------------------------------------------- | ------------------------------------------------------------------- |
-    | ERR-AB-TPL-02 | 400             | `<field>: <원인>`                                                     | 변수 표기 오류 (예: 닫히지 않은 `${{`). `field`는 `title` 등입니다. |
+    | ERR-AB-TPL-02 | 400             | `<field>: <원인>`                                                     | 변수 표기 오류 (ex. 닫히지 않은 `${{`). `field`는 `title` 등입니다. |
     | ERR-AB-TPL-03 | 400             | `fallbacks has a variable that is not used in the template. (<name>)` | 템플릿에 쓰지 않은 변수가 `fallbacks`에 있음                        |
 
   \* _이 엔드포인트는 멱등 키(`ERR-AB-IDM-*`)를 본문 검증보다 먼저 확인합니다._

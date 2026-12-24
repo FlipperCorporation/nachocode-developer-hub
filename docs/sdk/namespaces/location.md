@@ -117,7 +117,7 @@ export declare type GetCurrentPositionErrorResult = {
 | 필드         | 타입      | 설명                |
 | ------------ | --------- | ------------------- |
 | `status`     | `'error'` | 에러 상태           |
-| `statusCode` | `number`  | 실패 코드 (예: 400) |
+| `statusCode` | `number`  | 실패 코드 (ex. 400) |
 | `message`    | `string`  | 에러 메시지         |
 | `errorCode`  | `string`  | 에러 코드           |
 
@@ -130,8 +130,7 @@ export declare type GetCurrentPositionErrorResult = {
 
 ```typescript
 export declare type GetCurrentPositionResult =
-  | GetCurrentPositionSuccessResult
-  | GetCurrentPositionErrorResult;
+  GetCurrentPositionSuccessResult | GetCurrentPositionErrorResult;
 ```
 
 ---

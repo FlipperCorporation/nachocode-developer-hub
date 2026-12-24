@@ -91,7 +91,7 @@ Nachocode.scanner.openQRCodeScanner({ openDirect: true }, (data, error) => {
 
 - ![iOS Only](https://img.shields.io/badge/iOS_only-gray?logo=apple) 현재 **iOS만 지원**.
 - iOS 환경에서 **Apple 계정으로 로그인**을 지원합니다.
-- `apple.login` 메서드로 Apple 로그인을 요청할 수 있으며, 원하는 권한(예: 이메일, 이름)을 지정할 수 있습니다.
+- `apple.login` 메서드로 Apple 로그인을 요청할 수 있으며, 원하는 권한(ex. 이메일, 이름)을 지정할 수 있습니다.
 - 로그인 후 콜백을 통해 인증 결과와 사용자 정보를 받아 처리할 수 있습니다.
 - 이와 함께 `apple.isLoggedIn`, `apple.getUserIdentifier` 등의 메서드가 추가되었습니다.
 - ➡️ [`apple` 네임스페이스 문서](/docs/sdk/integrations/apple/reference)에서 상세 정보를 확인할 수 있습니다.
@@ -238,7 +238,7 @@ Nachocode.device.getCurrentLanguage(language => {
 
 ### 7. 네트워크 상태 변경 감지 이벤트 추가 (`event` 네임스페이스)
 
-- 네트워크 상태 변화(예: Wi-Fi에서 셀룰러로 전환, 인터넷 연결 끊김 등)를 감지하는 `networkchanged` 이벤트가 추가되었습니다.
+- 네트워크 상태 변화(ex. Wi-Fi에서 셀룰러로 전환, 인터넷 연결 끊김 등)를 감지하는 `networkchanged` 이벤트가 추가되었습니다.
 - 해당 이벤트를 통해 연결 상태 변화 시점에 자동으로 콜백이 실행됩니다.
 - ➡️ [`event` 네임스페이스 문서](/docs/sdk/namespaces/event)에서 상세 정보를 확인할 수 있습니다.
 

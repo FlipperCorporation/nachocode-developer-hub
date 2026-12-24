@@ -99,7 +99,7 @@ Android의 **네이티브 백 키가 눌렸을 때 호출될 이벤트 리스너
 // 이벤트 ID를 따로 제공하지 않을 경우 1부터 순서대로 아이디를 부여합니다.
 Nachocode.backkey.addEvent(eventId => {
   console.log('Back key pressed.');
-  console.log(`이벤트 ID: ${eventId}`); // 예: "1"
+  console.log(`이벤트 ID: ${eventId}`); // ex. "1"
 });
 ```
 

@@ -116,7 +116,7 @@ import { ThumbnailImage } from '@site/src/components/common/image/thumbnail-imag
 1. [webhook.site](https://webhook.site/)에 접속합니다.
 2. 페이지를 열면 자동으로 고유한 웹훅 엔드포인트 URL이 생성됩니다.
 3. nachocode 대시보드에서 웹훅 엔드포인트를 **webhook.site에서 생성된 URL**로 설정합니다.
-4. 나쵸코드 대시보드에서 테스트할 웹훅 이벤트를 발생시킵니다. (예: 결제 테스트)
+4. 나쵸코드 대시보드에서 테스트할 웹훅 이벤트를 발생시킵니다. (ex. 결제 테스트)
 5. webhook.site 페이지에서 nachocode가 전송한 요청 데이터를 확인합니다.
 
 ## 추가 정보
