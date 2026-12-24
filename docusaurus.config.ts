@@ -165,8 +165,8 @@ const config: Config = {
       logo: {
         alt: 'nachocode',
         src: 'img/brand/nachocode-logo.svg',
-        width: 144,
-        height: 22,
+        width: 149,
+        height: 28,
       },
       items: [
         {
@@ -211,8 +211,8 @@ const config: Config = {
         alt: 'nachocode',
         src: 'img/brand/nachocode-logo.svg',
         href: '/',
-        width: 157,
-        height: 24,
+        width: 149,
+        height: 28,
       },
       links: [
         {
