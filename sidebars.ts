@@ -129,13 +129,26 @@ const sidebars: SidebarsConfig = {
         slug: '/api/push',
       },
       items: [
-        'api/push/push-token.endpoints',
-        'api/push/personal-push.endpoints',
-        'api/push/topic-push.endpoints',
-        'api/push/all-push.endpoints',
         {
           type: 'category',
-          label: '푸시 알림 V3',
+          label: 'V2',
+          collapsed: true,
+          link: {
+            type: 'generated-index',
+            title: '푸시 알림 V2 API',
+            slug: '/api/push/v2',
+          },
+          items: [
+            'api/push/push-token.endpoints',
+            'api/push/personal-push.endpoints',
+            'api/push/topic-push.endpoints',
+            'api/push/all-push.endpoints',
+          ],
+        },
+        {
+          type: 'category',
+          label: 'V3',
+          collapsed: false,
           link: { type: 'doc', id: 'api/push/v3/intro' },
           items: [
             'api/push/v3/notifications.endpoints',
