@@ -18,11 +18,9 @@ AI 코딩 에이전트(Claude Code, Codex, Cursor 등)가 이 저장소에서 �
 | `yarn build`                                            | 프로덕션 빌드. postBuild 단계에서 `llms.txt`도 생성 |
 | `yarn serve`                                            | 빌드 결과 로컬 서빙 (포트 3005)                     |
 | `yarn lint` / `yarn prettier`                           | ESLint 자동 수정 / Prettier 포맷                    |
-| `yarn typecheck`                                        | `tsc`. 아래 기존 오류 7개는 무시하고 새 오류만 본다 |
+| `yarn typecheck`                                        | `tsc`. 오류 0을 유지한다                            |
 | `yarn clear`                                            | Docusaurus 캐시 삭제                                |
 | `npx @redocly/cli lint openapi/nachocode-open-api.yaml` | OpenAPI 명세 검증 (오류 0 유지)                     |
-
-`yarn typecheck`의 기존 오류 7개(main에서도 발생): `src/components/svg/copy-icon.tsx`(3), `src/components/svg/right-line-arrow-icon.tsx`(2), `src/components/common/tag/default-tag.tsx`(2).
 
 ## 구조
 
@@ -54,7 +52,7 @@ AI 코딩 에이전트(Claude Code, Codex, Cursor 등)가 이 저장소에서 �
 - `sidebars.ts`: 문서 구조와 내비게이션
 - `openapi/nachocode-open-api.yaml`: Open API 명세(OpenAPI 3.1)
 - `src/plugins/llms-txt/`: `/llms.txt`, `/llms-full.txt` 생성 플러그인
-- `src/components/`: `common/`(analytics, button, image, message, tag, video), `home/`, `svg/`(`BadgeWithVersion` 포함)
+- `src/components/`: `common/`(analytics, button, image, message, video), `home/`, `svg/`(`BadgeWithVersion` 포함)
 - `src/pages/index.tsx`: 랜딩 페이지 / `src/hooks`, `src/utils`: 애널리틱스
 - `src/theme/`: 테마 스위즐. `Root.tsx`(루트 래퍼), `MDXComponents.tsx`(최신화·배포 일자 인용문 표시), `Footer/Layout`, `DocCard/Heading/Icon`. 파일을 새로 추가하면 개발 서버를 다시 켜야 반영된다
 - `tailwind.config.js`, `src/css/custom.css`(색상 토큰·초기화), `src/css/theme.css`(네비바·사이드바·본문·표·코드 등 Docusaurus 화면 스타일), `src/utils/prism-theme.ts`(코드 색상)

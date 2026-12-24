@@ -41,9 +41,7 @@
     "postcss": "^8.4.49",
     "prism-react-renderer": "^2.3.0",
     "react": "^18.0.0",
-    "react-copy-to-clipboard": "^5.1.0",
-    "react-dom": "^18.0.0",
-    "react-syntax-highlighter": "^16.1.2"
+    "react-dom": "^18.0.0"
   },
   "devDependencies": {
     "@docusaurus/module-type-aliases": "^3.10.0",
@@ -55,8 +53,6 @@
     "@tsconfig/node20": "^20.1.4",
     "@types/jest": "^29.5.13",
     "@types/node": "^22.8.7",
-    "@types/react-copy-to-clipboard": "^5",
-    "@types/react-syntax-highlighter": "^15",
     "@typescript-eslint/eslint-plugin": "^8.74.0",
     "@typescript-eslint/parser": "^8.74.0",
     "editorconfig": "^4.0.2",
