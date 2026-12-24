@@ -3942,7 +3942,7 @@ URL: https://developer.nachocode.io/docs/guide/webhook/overview
 1. [webhook.site](https://webhook.site/)에 접속합니다.
 2. 페이지를 열면 자동으로 고유한 웹훅 엔드포인트 URL이 생성됩니다.
 3. nachocode 대시보드에서 웹훅 엔드포인트를 **webhook.site에서 생성된 URL**로 설정합니다.
-4. 나쵸코드 대시보드에서 테스트할 웹훅 이벤트를 발생시킵니다. (예: 결제 테스트)
+4. 나쵸코드 대시보드에서 테스트할 웹훅 이벤트를 발생시킵니다. (ex. 결제 테스트)
 5. webhook.site 페이지에서 nachocode가 전송한 요청 데이터를 확인합니다.
 
 ## 추가 정보
@@ -6340,7 +6340,7 @@ URL: https://developer.nachocode.io/docs/api/intro
 
 # nachocode API 개요
 
-> 🔔 **최신화 일자:** 2026-06-16
+> 🔔 **최신화 일자:** 2026-12-21
 
 nachocode API는 nachocode 서비스의 기능을 활용할 수 있도록 다양한 API를 제공합니다.
 이 문서는 API의 개요, 주요 기능, 사용 방법 및 응답 구조를 안내합니다.
@@ -6412,6 +6412,27 @@ nachocode 플랫폼의 푸시 알림 서비스를 활용하여 원하는 대상�
 
 > [!INFO] 토큰 제거
 >   ➡️ [토큰 제거 API](https://developer.nachocode.io/docs/api/push/push-token.endpoints#delete-v2-token) 보러가기
+
+---
+
+#### 푸시 알림 V3 API {#push-notification-v3}
+
+- **통합 발송**: 개인화·나쵸토픽·커스텀 토픽 푸시를 하나의 엔드포인트로 보내고, 변수로 유저마다 다른 메시지를 보냅니다.
+
+> [!INFO] 푸시 알림 V3
+>   ➡️ [푸시 알림 V3 API 개요](https://developer.nachocode.io/docs/api/push/v3/intro) 보러가기
+>   ➡️ [발송 API](https://developer.nachocode.io/docs/api/push/v3/notifications.endpoints#post-v3-notifications) 보러가기
+
+- **발송 결과·예약 관리**: 발송 ID로 처리 결과를 조회하고, 예약 ID로 예약을 조회·취소합니다.
+
+> [!INFO] 발송 결과·예약
+>   ➡️ [발송 결과 조회 API](https://developer.nachocode.io/docs/api/push/v3/notifications.endpoints#get-v3-notification) 보러가기
+>   ➡️ [예약 조회·취소 API](https://developer.nachocode.io/docs/api/push/v3/schedules.endpoints) 보러가기
+
+- **템플릿 관리**: 자주 보내는 메시지를 템플릿으로 저장하고 수정·삭제합니다.
+
+> [!INFO] 템플릿
+>   ➡️ [템플릿 API](https://developer.nachocode.io/docs/api/push/v3/push-templates.endpoints) 보러가기
 
 ### 앱 유저 {#app-user}
 
@@ -6486,6 +6507,81 @@ curl -X POST https://app.nachocode.io/api/push/TARGET_ENDPOINT \
   }'
 ```
 
+## 푸시 API 크레딧 {#v2-push-credits}
+
+V2 푸시 API는 요청을 받을 때 크레딧을 차감합니다. 푸시 전송뿐 아니라 토픽 구독·구독 해제와 토큰 삭제도 차감합니다. 크레딧 단가는 [요금제 페이지](https://nachocode.io/pricing?utm_source=docs&utm_medium=documentation&utm_campaign=devguide)에서 확인하세요.
+푸시 알림 V3 API의 크레딧은 [V3 크레딧 차감과 환급](https://developer.nachocode.io/docs/api/push/v3/intro#v3-credits)을 참고하세요.
+
+- 크레딧을 차감해도 각 API의 성공 응답 본문은 바뀌지 않습니다.
+- 크레딧 때문에 요청을 거절하면 `402` 에러를 돌려줍니다. 토큰 삭제는 크레딧 때문에 거절하지 않습니다. ➡️ [크레딧 관련 에러](#v2-push-credits-errors)
+
+### 차감 시점과 단위 {#v2-push-credits-deduction}
+
+- **요청을 받을 때**, 요청을 처리하기 전에 차감합니다. 예약 전송(`options.scheduleTime`)도 실제 전송 시각이 아니라 **예약을 만들 때** 차감합니다.
+- 크레딧 관련 에러(`402`)로 거절한 요청은 처리하지 않습니다. 전송·예약이 만들어지지 않고, 토픽 구독·구독 해제도 하지 않습니다.
+- 토큰 삭제는 크레딧 때문에 거절하지 않습니다. 크레딧을 차감할 수 없으면 차감하지 않고 토큰을 삭제합니다.
+
+| **API**                                                                                              | **차감 단위**                                                                                        |
+| ---------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| [`POST /api/push/v2/users`](https://developer.nachocode.io/docs/api/push/personal-push.endpoints#post-v2-users)                            | **유저 1명당**. 중복을 뺀 `userIds` 수만큼 차감합니다.                                               |
+| [`POST /api/push/v2/messages`](https://developer.nachocode.io/docs/api/push/personal-push.endpoints#post-v2-messages)                      | **메시지 1개당**. `messages`에 담은 메시지 수만큼 차감합니다.                                        |
+| [`POST /api/push/v2/topic`](https://developer.nachocode.io/docs/api/push/topic-push.endpoints#post-v2-topic)                               | **요청 1건당**                                                                                       |
+| [`POST /api/push/v2/all`](https://developer.nachocode.io/docs/api/push/all-push.endpoints#post-v2-all)                                     | **요청 1건당**                                                                                       |
+| [`POST /api/push/v2/topic/subscription`](https://developer.nachocode.io/docs/api/push/topic-push.endpoints#post-v2-topic-subscription)     | **요청 1건당** (`userIds` 수와 상관없음)                                                             |
+| [`DELETE /api/push/v2/topic/subscription`](https://developer.nachocode.io/docs/api/push/topic-push.endpoints#delete-v2-topic-subscription) | **요청 1건당** (`userIds` 수와 상관없음)                                                             |
+| [`DELETE /api/push/v2/token`](https://developer.nachocode.io/docs/api/push/push-token.endpoints#delete-v2-token)                           | **요청 1건당** (`userIds` 수와 상관없음). 크레딧이 모자라도 거절하지 않고, 이때는 차감하지 않습니다. |
+
+### 자동충전을 켠 앱 {#v2-push-credits-auto-top-up}
+
+자동충전을 켠 앱은 잔액이 모자라도 요청을 접수합니다. 남은 잔액을 먼저 차감하고, 모자란 크레딧은 자동충전 결제가 끝난 뒤 차감합니다.
+동작은 V3 API와 같습니다. 자세한 내용은 [V3 크레딧 차감과 환급](https://developer.nachocode.io/docs/api/push/v3/intro#v3-credits)을 참고하세요.
+
+다만 아래 경우에는 `402`로 거절합니다. 토큰 삭제는 제외합니다. 이때는 크레딧을 차감하지 않고 토큰을 삭제합니다.
+
+- 결제를 기다리는 크레딧이 한도에 닿은 경우: `ERR-AB-PCR-03`
+- 결제를 기다리는 요청이 너무 많은 경우: `ERR-AB-PCR-04`
+- 이전 자동충전 결제가 완료되지 않아 잔액을 넘는 전송이 정지된 경우: `ERR-AB-PCR-05` (남은 잔액 안에서는 계속 보낼 수 있습니다)
+
+### 환급 {#v2-push-credits-refund}
+
+아래 경우에는 차감한 크레딧을 돌려줍니다. 같은 차감은 한 번만 돌려줍니다.
+
+- 크레딧을 차감한 뒤 전송 요청을 접수하지 못한 것이 확인된 경우
+- 토픽 푸시·전체 푸시의 즉시 전송을 FCM이 받지 않은 경우. API 응답은 이전과 같고, 차감한 크레딧만 돌려줍니다.
+- 요청 전체가 처리 중에 실패한 경우
+- 예약 전송이 실패로 끝난 경우
+- 대시보드에서 예약을 취소한 경우
+- 토픽 구독·구독 해제, 토큰 삭제 요청이 처리 중 에러로 끝난 경우 (ex. FCM 서비스 계정 미등록)
+
+아래 경우에는 돌려주지 않습니다.
+
+- 일부 유저에게만 전송에 실패한 경우
+- 토큰이 없는 유저 (모든 유저에게 토큰이 없어 한 건도 나가지 않은 경우 포함)
+- 토픽 구독·구독 해제, 토큰 삭제 처리를 마친 경우. 일부 유저가 실패했거나, 토큰이 없는 유저가 있거나, 실제로 구독·구독 해제·삭제된 토큰이 없어도 돌려주지 않습니다.
+
+### 크레딧 관련 에러 {#v2-push-credits-errors}
+
+크레딧 때문에 요청을 거절하면 `402`를 돌려줍니다. 토큰 삭제는 `402`를 돌려주지 않습니다. 응답 형식은 다른 V2 에러와 같은 4개 필드(`statusCode`, `path`, `code`, `message`)입니다. V3 API와 달리 `credits` 객체는 없습니다.
+
+`message` 끝에는 잔액과 필요한 크레딧이 `(balance: <잔액>, required: <필요량>)` 형식으로 붙습니다. 필요한 크레딧을 계산할 수 없으면 `required: unknown`으로 표시합니다.
+
+```json
+{
+  "statusCode": 402,
+  "path": "/api/push/v2/users",
+  "code": "ERR-AB-PCR-01",
+  "message": "Not enough credits to send this notification. (balance: 120, required: 500)"
+}
+```
+
+| **ErrorCode** | **StatusCode** | **Message**                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       | **Description**                                                                                                                                                                      |
+| ------------- | -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| ERR-AB-PCR-01 | 402            | Not enough credits to send this notification.                                                                                                                                                                                                                                                                                                                                                                                                             | 크레딧 부족                                                                                                                                                                          |
+| ERR-AB-PCR-02 | 402            | Sending is blocked for this app. Please check the billing status in the dashboard.                                                                                                                                                                                                                                                                                                                                                                        | 결제 상태 때문에 전송이 차단됨. 대시보드에서 결제 상태를 확인하세요.                                                                                                                 |
+| ERR-AB-PCR-03 | 402            | Not enough credits. The credits waiting for the auto top-up payment have reached the limit. Please retry after the auto top-up is completed.                                                                                                                                                                                                                                                                                                              | 자동충전 결제를 기다리는 크레딧이 한도에 닿음. 자동충전이 끝난 뒤 다시 요청하세요.                                                                                                   |
+| ERR-AB-PCR-04 | 402            | Not enough credits. Too many requests are waiting for the auto top-up payment. Please retry after the auto top-up is completed.                                                                                                                                                                                                                                                                                                                           | 자동충전 결제를 기다리는 요청이 너무 많음. 자동충전이 끝난 뒤 다시 요청하세요.                                                                                                       |
+| ERR-AB-PCR-05 | 402            | Not enough credits. Sending beyond the balance is suspended for this app because a previous auto top-up payment was not completed. Top up credits in the dashboard to resume it. You can still send within the remaining balance.  Not enough credits. Sending beyond the balance is suspended for this app because auto top-up payments failed repeatedly. Please contact support to resume it. You can still send within the remaining balance. | 이전 자동충전 결제가 완료되지 않아 잔액을 넘는 전송이 정지됨. 메시지에 따라 대시보드에서 크레딧을 충전하거나 고객센터에 문의하면 풀립니다. 남은 잔액 안에서는 계속 보낼 수 있습니다. |
+
 ---
 
 ## 마무리
@@ -6506,7 +6602,7 @@ URL: https://developer.nachocode.io/docs/api/push/push-token.endpoints
 
 # 푸시 토큰 관리 API Endpoints
 
-> 🔔 **최신화 일자:** 2026-09-09
+> 🔔 **최신화 일자:** 2026-12-21
 
 nachocode 푸시 토큰 관리 API를 활용하여 푸시 토큰을 관리 할 수 있습니다.
 
@@ -6517,7 +6613,9 @@ nachocode 푸시 토큰 관리 API를 활용하여 푸시 토큰을 관리 할 �
 ### 설명 {#delete-v2-token-summary}
 
 - SDK의 [`registerPushToken()`](https://developer.nachocode.io/docs/sdk/namespaces/push#register-push-token)을 통해 토큰이 등록된 유저에 한하여, **해당 유저에게 매칭된 토큰을 모두** 삭제합니다.
-- 유저 1명당 0.5 Server Action을 차감합니다.
+- 요청을 받을 때 **요청 1건당** 크레딧을 차감합니다. `userIds` 수와 상관없습니다.
+- 크레딧이 모자라도 삭제를 거절하지 않습니다. 잔액 부족, 결제 상태, 자동충전 한도 때문에 크레딧을 차감할 수 없으면 크레딧을 차감하지 않고 토큰을 삭제합니다.
+- 크레딧 단가·환급·자동충전은 [푸시 API 크레딧](https://developer.nachocode.io/docs/api/intro#v2-push-credits)을 참고하세요.
 
 > [!WARNING] 제한
 >
@@ -6643,7 +6741,7 @@ URL: https://developer.nachocode.io/docs/api/push/personal-push.endpoints
 
 # 개인화 푸시 알림 API Endpoints
 
-> 🔔 **최신화 일자:** 2026-01-12
+> 🔔 **최신화 일자:** 2026-12-21
 
 nachocode 개인화 푸시 API는 다양한 엔드포인트를 제공하여 푸시 알림 관리 및 전송을 지원합니다.
 
@@ -6654,7 +6752,8 @@ nachocode 개인화 푸시 API는 다양한 엔드포인트를 제공하여 푸�
 ### 설명 {#post-v2-messages-summary}
 
 - 개별적으로 설정된 메시지를 각 유저 ID의 푸시 토큰에 전송합니다.
-- 전송 요청된 유저 1명당 0.5 Server Action이 차감됩니다.
+- 요청을 받을 때 `messages`에 담은 **메시지 1개당** 크레딧을 차감합니다.
+- 크레딧 단가·환급·자동충전은 [푸시 API 크레딧](https://developer.nachocode.io/docs/api/intro#v2-push-credits)을 참고하세요.
 
 > [!WARNING]
 > **요청 당 메세지의 최대 개수는 200개이며, Body의 크기는 150KB를 초과하지 않아야 합니다.**
@@ -6670,23 +6769,23 @@ nachocode 개인화 푸시 API는 다양한 엔드포인트를 제공하여 푸�
 
   | **Parameter** | **Type** | **Required** | **Description** |
   | ------------- | -------- | ------------ | --------------- |
-  | x-api-key     | `string` | ✔           | API 키          |
-  | x-secret-key  | `string` | ✔           | Secret 키       |
+  | x-api-key     | `string` | ✔            | API 키          |
+  | x-secret-key  | `string` | ✔            | Secret 키       |
 
 - **Body**
 
   | **Parameter** | **Type**                                                               | **Required** | **Constraints**     | **Description**    |
   | ------------- | ---------------------------------------------------------------------- | ------------ | ------------------- | ------------------ |
-  | messages      | [`Message[]`](#personal-push-message-object-definition)                | ✔           | 길이 200이하의 배열 | 전송할 메시지 배열 |
+  | messages      | [`Message[]`](#personal-push-message-object-definition)                | ✔            | 길이 200이하의 배열 | 전송할 메시지 배열 |
   | options       | [`MessagePushOptions`](#personal-push-message-push-options-definition) |              |                     | 푸시 상세 옵션     |
 
   #### Message {#personal-push-message-object-definition}
 
   | **Parameter** | **Type** | **Required** | **Constraints**                                                                                                                                                                                                                                                                                                                                                                                     | **Description**             |
   | ------------- | -------- | ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------- |
-  | userId        | `string` | ✔           |                                                                                                                                                                                                                                                                                                                                                                                                     | 유저 ID                     |
-  | title         | `string` | ✔           |                                                                                                                                                                                                                                                                                                                                                                                                     | 푸시 알림 제목              |
-  | content       | `string` | ✔           |                                                                                                                                                                                                                                                                                                                                                                                                     | 푸시 알림 내용              |
+  | userId        | `string` | ✔            |                                                                                                                                                                                                                                                                                                                                                                                                     | 유저 ID                     |
+  | title         | `string` | ✔            |                                                                                                                                                                                                                                                                                                                                                                                                     | 푸시 알림 제목              |
+  | content       | `string` | ✔            |                                                                                                                                                                                                                                                                                                                                                                                                     | 푸시 알림 내용              |
   | linkURL       | `string` |              | 길이 255이하의 문자열                                                                                                                                                                                                                                                                                                                                                                               | 푸시 클릭 시 이동할 URL     |
   | imageURL      | `string` |              | - 길이 500이하의 문자열  - [App Source](https://developer.nachocode.io/docs/guide/app-source) ver.1.6.0이상의 앱     (25년 06월 11일 이후 빌드된 앱에서만 노출)    ⚠️FCM정책에 따라 아래 조건에서는 이미지가 노출되지 않을 수 있습니다.  - SSL인증이 되지 않은 **http프로토콜 링크**  - 용량이 **1MB**를 초과하는 이미지  - **리다이렉션 처리 되는 링크** | 푸시에 표시될 이미지의 링크 |
 
@@ -6753,10 +6852,17 @@ nachocode 개인화 푸시 API는 다양한 엔드포인트를 제공하여 푸�
 
     이 외 에러코드는 공통 [에러코드 명세](#personal-push-common-error-code-definition)에서 확인 가능합니다.
 
-    | **ErrorCode** | **Status Code** | **Message**                 | **Description**                |
-    | ------------- | --------------- | --------------------------- | ------------------------------ |
-    | ERR-AB-PSS-91 | 404             | App data not found.         | 미등록 앱                      |
-    | ERR-AB-PSS-92 | 404             | FCM Account data not found. | FCM Service Account파일 미등록 |
+    | **ErrorCode** | **Status Code** | **Message**                                                                                     | **Description**                                              |
+    | ------------- | --------------- | ----------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
+    | ERR-AB-PSS-91 | 404             | App data not found.                                                                             | 미등록 앱                                                    |
+    | ERR-AB-PSS-92 | 404             | FCM Account data not found.                                                                     | FCM Service Account파일 미등록                               |
+    | ERR-AB-PCR-01 | 402             | Not enough credits to send this notification.                                                   | 크레딧 부족                                                  |
+    | ERR-AB-PCR-02 | 402             | Sending is blocked for this app. Please check the billing status in the dashboard.              | 결제 상태 때문에 전송이 차단됨                               |
+    | ERR-AB-PCR-03 | 402             | Not enough credits. The credits waiting for the auto top-up payment have reached the limit. ... | 자동충전 결제를 기다리는 크레딧이 한도에 닿음                |
+    | ERR-AB-PCR-04 | 402             | Not enough credits. Too many requests are waiting for the auto top-up payment. ...              | 자동충전 결제를 기다리는 요청이 너무 많음                    |
+    | ERR-AB-PCR-05 | 402             | Not enough credits. Sending beyond the balance is suspended for this app because ...            | 이전 자동충전 결제가 완료되지 않아 잔액을 넘는 전송이 정지됨 |
+
+    `ERR-AB-PCR-*` 메시지 끝에는 `(balance: <잔액>, required: <필요량>)`이 붙습니다. 전체 메시지는 [크레딧 관련 에러](https://developer.nachocode.io/docs/api/intro#v2-push-credits-errors)에서 확인 가능합니다.
 
 ## [POST] `/api/push/v2/users` {#post-v2-users}
 
@@ -6764,7 +6870,9 @@ nachocode 개인화 푸시 API는 다양한 엔드포인트를 제공하여 푸�
 
 - 동일한 제목과 내용으로 여러 유저에게 푸시 알림을 전송합니다.
 - 유저 ID로 조회된 모든 푸시 토큰을 대상으로 전송합니다.
-- 전송 요청된 유저 1명당 0.5 Server Action이 차감됩니다.
+- 요청을 받을 때 **유저 1명당** 크레딧을 차감합니다. 중복된 `userIds`는 한 번만 셉니다.
+- 예약 전송(`options.scheduleTime`)은 예약을 만들 때 크레딧을 차감합니다.
+- 크레딧 단가·환급·자동충전은 [푸시 API 크레딧](https://developer.nachocode.io/docs/api/intro#v2-push-credits)을 참고하세요.
 
 > [!WARNING] 제한
 >
@@ -6783,16 +6891,16 @@ nachocode 개인화 푸시 API는 다양한 엔드포인트를 제공하여 푸�
 
   | **Parameter** | **Type** | **Required** | **Description** |
   | ------------- | -------- | ------------ | --------------- |
-  | x-api-key     | `string` | ✔           | API 키          |
-  | x-secret-key  | `string` | ✔           | Secret 키       |
+  | x-api-key     | `string` | ✔            | API 키          |
+  | x-secret-key  | `string` | ✔            | Secret 키       |
 
 - **Body**
 
   | **Parameter** | **Type**                                                         | **Required** | **Constraints**                                                                                                                                                                                                                                                                                                                                                                                     | **Description**             |
   | ------------- | ---------------------------------------------------------------- | ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------- |
-  | userIds       | `(string \| number)[]`                                           | ✔           | 길이 500이하의 배열                                                                                                                                                                                                                                                                                                                                                                                 | 푸시를 전송할 유저 ID 배열  |
-  | title         | `string`                                                         | ✔           |                                                                                                                                                                                                                                                                                                                                                                                                     | 푸시 알림 제목              |
-  | content       | `string`                                                         | ✔           |                                                                                                                                                                                                                                                                                                                                                                                                     | 푸시 알림 내용              |
+  | userIds       | `(string \| number)[]`                                           | ✔            | 길이 500이하의 배열                                                                                                                                                                                                                                                                                                                                                                                 | 푸시를 전송할 유저 ID 배열  |
+  | title         | `string`                                                         | ✔            |                                                                                                                                                                                                                                                                                                                                                                                                     | 푸시 알림 제목              |
+  | content       | `string`                                                         | ✔            |                                                                                                                                                                                                                                                                                                                                                                                                     | 푸시 알림 내용              |
   | linkURL       | `string`                                                         |              | 길이 255이하의 배열                                                                                                                                                                                                                                                                                                                                                                                 | 푸시 클릭 시 이동할 URL     |
   | imageURL      | `string`                                                         |              | - 길이 500이하의 문자열  - [App Source](https://developer.nachocode.io/docs/guide/app-source) ver.1.6.0이상의 앱     (25년 06월 11일 이후 빌드된 앱에서만 노출)    ⚠️FCM정책에 따라 아래 조건에서는 이미지가 노출되지 않을 수 있습니다.  - SSL인증이 되지 않은 **http프로토콜 링크**  - 용량이 **1MB**를 초과하는 이미지  - **리다이렉션 처리 되는 링크** | 푸시에 표시될 이미지의 링크 |
   | options       | [`UserPushOptions`](#personal-push-user-push-options-definition) |              |                                                                                                                                                                                                                                                                                                                                                                                                     | 푸시 상세 옵션              |
@@ -6857,10 +6965,17 @@ nachocode 개인화 푸시 API는 다양한 엔드포인트를 제공하여 푸�
 
     이 외 에러코드는 공통 [에러코드 명세](#personal-push-common-error-code-definition)에서 확인 가능합니다.
 
-    | **ErrorCode** | **Status Code** | \*_Message_)\*              | **Description**                |
-    | ------------- | --------------- | --------------------------- | ------------------------------ |
-    | ERR-AB-PSS-91 | 404             | App data not found.         | 미등록 앱                      |
-    | ERR-AB-PSS-92 | 404             | FCM Account data not found. | FCM Service Account파일 미등록 |
+    | **ErrorCode** | **Status Code** | \*_Message_)\*                                                                                  | **Description**                                              |
+    | ------------- | --------------- | ----------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
+    | ERR-AB-PSS-91 | 404             | App data not found.                                                                             | 미등록 앱                                                    |
+    | ERR-AB-PSS-92 | 404             | FCM Account data not found.                                                                     | FCM Service Account파일 미등록                               |
+    | ERR-AB-PCR-01 | 402             | Not enough credits to send this notification.                                                   | 크레딧 부족                                                  |
+    | ERR-AB-PCR-02 | 402             | Sending is blocked for this app. Please check the billing status in the dashboard.              | 결제 상태 때문에 전송이 차단됨                               |
+    | ERR-AB-PCR-03 | 402             | Not enough credits. The credits waiting for the auto top-up payment have reached the limit. ... | 자동충전 결제를 기다리는 크레딧이 한도에 닿음                |
+    | ERR-AB-PCR-04 | 402             | Not enough credits. Too many requests are waiting for the auto top-up payment. ...              | 자동충전 결제를 기다리는 요청이 너무 많음                    |
+    | ERR-AB-PCR-05 | 402             | Not enough credits. Sending beyond the balance is suspended for this app because ...            | 이전 자동충전 결제가 완료되지 않아 잔액을 넘는 전송이 정지됨 |
+
+    `ERR-AB-PCR-*` 메시지 끝에는 `(balance: <잔액>, required: <필요량>)`이 붙습니다. 전체 메시지는 [크레딧 관련 에러](https://developer.nachocode.io/docs/api/intro#v2-push-credits-errors)에서 확인 가능합니다.
 
 ## 상수 및 객체 상세 설명
 
@@ -6932,7 +7047,7 @@ URL: https://developer.nachocode.io/docs/api/push/topic-push.endpoints
 
 # 토픽 푸시 알림 API Endpoints
 
-> 🔔 **최신화 일자:** 2026-01-12
+> 🔔 **최신화 일자:** 2026-12-21
 
 nachocode 토픽 푸시 API는 다양한 엔드포인트를 제공하여 푸시 토픽 관리 및 전송을 지원합니다.
 
@@ -6943,7 +7058,8 @@ nachocode 토픽 푸시 API는 다양한 엔드포인트를 제공하여 푸시 
 ### 설명 {#post-v2-topic-summary}
 
 - 특정 토픽에 대한 구독 과정을 통해 구독된 모든 디바이스로 푸시를 전송합니다.
-- 한 번의 토픽 푸시 전송요청은 0.5 Server Action이 차감됩니다.
+- 요청을 받을 때 **요청 1건당** 크레딧을 차감합니다.
+- 크레딧 단가·환급·자동충전은 [푸시 API 크레딧](https://developer.nachocode.io/docs/api/intro#v2-push-credits)을 참고하세요.
 
 ---
 
@@ -6953,16 +7069,16 @@ nachocode 토픽 푸시 API는 다양한 엔드포인트를 제공하여 푸시 
 
   | **Parameter** | **Type** | **Required** | **Description** |
   | ------------- | -------- | ------------ | --------------- |
-  | x-api-key     | `string` | ✔           | API 키          |
-  | x-secret-key  | `string` | ✔           | Secret 키       |
+  | x-api-key     | `string` | ✔            | API 키          |
+  | x-secret-key  | `string` | ✔            | Secret 키       |
 
 - **Body**
 
   | **Parameter** | **Type**                                        | **Required** | **Constraints**                                                                                                                                                                                                                                                                                                                                                                                     | **Description**             |
   | ------------- | ----------------------------------------------- | ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------- |
-  | topicName     | `string`                                        | ✔           | 길이 500이하의 문자열                                                                                                                                                                                                                                                                                                                                                                               | 푸시를 전송할 토픽명        |
-  | title         | `string`                                        | ✔           |                                                                                                                                                                                                                                                                                                                                                                                                     | 푸시 알림 제목              |
-  | content       | `string`                                        | ✔           |                                                                                                                                                                                                                                                                                                                                                                                                     | 푸시 알림 내용              |
+  | topicName     | `string`                                        | ✔            | 길이 500이하의 문자열                                                                                                                                                                                                                                                                                                                                                                               | 푸시를 전송할 토픽명        |
+  | title         | `string`                                        | ✔            |                                                                                                                                                                                                                                                                                                                                                                                                     | 푸시 알림 제목              |
+  | content       | `string`                                        | ✔            |                                                                                                                                                                                                                                                                                                                                                                                                     | 푸시 알림 내용              |
   | linkURL       | `string`                                        |              | 길이 255이하의 문자열                                                                                                                                                                                                                                                                                                                                                                               | 푸시 클릭 시 이동할 URL     |
   | imageURL      | `string`                                        |              | - 길이 500이하의 문자열  - [App Source](https://developer.nachocode.io/docs/guide/app-source) ver.1.6.0이상의 앱     (25년 06월 11일 이후 빌드된 앱에서만 노출)    ⚠️FCM정책에 따라 아래 조건에서는 이미지가 노출되지 않을 수 있습니다.  - SSL인증이 되지 않은 **http프로토콜 링크**  - 용량이 **1MB**를 초과하는 이미지  - **리다이렉션 처리 되는 링크** | 푸시에 표시될 이미지의 링크 |
   | options       | [`PushOptions`](#topic-push-options-definition) |              |                                                                                                                                                                                                                                                                                                                                                                                                     | 푸시 상세 옵션              |
@@ -7013,11 +7129,18 @@ nachocode 토픽 푸시 API는 다양한 엔드포인트를 제공하여 푸시 
 
     이 외 에러코드는 공통 [에러코드 명세](#topic-push-common-error-code-definition)에서 확인 가능합니다.
 
-    | **ErrorCode** | **Status Code** | **Message**                      | **Description**                      |
-    | ------------- | --------------- | -------------------------------- | ------------------------------------ |
-    | ERR-AB-PSS-91 | 404             | App data not found.              | 미등록 앱                            |
-    | ERR-AB-PSS-92 | 404             | FCM Account data not found.      | FCM Service Account파일 미등록       |
-    | ERR-AB-CST-51 | 400             | No topics are available to send. | 전송이 불가하거나 존재하지 않는 토픽 |
+    | **ErrorCode** | **Status Code** | **Message**                                                                                     | **Description**                                              |
+    | ------------- | --------------- | ----------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
+    | ERR-AB-PSS-91 | 404             | App data not found.                                                                             | 미등록 앱                                                    |
+    | ERR-AB-PSS-92 | 404             | FCM Account data not found.                                                                     | FCM Service Account파일 미등록                               |
+    | ERR-AB-CST-51 | 400             | No topics are available to send.                                                                | 전송이 불가하거나 존재하지 않는 토픽                         |
+    | ERR-AB-PCR-01 | 402             | Not enough credits to send this notification.                                                   | 크레딧 부족                                                  |
+    | ERR-AB-PCR-02 | 402             | Sending is blocked for this app. Please check the billing status in the dashboard.              | 결제 상태 때문에 전송이 차단됨                               |
+    | ERR-AB-PCR-03 | 402             | Not enough credits. The credits waiting for the auto top-up payment have reached the limit. ... | 자동충전 결제를 기다리는 크레딧이 한도에 닿음                |
+    | ERR-AB-PCR-04 | 402             | Not enough credits. Too many requests are waiting for the auto top-up payment. ...              | 자동충전 결제를 기다리는 요청이 너무 많음                    |
+    | ERR-AB-PCR-05 | 402             | Not enough credits. Sending beyond the balance is suspended for this app because ...            | 이전 자동충전 결제가 완료되지 않아 잔액을 넘는 전송이 정지됨 |
+
+    `ERR-AB-PCR-*` 메시지 끝에는 `(balance: <잔액>, required: <필요량>)`이 붙습니다. 전체 메시지는 [크레딧 관련 에러](https://developer.nachocode.io/docs/api/intro#v2-push-credits-errors)에서 확인 가능합니다.
 
 ## [POST] `/api/push/v2/topic/subscription` {#post-v2-topic-subscription}
 
@@ -7025,7 +7148,8 @@ nachocode 토픽 푸시 API는 다양한 엔드포인트를 제공하여 푸시 
 
 - SDK의 [`registerPushToken()`](https://developer.nachocode.io/docs/sdk/namespaces/push#register-push-token)을 통해 토큰이 등록된 유저에 한하여, 해당 유저들의 토큰을 토픽에 구독시킵니다.
 - FCM으로의 구독과정 중 발견된 유효하지 않은 토큰의 경우, nachocode server에서 자동 삭제됩니다.
-- 유저 1명당 0.5 Server Action을 차감합니다.
+- 요청을 받을 때 **요청 1건당** 크레딧을 차감합니다. `userIds` 수와 상관없습니다.
+- 크레딧 단가·환급·자동충전은 [푸시 API 크레딧](https://developer.nachocode.io/docs/api/intro#v2-push-credits)을 참고하세요.
 
 > [!WARNING] 제한
 >
@@ -7038,15 +7162,15 @@ nachocode 토픽 푸시 API는 다양한 엔드포인트를 제공하여 푸시 
 
   | **Parameter** | **Type** | **Required** | **Description** |
   | ------------- | -------- | ------------ | --------------- |
-  | x-api-key     | `string` | ✔           | API 키          |
-  | x-secret-key  | `string` | ✔           | Secret 키       |
+  | x-api-key     | `string` | ✔            | API 키          |
+  | x-secret-key  | `string` | ✔            | Secret 키       |
 
 - **Body**
 
   | **Parameter** | **Type**               | **Required** | **Constraints**       | **Description**     |
   | ------------- | ---------------------- | ------------ | --------------------- | ------------------- |
-  | userIds       | `(string \| number)[]` | ✔           | 길이 100이하의 배열   | 구독할 유저 ID 배열 |
-  | topicName     | `string`               | ✔           | 길이 500이하의 문자열 | 구독시킬 토픽 명    |
+  | userIds       | `(string \| number)[]` | ✔            | 길이 100이하의 배열   | 구독할 유저 ID 배열 |
+  | topicName     | `string`               | ✔            | 길이 500이하의 문자열 | 구독시킬 토픽 명    |
 
 - **Example**
 
@@ -7093,10 +7217,17 @@ nachocode 토픽 푸시 API는 다양한 엔드포인트를 제공하여 푸시 
 
     이 외 에러코드는 공통 [에러코드 명세](#topic-push-common-error-code-definition)에서 확인 가능합니다.
 
-    | **ErrorCode** | **Status Code** | **Message**                 | **Description**                |
-    | ------------- | --------------- | --------------------------- | ------------------------------ |
-    | ERR-AB-PSS-91 | 404             | App data not found.         | 미등록 앱                      |
-    | ERR-AB-PSS-92 | 404             | FCM Account data not found. | FCM Service Account파일 미등록 |
+    | **ErrorCode** | **Status Code** | **Message**                                                                                     | **Description**                                              |
+    | ------------- | --------------- | ----------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
+    | ERR-AB-PSS-91 | 404             | App data not found.                                                                             | 미등록 앱                                                    |
+    | ERR-AB-PSS-92 | 404             | FCM Account data not found.                                                                     | FCM Service Account파일 미등록                               |
+    | ERR-AB-PCR-01 | 402             | Not enough credits to send this notification.                                                   | 크레딧 부족                                                  |
+    | ERR-AB-PCR-02 | 402             | Sending is blocked for this app. Please check the billing status in the dashboard.              | 결제 상태 때문에 전송이 차단됨                               |
+    | ERR-AB-PCR-03 | 402             | Not enough credits. The credits waiting for the auto top-up payment have reached the limit. ... | 자동충전 결제를 기다리는 크레딧이 한도에 닿음                |
+    | ERR-AB-PCR-04 | 402             | Not enough credits. Too many requests are waiting for the auto top-up payment. ...              | 자동충전 결제를 기다리는 요청이 너무 많음                    |
+    | ERR-AB-PCR-05 | 402             | Not enough credits. Sending beyond the balance is suspended for this app because ...            | 이전 자동충전 결제가 완료되지 않아 잔액을 넘는 전송이 정지됨 |
+
+    `ERR-AB-PCR-*` 메시지 끝에는 `(balance: <잔액>, required: <필요량>)`이 붙습니다. 전체 메시지는 [크레딧 관련 에러](https://developer.nachocode.io/docs/api/intro#v2-push-credits-errors)에서 확인 가능합니다.
 
 ## [DELETE] `/api/push/v2/topic/subscription` {#delete-v2-topic-subscription}
 
@@ -7104,7 +7235,8 @@ nachocode 토픽 푸시 API는 다양한 엔드포인트를 제공하여 푸시 
 
 - SDK의 [`registerPushToken()`](https://developer.nachocode.io/docs/sdk/namespaces/push#register-push-token)을 통해 토큰이 등록된 유저에 한하여, 해당 유저들의 토큰을 토픽에서 구독을 해제합니다.
 - FCM으로의 구독해제 과정 중 발견된 유효하지 않은 토큰의 경우, nachocode server에서 자동 삭제됩니다.
-- 유저 1명당 0.5 Server Action을 차감합니다.
+- 요청을 받을 때 **요청 1건당** 크레딧을 차감합니다. `userIds` 수와 상관없습니다.
+- 크레딧 단가·환급·자동충전은 [푸시 API 크레딧](https://developer.nachocode.io/docs/api/intro#v2-push-credits)을 참고하세요.
 
 > [!WARNING] 제한
 >
@@ -7117,15 +7249,15 @@ nachocode 토픽 푸시 API는 다양한 엔드포인트를 제공하여 푸시 
 
   | **Parameter** | **Type** | **Required** | **Description** |
   | ------------- | -------- | ------------ | --------------- |
-  | x-api-key     | `string` | ✔           | API 키          |
-  | x-secret-key  | `string` | ✔           | Secret 키       |
+  | x-api-key     | `string` | ✔            | API 키          |
+  | x-secret-key  | `string` | ✔            | Secret 키       |
 
 - **Body**
 
   | **Parameter** | **Type**               | **Required** | **Constraints**       | **Description**         |
   | ------------- | ---------------------- | ------------ | --------------------- | ----------------------- |
-  | userIds       | `(string \| number)[]` | ✔           | 길이 100이하의 배열   | 구독해제할 유저 ID 배열 |
-  | topicName     | `string`               | ✔           | 길이 500이하의 문자열 | 구독을 해제시킬 토픽 명 |
+  | userIds       | `(string \| number)[]` | ✔            | 길이 100이하의 배열   | 구독해제할 유저 ID 배열 |
+  | topicName     | `string`               | ✔            | 길이 500이하의 문자열 | 구독을 해제시킬 토픽 명 |
 
 - **Example**
 
@@ -7172,10 +7304,17 @@ nachocode 토픽 푸시 API는 다양한 엔드포인트를 제공하여 푸시 
 
     이 외 에러코드는 공통 [에러코드 명세](#topic-push-common-error-code-definition)에서 확인 가능합니다.
 
-    | **ErrorCode** | **Status Code** | **Message**                 | **Description**                |
-    | ------------- | --------------- | --------------------------- | ------------------------------ |
-    | ERR-AB-PSS-91 | 404             | App data not found.         | 미등록 앱                      |
-    | ERR-AB-PSS-92 | 404             | FCM Account data not found. | FCM Service Account파일 미등록 |
+    | **ErrorCode** | **Status Code** | **Message**                                                                                     | **Description**                                              |
+    | ------------- | --------------- | ----------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
+    | ERR-AB-PSS-91 | 404             | App data not found.                                                                             | 미등록 앱                                                    |
+    | ERR-AB-PSS-92 | 404             | FCM Account data not found.                                                                     | FCM Service Account파일 미등록                               |
+    | ERR-AB-PCR-01 | 402             | Not enough credits to send this notification.                                                   | 크레딧 부족                                                  |
+    | ERR-AB-PCR-02 | 402             | Sending is blocked for this app. Please check the billing status in the dashboard.              | 결제 상태 때문에 전송이 차단됨                               |
+    | ERR-AB-PCR-03 | 402             | Not enough credits. The credits waiting for the auto top-up payment have reached the limit. ... | 자동충전 결제를 기다리는 크레딧이 한도에 닿음                |
+    | ERR-AB-PCR-04 | 402             | Not enough credits. Too many requests are waiting for the auto top-up payment. ...              | 자동충전 결제를 기다리는 요청이 너무 많음                    |
+    | ERR-AB-PCR-05 | 402             | Not enough credits. Sending beyond the balance is suspended for this app because ...            | 이전 자동충전 결제가 완료되지 않아 잔액을 넘는 전송이 정지됨 |
+
+    `ERR-AB-PCR-*` 메시지 끝에는 `(balance: <잔액>, required: <필요량>)`이 붙습니다. 전체 메시지는 [크레딧 관련 에러](https://developer.nachocode.io/docs/api/intro#v2-push-credits-errors)에서 확인 가능합니다.
 
 ## 상수 및 객체 상세 설명
 
@@ -7266,7 +7405,7 @@ URL: https://developer.nachocode.io/docs/api/push/all-push.endpoints
 
 # 전체 푸시 알림 API Endpoints
 
-> 🔔 **최신화 일자:** 2026-01-13
+> 🔔 **최신화 일자:** 2026-12-21
 
 nachocode 전체 푸시 API는 다양한 엔드포인트를 제공하여 푸시 알림 관리 및 전송을 지원합니다.
 
@@ -7277,7 +7416,9 @@ nachocode 전체 푸시 API는 다양한 엔드포인트를 제공하여 푸시 
 ### 설명 {#post-v2-all-summary}
 
 - 토큰 등록 여부, 회원 여부에 관계없이 **앱이 설치된 모든 디바이스**로 푸시 알림을 전송합니다.
-- 한 번의 전체 푸시 전송요청은 0.5 Server Action이 차감됩니다.
+- 요청을 받을 때 **요청 1건당** 크레딧을 차감합니다.
+- 예약 전송(`options.scheduleTime`)은 예약을 만들 때 크레딧을 차감합니다.
+- 크레딧 단가·환급·자동충전은 [푸시 API 크레딧](https://developer.nachocode.io/docs/api/intro#v2-push-credits)을 참고하세요.
 
 ### Request {#post-v2-all-request}
 
@@ -7285,15 +7426,15 @@ nachocode 전체 푸시 API는 다양한 엔드포인트를 제공하여 푸시 
 
   | **Parameter** | **Type** | **Required** | **Description** |
   | ------------- | -------- | ------------ | --------------- |
-  | x-api-key     | `string` | ✔           | API 키          |
-  | x-secret-key  | `string` | ✔           | Secret 키       |
+  | x-api-key     | `string` | ✔            | API 키          |
+  | x-secret-key  | `string` | ✔            | Secret 키       |
 
 - **Body**
 
   | **Parameter** | **Type**                                         | **Required** | **Constraints**                                                                                                                                                                                                                                                                                                                                                                                     | **Description**             |
   | ------------- | ------------------------------------------------ | ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------- |
-  | title         | `string`                                         | ✔           |                                                                                                                                                                                                                                                                                                                                                                                                     | 푸시 알림 제목              |
-  | content       | `string`                                         | ✔           |                                                                                                                                                                                                                                                                                                                                                                                                     | 푸시 알림 내용              |
+  | title         | `string`                                         | ✔            |                                                                                                                                                                                                                                                                                                                                                                                                     | 푸시 알림 제목              |
+  | content       | `string`                                         | ✔            |                                                                                                                                                                                                                                                                                                                                                                                                     | 푸시 알림 내용              |
   | linkURL       | `string`                                         |              | 길이 255이하의 문자열                                                                                                                                                                                                                                                                                                                                                                               | 푸시 클릭 시 이동할 URL     |
   | imageURL      | `string`                                         |              | - 길이 500이하의 문자열  - [App Source](https://developer.nachocode.io/docs/guide/app-source) ver.1.6.0이상의 앱     (25년 06월 11일 이후 빌드된 앱에서만 노출)    ⚠️FCM정책에 따라 아래 조건에서는 이미지가 노출되지 않을 수 있습니다.  - SSL인증이 되지 않은 **http프로토콜 링크**  - 용량이 **1MB**를 초과하는 이미지  - **리다이렉션 처리 되는 링크** | 푸시에 표시될 이미지의 링크 |
   | options       | [`AllPushOptions`](#all-push-options-definition) |              |                                                                                                                                                                                                                                                                                                                                                                                                     | 푸시 상세 옵션              |
@@ -7348,10 +7489,17 @@ nachocode 전체 푸시 API는 다양한 엔드포인트를 제공하여 푸시 
 
     이 외 에러코드는 공통 [에러코드 명세](#v2-push-common-error-code-definition)에서 확인 가능합니다.
 
-    | **ErrorCode** | **Status Code** | **Message**                 | **Description**                |
-    | ------------- | --------------- | --------------------------- | ------------------------------ |
-    | ERR-AB-PSS-91 | 404             | App data not found.         | 미등록 앱                      |
-    | ERR-AB-PSS-92 | 404             | FCM Account data not found. | FCM Service Account파일 미등록 |
+    | **ErrorCode** | **Status Code** | **Message**                                                                                     | **Description**                                              |
+    | ------------- | --------------- | ----------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
+    | ERR-AB-PSS-91 | 404             | App data not found.                                                                             | 미등록 앱                                                    |
+    | ERR-AB-PSS-92 | 404             | FCM Account data not found.                                                                     | FCM Service Account파일 미등록                               |
+    | ERR-AB-PCR-01 | 402             | Not enough credits to send this notification.                                                   | 크레딧 부족                                                  |
+    | ERR-AB-PCR-02 | 402             | Sending is blocked for this app. Please check the billing status in the dashboard.              | 결제 상태 때문에 전송이 차단됨                               |
+    | ERR-AB-PCR-03 | 402             | Not enough credits. The credits waiting for the auto top-up payment have reached the limit. ... | 자동충전 결제를 기다리는 크레딧이 한도에 닿음                |
+    | ERR-AB-PCR-04 | 402             | Not enough credits. Too many requests are waiting for the auto top-up payment. ...              | 자동충전 결제를 기다리는 요청이 너무 많음                    |
+    | ERR-AB-PCR-05 | 402             | Not enough credits. Sending beyond the balance is suspended for this app because ...            | 이전 자동충전 결제가 완료되지 않아 잔액을 넘는 전송이 정지됨 |
+
+    `ERR-AB-PCR-*` 메시지 끝에는 `(balance: <잔액>, required: <필요량>)`이 붙습니다. 전체 메시지는 [크레딧 관련 에러](https://developer.nachocode.io/docs/api/intro#v2-push-credits-errors)에서 확인 가능합니다.
 
 ## 상수 및 객체 상세 설명
 
@@ -7412,6 +7560,1474 @@ nachocode 전체 푸시 API는 다양한 엔드포인트를 제공하여 푸시 
 | ERR-AB-KSY-13 | 404            | Provided key information not found. Please check your key again. | 유효하지 않은 API Key             |
 | ERR-AB-AGK-11 | 400            | Api key not found.                                               | Api Key가 전달되지 않았을 경우    |
 | ERR-AB-AGK-12 | 400            | Invalid api key type.                                            | 유효하지 않은 API Key             |
+
+---
+# 푸시 알림 V3 API 개요
+URL: https://developer.nachocode.io/docs/api/push/v3/intro
+설명: nachocode 푸시 알림 V3 API의 공통 규칙을 안내합니다. 인증, 요청 한도, 멱등 키(Idempotency-Key), ID와 시각 형식, 크레딧 차감과 환급, 에러 응답 형식을 다룹니다.
+
+# 푸시 알림 V3 API 개요
+
+> 🔔 **최신화 일자:** 2026-12-24
+
+푸시 알림 V3 API는 개인화 푸시, 나쵸토픽 푸시, 커스텀 토픽 푸시를 **하나의 발송 엔드포인트**로 보내고,
+발송 결과와 예약을 **ID로 조회·취소**할 수 있게 한 API입니다. 자주 쓰는 메시지는 **템플릿**으로 저장해 두고 변수만 바꿔 보낼 수 있습니다.
+
+이 문서는 V3 API 전체에 공통으로 적용되는 규칙을 다룹니다. 엔드포인트별 요청·응답은 아래 문서에서 확인하세요.
+
+- [발송 · 발송 결과 조회](https://developer.nachocode.io/docs/api/push/v3/notifications.endpoints)
+- [예약 조회 · 취소](https://developer.nachocode.io/docs/api/push/v3/schedules.endpoints)
+- [템플릿 관리](https://developer.nachocode.io/docs/api/push/v3/push-templates.endpoints)
+
+> [!INFO] 기존 V2 API
+>
+> 기존 V2 푸시 API([개인화](https://developer.nachocode.io/docs/api/push/personal-push.endpoints), [토픽](https://developer.nachocode.io/docs/api/push/topic-push.endpoints), [전체](https://developer.nachocode.io/docs/api/push/all-push.endpoints))는 요청 형식과 성공 응답 형식을 바꾸지 않고 그대로 제공됩니다.
+>
+> V2 API도 푸시 전송, 토픽 구독·구독 해제, 토큰 삭제에 크레딧을 차감하며,
+> 크레딧이 모자라면 `402`를 돌려줍니다(토큰 삭제는 거절하지 않음). ([V2 푸시 API 크레딧](https://developer.nachocode.io/docs/api/intro#v2-push-credits))
+>
+> V3 API는 새로 연동할 때 쓰는 별도 API이며, V2에서 V3로 옮기지 않아도 기존 연동은 계속 동작합니다.
+>
+
+## 주요 기능 {#v3-features}
+
+| **기능**        | **설명**                                                                                                                   |
+| --------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| 하나의 발송 API | 발송 대상 유형(`INLINE_USER_IDS`, `NACHO_TOPIC`, `CUSTOM_TOPIC`)만 바꿔   개인화·나쵸토픽·커스텀 토픽 푸시를 보냅니다. |
+| 변수 치환       | 제목·내용·링크·이미지 URL에 `${{name}}` 변수를 넣고, 유저별 값이나 기본값(fallback)으로 채웁니다.                          |
+| 템플릿          | 메시지를 템플릿으로 저장해 두고 `templateId`로 보냅니다.                                                                   |
+| 발송 결과 조회  | 발송마다 받은 `notificationId`로 처리 상태와 집계(요청·성공·실패 수)를 조회합니다.                                         |
+| 예약 조회·취소  | 예약마다 받은 `scheduleId`로 예약을 조회하고 취소합니다. 취소하면 차감한 크레딧을 돌려줍니다.                              |
+| 멱등 키         | `Idempotency-Key` 헤더로 네트워크 재시도 때문에 같은 푸시가 두 번 나가는 일을 막습니다.                                    |
+| 필드 단위 에러  | 검증 에러 응답에 문제가 된 필드 경로(`field`)를 함께 돌려줍니다.                                                           |
+
+## 엔드포인트 목록 {#v3-endpoints}
+
+| **Method** | **Path**                                      | **설명**         | **문서**                                                    |
+| ---------- | --------------------------------------------- | ---------------- | ----------------------------------------------------------- |
+| POST       | `/api/push/v3/notifications`                  | 푸시 발송·예약   | [보러가기](https://developer.nachocode.io/docs/api/push/v3/notifications.endpoints#post-v3-notifications) |
+| GET        | `/api/push/v3/notifications/{notificationId}` | 발송 결과 조회   | [보러가기](https://developer.nachocode.io/docs/api/push/v3/notifications.endpoints#get-v3-notification)   |
+| GET        | `/api/push/v3/schedules`                      | 예약 목록 조회   | [보러가기](https://developer.nachocode.io/docs/api/push/v3/schedules.endpoints#get-v3-schedules)          |
+| GET        | `/api/push/v3/schedules/{scheduleId}`         | 예약 조회        | [보러가기](https://developer.nachocode.io/docs/api/push/v3/schedules.endpoints#get-v3-schedule)           |
+| DELETE     | `/api/push/v3/schedules/{scheduleId}`         | 예약 취소        | [보러가기](https://developer.nachocode.io/docs/api/push/v3/schedules.endpoints#delete-v3-schedule)        |
+| POST       | `/api/push/v3/templates`                      | 템플릿 생성      | [보러가기](https://developer.nachocode.io/docs/api/push/v3/push-templates.endpoints#post-v3-templates)    |
+| GET        | `/api/push/v3/templates`                      | 템플릿 목록 조회 | [보러가기](https://developer.nachocode.io/docs/api/push/v3/push-templates.endpoints#get-v3-templates)     |
+| GET        | `/api/push/v3/templates/{templateId}`         | 템플릿 조회      | [보러가기](https://developer.nachocode.io/docs/api/push/v3/push-templates.endpoints#get-v3-template)      |
+| PATCH      | `/api/push/v3/templates/{templateId}`         | 템플릿 수정      | [보러가기](https://developer.nachocode.io/docs/api/push/v3/push-templates.endpoints#patch-v3-template)    |
+| DELETE     | `/api/push/v3/templates/{templateId}`         | 템플릿 삭제      | [보러가기](https://developer.nachocode.io/docs/api/push/v3/push-templates.endpoints#delete-v3-template)   |
+
+## 이용 조건 {#v3-requirements}
+
+- **플랜**: 플랜과 상관없이 모든 앱이 V3 API를 호출할 수 있습니다. 플랜별 크레딧 제공량은 [요금제 페이지](https://nachocode.io/pricing?utm_source=docs&utm_medium=documentation&utm_campaign=devguide)에서 확인하세요.
+- **크레딧**: 발송과 예약은 크레딧을 차감합니다. 자세한 내용은 [크레딧 차감과 환급](#v3-credits)을 참고하세요.
+- **푸시 설정**: nachocode 대시보드에 FCM 서비스 계정 파일을 등록해야 합니다.
+
+## 인증 {#v3-authentication}
+
+V3 API도 다른 nachocode API와 같은 헤더로 인증합니다. 반드시 **서버 사이드에서** 호출하세요.
+
+| **Header**     | **Required** | **Description**                           |
+| -------------- | ------------ | ----------------------------------------- |
+| `x-api-key`    | ✔            | nachocode 대시보드에서 발급받은 API 키    |
+| `x-secret-key` | ✔            | nachocode 대시보드에서 발급받은 Secret 키 |
+
+API Key와 Secret Key는 nachocode 대시보드 **[앱 설정]** > **[개발자 설정]** 탭에서 발급할 수 있습니다.
+➡️ [API 기본 사항 보러가기](https://developer.nachocode.io/docs/api/intro)
+
+## 요청 한도 {#v3-rate-limit}
+
+- V3 API는 **API Key마다 1분에 400회**까지 받습니다. V3 엔드포인트 전체 호출 수를 합쳐서 셉니다.
+- 1분 단위는 매분 0초에 새로 시작합니다.
+- 한도를 넘으면 `429 ERR-AB-V3C-02`를 돌려주고, `Retry-After` 헤더에 다시 요청할 수 있을 때까지 남은 초를 담습니다.
+- API Key 한도와 별도로, 같은 IP 주소에서 오는 요청 수도 nachocode API 전체를 합쳐 제한합니다.
+  이 한도를 넘으면 `429 ERR-AB-GRL-01`을 돌려줍니다. 이때도 `Retry-After` 헤더의 초만큼 기다린 뒤 다시 요청하세요.
+
+```http
+HTTP/1.1 429 Too Many Requests
+Retry-After: 17
+Content-Type: application/json
+
+{
+  "statusCode": 429,
+  "path": "/api/push/v3/notifications",
+  "code": "ERR-AB-V3C-02",
+  "message": "Too many requests for this API key. Please retry after the time given in the Retry-After header."
+}
+```
+
+> [!TIP] 많은 유저에게 보낼 때
+>
+> 개인화 발송 한 번에 최대 200명까지 보낼 수 있습니다.
+> 같은 내용을 많은 유저에게 보낸다면 [나쵸토픽](https://developer.nachocode.io/docs/api/push/v3/notifications.endpoints#v3-audience-config-definition) 또는 커스텀 토픽 발송을 검토하세요.
+>
+
+## 멱등 키 (Idempotency-Key) {#v3-idempotency}
+
+응답을 받지 못해 같은 요청을 다시 보낼 때, 같은 푸시가 두 번 나가거나 템플릿이 두 개 만들어지지 않도록 **선택 사항**으로 `Idempotency-Key` 헤더를 붙일 수 있습니다.
+
+- **받는 엔드포인트**: [`POST /api/push/v3/notifications`](https://developer.nachocode.io/docs/api/push/v3/notifications.endpoints#post-v3-notifications), [`POST /api/push/v3/templates`](https://developer.nachocode.io/docs/api/push/v3/push-templates.endpoints#post-v3-templates)
+  - 다른 엔드포인트는 이 헤더를 사용하지 않습니다.
+- **형식**: 공백과 제어 문자를 뺀 ASCII 문자 1~255자. UUID처럼 요청마다 겹치지 않는 값을 쓰세요.
+  - 형식이 틀리거나 헤더를 여러 번 보내면 `400 ERR-AB-IDM-01`입니다.
+- **범위**: 같은 앱, 같은 엔드포인트 안에서 같은 키를 같은 요청으로 봅니다.
+- **보관 기간**: 처리를 마친 요청과, 접수됐는지 알 수 없는 요청(아래 표)은 **24시간** 동안 기억합니다.
+
+| **상황**                                          | **응답**                                                                                                                                                                                                                                                                                                                              |
+| ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 처음 보낸 키                                      | 요청을 처리합니다.                                                                                                                                                                                                                                                                                                                    |
+| 같은 키, 같은 본문, 처음 요청이 성공으로 끝남     | 다시 처리하지 않고 **처음 응답의 상태 코드와 본문**을 그대로 돌려줍니다.  응답 헤더에 `Idempotent-Replayed: true`가 붙습니다.                                                                                                                                                                                                     |
+| 같은 키, 같은 본문, 처음 요청이 아직 처리 중      | `409 ERR-AB-IDM-03`. 잠시 뒤 다시 요청하세요.                                                                                                                                                                                                                                                                                         |
+| 같은 키, 같은 본문, 처음 요청이 실패함            | 처음 요청이 접수됐는지 먼저 확인합니다.  접수됐으면 다시 보내지 않고 처음 요청이 성공했을 때의 응답을 돌려주며  `Idempotent-Replayed: true`를 붙입니다.  접수되지 않았으면 처음 요청에서 차감한 크레딧을 돌려준 뒤 새 요청으로 처리합니다.  아직 확인할 수 없으면 `409 ERR-AB-IDM-03`입니다. 잠시 뒤 다시 요청하세요. |
+| 같은 키, 다른 본문                                | `409 ERR-AB-IDM-02`. 다른 요청에는 새 키를 쓰세요.                                                                                                                                                                                                                                                                                    |
+| 같은 키, 처음 요청이 에러로 끝남 (위의 경우 제외) | 키를 기억하지 않으므로 다시 처리합니다.                                                                                                                                                                                                                                                                                               |
+
+> [!WARNING] 주의
+>
+> - 본문은 **보낸 JSON 그대로** 비교합니다. 필드 순서는 상관없지만, 값의 대소문자나 형식이 다르면(ex. `"nacho_topic"`과 `"NACHO_TOPIC"`) 다른 본문으로 봅니다.
+> - 에러 응답은 기억하지 않습니다. 에러를 받은 뒤 같은 키로 다시 보내면 새 요청으로 처리되고, 발송이면 크레딧도 다시 차감됩니다. 단, 접수됐는지 알 수 없는 개인화 즉시 발송의 `500`은 위 표처럼 먼저 확인합니다.
+> - `500`을 받은 개인화 즉시 발송을 다시 보낼 때는 **같은 키**를 쓰세요. 새 키로 보내면 처음 요청과 별개로 처리돼, 처음 요청이 접수됐던 경우 푸시가 두 번 나갈 수 있습니다.
+>
+
+## ID 형식 {#v3-ids}
+
+V3 API가 돌려주는 ID는 접두사와 26자 문자열로 이뤄집니다.
+
+| **ID**           | **형식**      | **예시**                         |
+| ---------------- | ------------- | -------------------------------- |
+| `notificationId` | `ntf_` + 26자 | `ntf_01JFA8QZ3K7W5V2H9G4M1N8B6C` |
+| `scheduleId`     | `sch_` + 26자 | `sch_01JFA8R0D2M2X9TB4N6CZP1R5S` |
+| `templateId`     | `tpl_` + 26자 | `tpl_01JF9ZK2W3E4R5T6Y7X8C9V0BN` |
+
+- ID는 **대소문자를 구분**합니다. 받은 값을 그대로 저장해 쓰세요.
+- 경로에 넣은 ID의 형식이 틀리면 형식 에러(400)가 아니라 **찾을 수 없음(404)** 으로 응답합니다.
+- ID는 만든 순서대로 정렬됩니다. 목록 API의 "최신순"은 만든 순서의 역순입니다.
+
+## 시각 형식 {#v3-time}
+
+- **응답**: 모든 시각을 한국 시간(KST) 초 단위로 돌려줍니다.
+  형식은 `YYYY-MM-DDTHH:mm:ss+09:00`입니다. (ex. `2026-12-24T09:00:00+09:00`)
+- **요청** (`options.scheduleTime`): `YYYY-MM-DDTHH:mm` 뒤에 초(`:ss`)와 오프셋(`+09:00`, `Z` 등)을 붙일 수 있습니다.
+  오프셋이 없으면 **한국 시간**으로 봅니다.
+  - ex. `2026-12-24T09:00`, `2026-12-24T09:00+09:00`, `2026-12-24T00:00Z` (셋 다 같은 시각)
+  - 자세한 규칙은 [SendOptions](https://developer.nachocode.io/docs/api/push/v3/notifications.endpoints#v3-send-options-definition)를 참고하세요.
+
+## 크레딧 차감과 환급 {#v3-credits}
+
+V3 발송은 크레딧을 차감합니다. 크레딧 단가는 [요금제 페이지](https://nachocode.io/pricing?utm_source=docs&utm_medium=documentation&utm_campaign=devguide)에서 확인하세요.
+
+### 차감 시점과 단위 {#v3-credits-deduction}
+
+- **요청을 받을 때** 차감합니다. 예약도 실제 발송 시각이 아니라 **예약을 만들 때** 차감합니다.
+- 차감에 실패하면(크레딧 부족 등) 발송·예약이 만들어지지 않습니다.
+
+| **발송 대상**                | **차감 단위**                                                                                                         |
+| ---------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| 개인화 (`INLINE_USER_IDS`)   | **유저 1명당**. 중복을 뺀 `userIds` 수만큼 차감합니다.  토큰이 없는 유저, 마케팅 동의로 걸러진 유저도 포함합니다. |
+| 나쵸토픽 (`NACHO_TOPIC`)     | **요청 1건당**                                                                                                        |
+| 커스텀 토픽 (`CUSTOM_TOPIC`) | **요청 1건당**                                                                                                        |
+
+### 자동충전을 켠 앱 {#v3-credits-auto-top-up}
+
+자동충전을 켠 앱은 잔액이 모자라도 발송을 접수합니다. 남은 잔액을 먼저 차감하고, 모자란 크레딧은 자동충전 결제가 끝난 뒤 차감합니다.
+다만 아래 경우에는 `402`로 거절합니다.
+
+- 결제를 기다리는 크레딧이 한도(자동충전 1회 충전량)에 닿은 경우: `ERR-AB-NTF-18`
+- 결제를 기다리는 요청이 너무 많은 경우: `ERR-AB-NTF-19`
+- 이전 자동충전 결제가 실패해 잔액을 넘는 발송으로 정지된 경우: `ERR-AB-NTF-20` (남은 잔액 안에서는 계속 보낼 수 있습니다)
+
+### 환급 {#v3-credits-refund}
+
+아래 경우에는 차감한 크레딧을 돌려줍니다. 같은 차감은 한 번만 돌려줍니다.
+
+- 요청 **전체**가 발송되지 못한 경우
+  - 개인화 즉시 발송을 접수하지 못한 것이 확인된 경우 (`500` 에러 응답)
+    - 접수됐는지 알 수 없는 `500`은 같은 [멱등 키](#v3-idempotency)로 다시 보내 접수되지 않은 것이 확인되면 돌려줍니다.
+  - 토픽 즉시 발송을 FCM이 거부한 경우 (`502 ERR-AB-NTF-14`)
+  - 개인화 발송이 FCM·APNs 장애로 한 건도 나가지 못한 경우
+- 예약을 [취소](https://developer.nachocode.io/docs/api/push/v3/schedules.endpoints#delete-v3-schedule)한 경우 (대시보드에서 취소한 경우 포함)
+- 예약이 발송되지 못하고 실패로 끝난 경우
+
+아래 경우에는 돌려주지 않습니다.
+
+- 일부 유저에게만 발송에 실패한 경우
+- 만료·삭제된 토큰처럼 기기 쪽 사유로 발송에 실패한 유저 (모든 유저가 이 사유로 실패한 경우 포함)
+- 토큰이 없는 유저, 마케팅 동의로 걸러진 유저 (모든 유저에게 토큰이 없어 한 건도 나가지 않은 경우 포함)
+
+### 크레딧 관련 에러 {#v3-credits-errors}
+
+크레딧이 모자라 거절할 때는 에러 응답에 `credits` 객체를 함께 돌려줍니다.
+
+```json
+{
+  "statusCode": 402,
+  "path": "/api/push/v3/notifications",
+  "code": "ERR-AB-NTF-15",
+  "message": "Not enough credits to send this notification.",
+  "credits": {
+    "balance": 120,
+    "required": 500
+  }
+}
+```
+
+| **Properties**    | **Type**           | **Description**                                                                                                                                              |
+| ----------------- | ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `balance`         | `number`           | 지금 쓸 수 있는 크레딧 잔액                                                                                                                                  |
+| `required`        | `number` \| `null` | 이 요청에 필요한 크레딧. 알 수 없으면 `null`                                                                                                                 |
+| `deferredPending` | `number`           | (선택) 자동충전 결제를 기다리는 크레딧. 자동충전 관련 거절(`ERR-AB-NTF-18`~`20`)에서 함께 올 수 있습니다.                                                    |
+| `deferredLimit`   | `number`           | (선택) 결제를 기다릴 수 있는 크레딧 한도. 자동충전 관련 거절(`ERR-AB-NTF-18`~`20`)에서 함께 올 수 있습니다.                                                  |
+| `blockReason`     | `string`           | (선택) 잔액을 넘는 발송으로 정지된 사유 (`ERR-AB-NTF-20`) - `waiver`: 크레딧을 충전하면 풀립니다. - `repeated_waiver`: 고객센터에 문의해야 풀립니다. |
+
+크레딧 관련 에러 코드 전체는 [발송 API 에러 코드](https://developer.nachocode.io/docs/api/push/v3/notifications.endpoints#post-v3-notifications-response)를 참고하세요.
+
+## 에러 응답 {#v3-error-response}
+
+### 형식 {#v3-error-response-format}
+
+V3 API의 에러 응답은 기존 API와 같은 4개 필드에, 경우에 따라 필드가 더 붙습니다.
+
+| **Properties**   | **Type**                               | **Description**                                                                                             |
+| ---------------- | -------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| `statusCode`     | `number`                               | HTTP 상태 코드                                                                                              |
+| `path`           | `string`                               | 요청 경로 (쿼리 문자열 포함)                                                                                |
+| `code`           | `string`                               | 에러 코드                                                                                                   |
+| `message`        | `string`                               | 에러 메시지                                                                                                 |
+| `field`          | `string`                               | (선택) 문제가 된 필드 경로. 점으로 이어 씁니다.  (ex. `audienceConfig.userIds`, `options.scheduleTime`) |
+| `notificationId` | `string`                               | (선택) 발송 기록을 만든 뒤에 난 에러에서, 그 발송의 ID                                                      |
+| `credits`        | [`CreditShortage`](#v3-credits-errors) | (선택) 크레딧이 모자라 거절한 경우의 잔액 정보                                                              |
+
+```json
+{
+  "statusCode": 400,
+  "path": "/api/push/v3/notifications",
+  "code": "ERR-AB-V3C-01",
+  "message": "userIds must contain at least 1 elements",
+  "field": "audienceConfig.userIds"
+}
+```
+
+- 검증 에러는 **첫 번째 위반 하나만** 돌려줍니다. 고친 뒤 다시 보내면 다음 위반이 있을 경우 그것을 돌려줍니다.
+- 정의되지 않은 필드를 보내면 `400 ERR-AB-V3C-01`입니다. 중첩 객체 안의 필드도 같습니다.
+- 필드 값으로 `null`을 보내지 마세요. 값을 지정하지 않으려면 필드를 빼고 보내세요.
+- `5xx` 응답은 일시적인 서버 오류입니다. `code` 값은 경우에 따라 다를 수 있으니 `statusCode`로 판단하고, 잠시 뒤 다시 시도하세요. 발송 요청을 다시 보낼 때는 [멱등 키](#v3-idempotency)를 쓰면 중복 발송을 막을 수 있습니다.
+
+### 공통 에러 코드 {#v3-common-error-code}
+
+모든 V3 엔드포인트에서 받을 수 있는 에러 코드입니다. 엔드포인트별 에러 코드는 각 엔드포인트 문서에 있습니다.
+아래에 명세되지 않은 에러 코드를 받으면 nachocode로 문의해 주세요.
+
+| **ErrorCode** | **StatusCode** | **Message**                                                                                                                                         | **Description**                                                                          |
+| ------------- | -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| ERR-AB-V3C-01 | 400            | (위반한 규칙에 따라 다름)                                                                                   | 요청 본문·쿼리 검증 실패. `field`에 필드 경로가 있습니다.                                |
+| ERR-AB-V3C-02 | 429            | Too many requests for this API key. Please retry after the time given in the Retry-After header.            | 요청 한도 초과                                                                           |
+| ERR-AB-GRL-01 | 429            | Too many requests from this IP address. Please retry after the time given in the Retry-After header.        | IP 주소별 요청 한도 초과                                                                 |
+| ERR-AB-IDM-01 | 400            | Idempotency-Key header must be a single value of 1 to 255 visible ASCII characters without spaces.          | 멱등 키 형식 오류 (POST 발송·템플릿 생성)                                                |
+| ERR-AB-IDM-02 | 409            | This Idempotency-Key was already used with a different request body. Use a new key for a different request. | 같은 멱등 키를 다른 본문에 사용                                                          |
+| ERR-AB-IDM-03 | 409            | A request with this Idempotency-Key is still being processed. Please retry later.                           | 같은 멱등 키의 처음 요청이 아직 처리 중이거나, 처음 요청이 접수됐는지 아직 확인하지 못함 |
+| ERR-AB-AGK-11 | 400            | Api key not found.                                                                                          | API Key가 전달되지 않음                                                                  |
+| ERR-AB-AGK-12 | 400            | Invalid api key type                                                                                        | 유효하지 않은 API Key                                                                    |
+| ERR-AB-SGK-11 | 400            | Secret key not found.                                                                                       | Secret Key가 전달되지 않음                                                               |
+| ERR-AB-SGK-13 | 401            | Incorrect secret key.                                                                                       | 유효하지 않은 Secret Key                                                                 |
+| ERR-AB-KSY-13 | 404            | Provided key information not found. Please check your key again.                                            | 유효하지 않은 API Key                                                                    |
+| ERR-AB-KSY-15 | 403            | Expired key. Please reissue the key.                                                                        | 만료된 API Key. 대시보드에서 다시 발급하세요.                                            |
+| ERR-AB-KSY-16 | 401            | The app or user is not eligible to use the key.                                                             | 키를 사용할 수 없는 앱 또는 계정                                                         |
+
+---
+# 푸시 알림 V3 발송 API Endpoints
+URL: https://developer.nachocode.io/docs/api/push/v3/notifications.endpoints
+설명: nachocode 푸시 알림 V3 API의 발송 엔드포인트와 발송 결과 조회 엔드포인트의 요청과 응답 구조, 변수 치환, 마케팅 푸시, 에러 케이스를 안내합니다.
+
+# 푸시 알림 V3 발송 API Endpoints
+
+> 🔔 **최신화 일자:** 2026-12-21
+
+푸시 알림 V3 발송 API는 개인화 푸시, 나쵸토픽 푸시, 커스텀 토픽 푸시를 하나의 엔드포인트로 보내고, 발송 결과를 ID로 조회합니다.
+
+이 문서에서는 **API 사용법**, **요청/응답 형식**, **에러 케이스** 등을 다룹니다.
+인증, 요청 한도, 멱등 키, 크레딧 같은 공통 규칙은 [V3 개요](https://developer.nachocode.io/docs/api/push/v3/intro)를 먼저 확인하세요.
+
+## [POST] `/api/push/v3/notifications` {#post-v3-notifications}
+
+### 설명 {#post-v3-notifications-summary}
+
+- 푸시를 바로 보내거나 예약합니다. `options.scheduleTime`이 있으면 예약, 없으면 즉시 발송입니다.
+- 발송 대상은 [`audienceConfig.type`](#v3-audience-config-definition)으로 고릅니다.
+  - `INLINE_USER_IDS`: 유저 ID 목록 (요청당 최대 200명)
+  - `NACHO_TOPIC`: nachocode가 관리하는 나쵸토픽 (전체·회원·게스트)
+  - `CUSTOM_TOPIC`: 대시보드에 등록한 커스텀 토픽
+- 내용은 [`contentConfig.type`](#v3-content-config-definition)으로 고릅니다.
+  - `INLINE_MESSAGE`: 요청에 제목·내용을 직접 넣습니다.
+  - `TEMPLATE_ID`: [템플릿 API](https://developer.nachocode.io/docs/api/push/v3/push-templates.endpoints)로 만든 템플릿을 씁니다.
+- 제목·내용·링크·이미지 URL에 [변수](#v3-variables-definition)를 넣어 유저마다 다른 메시지를 보낼 수 있습니다.
+- 요청을 받을 때 크레딧을 차감합니다. 개인화는 **유저 1명당**, 토픽은 **요청 1건당** 차감합니다. ([크레딧 차감과 환급](https://developer.nachocode.io/docs/api/push/v3/intro#v3-credits))
+
+> [!INFO] 응답 코드가 다른 이유
+>
+> - **개인화 즉시 발송**은 요청을 접수한 뒤 차례로 보내므로 `202 Accepted`를 돌려줍니다. 처리 결과는 [발송 결과 조회](#get-v3-notification)로 확인하세요.
+> - **토픽 즉시 발송**은 FCM에 보낸 뒤 응답하므로 `200 OK`를 돌려줍니다.
+> - **예약**은 대상과 상관없이 `202 Accepted`와 `scheduleId`를 돌려줍니다.
+>
+
+### Request {#post-v3-notifications-request}
+
+- **Header**
+
+  | **Parameter**   | **Type** | **Required** | **Description**                                           |
+  | --------------- | -------- | ------------ | --------------------------------------------------------- |
+  | x-api-key       | `string` | ✔            | API 키                                                    |
+  | x-secret-key    | `string` | ✔            | Secret 키                                                 |
+  | Idempotency-Key | `string` |              | 중복 발송 방지용 멱등 키 ([상세](https://developer.nachocode.io/docs/api/push/v3/intro#v3-idempotency)) |
+
+- **Body**
+
+  | **Parameter**  | **Type**                                           | **Required** | **Description**               |
+  | -------------- | -------------------------------------------------- | ------------ | ----------------------------- |
+  | audienceConfig | [`AudienceConfig`](#v3-audience-config-definition) | ✔            | 발송 대상                     |
+  | contentConfig  | [`ContentConfig`](#v3-content-config-definition)   | ✔            | 발송 내용                     |
+  | variableConfig | [`VariableConfig`](#v3-variable-config-definition) |              | 변수 값 (내용에 변수를 쓸 때) |
+  | options        | [`SendOptions`](#v3-send-options-definition)       |              | 예약·마케팅·표시 옵션         |
+
+  \* _`type` 값(`INLINE_USER_IDS`, `INLINE_MESSAGE` 등)은 대소문자를 구분하지 않습니다._
+
+  \* _발송 대상·내용 유형과 맞지 않는 필드를 보내면 `400 ERR-AB-NTF-01`입니다. 예를 들어 `NACHO_TOPIC`에 `userIds`를 함께 보내면 거절합니다._
+
+- **Example**
+
+  - 개인화 즉시 발송 (변수 사용)
+
+    ```bash
+    curl -X POST "https://app.nachocode.io/api/push/v3/notifications" \
+      -H "Content-Type: application/json" \
+      -H "x-api-key: API_KEY_VALUE" \
+      -H "x-secret-key: SECRET_KEY_VALUE" \
+      -H "Idempotency-Key: 5f0c2a1e-8d4b-4c3a-9e7f-1b2c3d4e5f60" \
+      -d '{
+        "audienceConfig": {
+          "type": "INLINE_USER_IDS",
+          "userIds": ["USER_ID_1", "USER_ID_2"]
+        },
+        "contentConfig": {
+          "type": "INLINE_MESSAGE",
+          "contents": {
+            "title": "${{name}}님, 주문하신 상품이 출발했어요",
+            "content": "주문번호 ${{orderNo}} 배송을 시작했습니다.",
+            "linkURL": "https://SERVICE_DOMAIN/orders/${{orderNo}}"
+          }
+        },
+        "variableConfig": {
+          "valuesByUser": {
+            "USER_ID_1": { "name": "나쵸", "orderNo": "A-1001" },
+            "USER_ID_2": { "orderNo": "A-1002" }
+          },
+          "fallbacks": { "name": "고객" }
+        },
+        "options": {
+          "requestGroupId": "ORDER_2026_12",
+          "isUsingBadge": true
+        }
+      }'
+    ```
+
+    `USER_ID_2`에는 `name` 값이 없으므로 fallback인 `고객`으로 채워 "고객님, 주문하신 상품이 출발했어요"를 보냅니다.
+
+  - 나쵸토픽 마케팅 푸시 예약
+
+    ```bash
+    curl -X POST "https://app.nachocode.io/api/push/v3/notifications" \
+      -H "Content-Type: application/json" \
+      -H "x-api-key: API_KEY_VALUE" \
+      -H "x-secret-key: SECRET_KEY_VALUE" \
+      -d '{
+        "audienceConfig": { "type": "NACHO_TOPIC", "target": "USERS" },
+        "contentConfig": {
+          "type": "INLINE_MESSAGE",
+          "contents": {
+            "title": "(광고) 연말 할인 이벤트",
+            "content": "지금 앱에서 확인하세요.",
+            "linkURL": "https://SERVICE_DOMAIN/event"
+          }
+        },
+        "options": {
+          "isMarketingPush": true,
+          "scheduleTime": "2026-12-24T10:00"
+        }
+      }'
+    ```
+
+  - 커스텀 토픽 템플릿 발송
+
+    ```bash
+    curl -X POST "https://app.nachocode.io/api/push/v3/notifications" \
+      -H "Content-Type: application/json" \
+      -H "x-api-key: API_KEY_VALUE" \
+      -H "x-secret-key: SECRET_KEY_VALUE" \
+      -d '{
+        "audienceConfig": { "type": "CUSTOM_TOPIC", "topicName": "TOPIC_EVENT_AD" },
+        "contentConfig": {
+          "type": "TEMPLATE_ID",
+          "templateId": "tpl_01JF9ZK2W3E4R5T6Y7X8C9V0BN"
+        }
+      }'
+    ```
+
+### Response {#post-v3-notifications-response}
+
+- **Success Response**
+
+  - **Property**
+
+    | **Case**         | **Status Code** | **Properties**              | **Description**                                          |
+    | ---------------- | --------------- | --------------------------- | -------------------------------------------------------- |
+    | 개인화 즉시 발송 | 202             | `notificationId` (`string`) | 발송을 접수했습니다. 결과는 발송 결과 조회로 확인합니다. |
+    | 토픽 즉시 발송   | 200             | `notificationId` (`string`) | FCM에 발송을 마쳤습니다.                                 |
+    | 예약 (모든 대상) | 202             | `scheduleId` (`string`)     | 예약을 만들었습니다. 예약 API로 조회·취소합니다.         |
+
+  - **Example**
+
+    ```json
+    { "notificationId": "ntf_01JFA8QZ3K7W5V2H9G4M1N8B6C" }
+    ```
+
+    ```json
+    { "scheduleId": "sch_01JFA8R0D2M2X9TB4N6CZP1R5S" }
+    ```
+
+  \* _[멱등 키](https://developer.nachocode.io/docs/api/push/v3/intro#v3-idempotency)로 같은 요청을 다시 보내면 처음 응답과 같은 상태 코드·본문을 돌려주고, `Idempotent-Replayed: true` 헤더를 붙입니다._
+
+---
+
+- **Error Response**
+
+  - [Error Response](https://developer.nachocode.io/docs/api/push/v3/intro#v3-error-response)
+
+  - 에러코드
+
+    이 외 에러코드는 [V3 공통 에러코드](https://developer.nachocode.io/docs/api/push/v3/intro#v3-common-error-code)에서 확인 가능합니다.
+
+    | **ErrorCode** | **Status Code** | **Message**                                                                                                                             | **Description**                                                                                   |
+    | ------------- | --------------- | --------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+    | ERR-AB-V3C-01 | 400             | `options.scheduleTime must be at least 60 seconds after now.` 외 검증 메시지                                                            | 요청 본문 검증 실패. `field`에 필드 경로가 있습니다.                                              |
+    | ERR-AB-NTF-01 | 400             | `<field> is not allowed when <audienceConfig.type 또는 contentConfig.type> is '<TYPE>'.`                                                | 발송 대상·내용 유형과 맞지 않는 필드                                                              |
+    | ERR-AB-NTF-02 | 400             | `<field>: <원인>`                                                                                                                       | 변수 표기 오류 (ex. 닫히지 않은 `${{`) ([변수](#v3-variables-definition))                         |
+    | ERR-AB-NTF-03 | 400             | `Neither a value nor a fallback was given for the variable '<name>'. ...`                                                               | 변수 값과 fallback이 모두 없음. 토픽 발송은 모든 변수에 fallback이 있어야 합니다.                 |
+    | ERR-AB-NTF-04 | 400             | `variableConfig.valuesByUser has a user that is not in audienceConfig.userIds. (userId: <userId>)`                                      | `valuesByUser`에 `userIds`에 없는 유저가 있음                                                     |
+    | ERR-AB-NTF-05 | 400             | `variableConfig.fallbacks is not allowed for template notifications. The fallbacks registered in the template are used.`                | 템플릿 발송에 `variableConfig.fallbacks`를 보냄. 템플릿에 등록한 fallback을 씁니다.               |
+    | ERR-AB-NTF-06 | 400             | `The message is <N> bytes after the variables are filled in, which is over the FCM limit of 4096 bytes.`                                | 변수를 채운 메시지가 FCM 크기 한도(4KB)를 넘음                                                    |
+    | ERR-AB-NTF-07 | 400             | `The title is longer than 100 characters after the variables are filled in.`                                                            | 변수를 채운 제목이 100자를 넘음                                                                   |
+    | ERR-AB-NTF-08 | 400             | `Marketing push is turned off for this app. Turn it on in the dashboard before sending marketing notifications.`                        | 대시보드에서 마케팅 푸시를 꺼 둔 앱에 `isMarketingPush: true`를 보냄                              |
+    | ERR-AB-NTF-09 | 400             | `Topic names ending with '_SANDBOX' are reserved for sandbox delivery.`                                                                 | `_SANDBOX`로 끝나는 커스텀 토픽 이름은 쓸 수 없음                                                 |
+    | ERR-AB-NTF-10 | 404             | `Template not found. Deleted, inactive or campaign-only templates cannot be used.`                                                      | 없거나 삭제·비활성 상태인 템플릿                                                                  |
+    | ERR-AB-NTF-11 | 404             | `Custom topic not found or inactive. (topicName: <topicName>)`                                                                          | 대시보드에 없거나 비활성 상태인 커스텀 토픽                                                       |
+    | ERR-AB-V3C-03 | 422             | `Push is not set up for this app. Register the FCM service account in the dashboard first.`                                             | 푸시 설정 전인 앱 (FCM 서비스 계정 미등록)                                                        |
+    | ERR-AB-NTF-13 | 422             | `The app's FCM service account is invalid. Upload a valid service account file in the dashboard.`                                       | 유효하지 않은 FCM 서비스 계정                                                                     |
+    | ERR-AB-NTF-15 | 402             | `Not enough credits to send this notification.`                                                                                         | 크레딧 부족 ([크레딧 관련 에러](https://developer.nachocode.io/docs/api/push/v3/intro#v3-credits-errors))                                       |
+    | ERR-AB-NTF-16 | 402             | `Sending is blocked for this app. Please check the billing status in the dashboard.`                                                    | 결제 상태 때문에 발송이 차단됨. 대시보드에서 결제 상태를 확인하세요.                              |
+    | ERR-AB-NTF-18 | 402             | `Not enough credits. The credits waiting for the auto top-up payment have reached the limit. ...`                                       | 자동충전 결제를 기다리는 크레딧이 한도에 닿음. 자동충전이 끝난 뒤 다시 요청하세요.                |
+    | ERR-AB-NTF-19 | 402             | `Not enough credits. Too many requests are waiting for the auto top-up payment. ...`                                                    | 자동충전 결제를 기다리는 요청이 너무 많음. 자동충전이 끝난 뒤 다시 요청하세요.                    |
+    | ERR-AB-NTF-20 | 402             | `Not enough credits. Sending beyond the balance is suspended for this app because ... You can still send within the remaining balance.` | 이전 자동충전 결제가 완료되지 않아 잔액을 넘는 발송이 정지됨. `credits.blockReason`을 확인하세요. |
+    | ERR-AB-NTF-14 | 502             | `FCM could not accept the notification. Please retry later.` 또는 `FCM rejected the notification. (<FCM 에러 코드>: <FCM 메시지>)`      | 토픽 즉시 발송을 FCM이 받지 않음. 응답에 `notificationId`가 있고, 차감한 크레딧은 돌려줍니다.     |
+
+  - 에러 확인 순서
+
+    여러 문제가 함께 있으면 먼저 확인한 에러 하나만 돌려줍니다. 확인 순서는 아래와 같습니다.
+
+    1. IP 주소별 요청 한도 → 인증 → API Key 요청 한도 (`429`)
+    2. 본문 검증 (`ERR-AB-V3C-01`) → 멱등 키 (`ERR-AB-IDM-*`)
+    3. 필드 조합, 예약 시각, 마케팅 푸시 설정, 푸시 설정, 템플릿·커스텀 토픽, 변수 (`400`, `404`, `422`)
+    4. 크레딧 (`402`)
+    5. FCM 발송 (`502`, 토픽 즉시 발송만)
+
+## [GET] `/api/push/v3/notifications/{notificationId}` {#get-v3-notification}
+
+### 설명 {#get-v3-notification-summary}
+
+- 발송 API가 돌려준 `notificationId`로 발송 상태와 집계를 조회합니다.
+- V3 API로 만든 발송만 조회할 수 있습니다. 예약에서 나온 발송도 포함합니다.
+  - 예약에서 나온 발송의 `notificationId`는 [예약 조회](https://developer.nachocode.io/docs/api/push/v3/schedules.endpoints#get-v3-schedule) 응답에서 확인할 수 있습니다.
+- 발송하지 못한 유저 목록은 돌려주지 않습니다. 개인화 발송에서 토큰이 없거나 만료되어 받지 못한 유저는 [전송불가 유저 웹훅](https://developer.nachocode.io/docs/guide/webhook/personal-push/unavailable-users)으로 확인하세요.
+
+### Request {#get-v3-notification-request}
+
+- **Header**
+
+  | **Parameter** | **Type** | **Required** | **Description** |
+  | ------------- | -------- | ------------ | --------------- |
+  | x-api-key     | `string` | ✔            | API 키          |
+  | x-secret-key  | `string` | ✔            | Secret 키       |
+
+- **Path Parameter**
+
+  | **Parameter**  | **Type** | **Required** | **Description**         |
+  | -------------- | -------- | ------------ | ----------------------- |
+  | notificationId | `string` | ✔            | 발송 ID (`ntf_`로 시작) |
+
+- **Example**
+
+  ```bash
+  curl -X GET "https://app.nachocode.io/api/push/v3/notifications/ntf_01JFA8QZ3K7W5V2H9G4M1N8B6C" \
+    -H "x-api-key: API_KEY_VALUE" \
+    -H "x-secret-key: SECRET_KEY_VALUE"
+  ```
+
+### Response {#get-v3-notification-response}
+
+- **Success Response**
+
+  - **Property**
+
+    | **Properties** | **Type**                                             | **Description**           |
+    | -------------- | ---------------------------------------------------- | ------------------------- |
+    | status         | `number`                                             | HTTP 응답 상태 코드 (200) |
+    | response       | [`Notification`](#v3-notification-result-definition) | 발송 상태와 집계          |
+
+  - **Example**
+
+    ```json
+    {
+      "notificationId": "ntf_01JFA8QZ3K7W5V2H9G4M1N8B6C",
+      "scheduleId": null,
+      "audienceType": "INLINE_USER_IDS",
+      "status": "completed",
+      "requestedAt": "2026-12-18T14:00:00+09:00",
+      "sentAt": "2026-12-18T14:00:02+09:00",
+      "isSandboxPush": false,
+      "isMarketingPush": false,
+      "counts": {
+        "requestedUsers": 2,
+        "tokenNotFoundUsers": 0,
+        "sentUsers": 2,
+        "failedUsers": 0
+      }
+    }
+    ```
+
+---
+
+- **Error Response**
+
+  - [Error Response](https://developer.nachocode.io/docs/api/push/v3/intro#v3-error-response)
+
+  - 에러코드
+
+    이 외 에러코드는 [V3 공통 에러코드](https://developer.nachocode.io/docs/api/push/v3/intro#v3-common-error-code)에서 확인 가능합니다.
+
+    | **ErrorCode** | **Status Code** | **Message**               | **Description**                            |
+    | ------------- | --------------- | ------------------------- | ------------------------------------------ |
+    | ERR-AB-NTF-12 | 404             | `Notification not found.` | 없거나 다른 앱의 발송, 또는 형식이 틀린 ID |
+
+## 상수 및 객체 상세 설명
+
+### AudienceConfig {#v3-audience-config-definition}
+
+발송 대상입니다. `type`에 따라 함께 보내야 하는 필드가 다릅니다.
+
+- **Property**
+
+  | **Name**  | **Type**               | **Required**             | **Constraints**                                                                                                                      | **Description**   |
+  | --------- | ---------------------- | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------ | ----------------- |
+  | type      | `string`               | ✔                        | `INLINE_USER_IDS` \| `NACHO_TOPIC` \| `CUSTOM_TOPIC`                                                                                 | 발송 대상 유형    |
+  | userIds   | `(string \| number)[]` | `INLINE_USER_IDS`일 때 ✔ | - 1~200개 - 원소마다 빈 문자열 불가, 255자 이하 - 숫자는 문자열로 바꾸고, 중복은 빼고 보냅니다. (개수는 중복을 뺀 뒤 셉니다) | 받을 유저 ID 목록 |
+  | target    | `string`               | `NACHO_TOPIC`일 때 ✔     | `ALL` \| `USERS` \| `GUESTS`                                                                                                         | 나쵸토픽 대상     |
+  | topicName | `string`               | `CUSTOM_TOPIC`일 때 ✔    | - 492자 이하 - 영문, 숫자, `-_.~%`만 사용 - `_SANDBOX`로 끝나는 이름 불가 - 대시보드에 등록한 **활성** 토픽              | 커스텀 토픽 이름  |
+
+---
+
+- **Detail Description**
+
+  | **type**          | **Description**                                                                                                                                                                                                                                                                                                                               |
+  | ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+  | `INLINE_USER_IDS` | SDK의 [`setUserId()`](https://developer.nachocode.io/docs/sdk/namespaces/user#set-user-id) 또는 [`registerPushToken()`](https://developer.nachocode.io/docs/sdk/namespaces/push#register-push-token)으로 등록한 유저에게 보냅니다. 유저에게 등록된 **모든 푸시 토큰**(여러 기기)이 대상입니다. 유저 1명당 크레딧을 차감합니다.                                                                            |
+  | `NACHO_TOPIC`     | nachocode가 앱 설치 기기를 자동으로 구독시키는 나쵸토픽으로 보냅니다. - `ALL`: 앱을 설치한 모든 기기 - `USERS`: 로그인(`setUserId()`)한 회원의 기기 - `GUESTS`: 로그인하지 않은 기기 마케팅 푸시이면 마케팅 수신에 동의한 기기의 토픽으로 보냅니다. ([마케팅 푸시](#v3-marketing-definition)) 요청 1건당 크레딧을 차감합니다. |
+  | `CUSTOM_TOPIC`    | 대시보드에 등록한 커스텀 토픽을 구독 중인 기기로 보냅니다. 구독은 [토픽 구독 API](https://developer.nachocode.io/docs/api/push/topic-push.endpoints#post-v2-topic-subscription) 또는 SDK로 미리 등록해야 합니다. 커스텀 토픽에는 마케팅 푸시 옵션을 쓸 수 없습니다. 요청 1건당 크레딧을 차감합니다.                                                                                     |
+
+### ContentConfig {#v3-content-config-definition}
+
+발송 내용입니다. 직접 넣거나 템플릿을 고릅니다.
+
+- **Property**
+
+  | **Name**   | **Type**                              | **Required**            | **Constraints**                                             | **Description**                                     |
+  | ---------- | ------------------------------------- | ----------------------- | ----------------------------------------------------------- | --------------------------------------------------- |
+  | type       | `string`                              | ✔                       | `INLINE_MESSAGE` \| `TEMPLATE_ID`                           | 내용 유형                                           |
+  | contents   | [`Contents`](#v3-contents-definition) | `INLINE_MESSAGE`일 때 ✔ |                                                             | 직접 넣는 메시지                                    |
+  | templateId | `string`                              | `TEMPLATE_ID`일 때 ✔    | [템플릿 API](https://developer.nachocode.io/docs/api/push/v3/push-templates.endpoints)가 돌려준 `tpl_` ID | 사용할 템플릿 ID. **활성** 템플릿만 쓸 수 있습니다. |
+
+  \* _템플릿 발송은 템플릿에 등록한 fallback을 씁니다. `variableConfig.fallbacks`는 보낼 수 없고, `variableConfig.valuesByUser`는 개인화 발송에서 쓸 수 있습니다._
+
+  \* _예약은 예약을 만들 때 템플릿 내용을 복사해 둡니다. 예약 뒤에 템플릿을 수정·삭제해도 이미 만든 예약의 내용은 바뀌지 않습니다._
+
+### Contents {#v3-contents-definition}
+
+직접 넣는 메시지입니다. 모든 필드에 [변수](#v3-variables-definition)를 쓸 수 있습니다.
+
+- **Property**
+
+  | **Name** | **Type** | **Required** | **Constraints**                                                                                                                                                                                                                                                                                                                                                                          | **Description**             |
+  | -------- | -------- | ------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------- |
+  | title    | `string` | ✔            | - 빈 문자열 불가 - 100자 이하 (변수를 채운 뒤에도 100자 이하)                                                                                                                                                                                                                                                                                                                        | 푸시 알림 제목              |
+  | content  | `string` |              | 변수를 채운 메시지 전체가 FCM 크기 한도(4KB) 이하                                                                                                                                                                                                                                                                                                                                        | 푸시 알림 내용              |
+  | linkURL  | `string` |              | 255자 이하                                                                                                                                                                                                                                                                                                                                                                               | 푸시 클릭 시 이동할 URL     |
+  | imageURL | `string` |              | - 255자 이하  - [App Source](https://developer.nachocode.io/docs/guide/app-source) ver.1.6.0이상의 앱     (25년 06월 11일 이후 빌드된 앱에서만 노출)    ⚠️FCM정책에 따라 아래 조건에서는 이미지가 노출되지 않을 수 있습니다.  - SSL인증이 되지 않은 **http프로토콜 링크**  - 용량이 **1MB**를 초과하는 이미지  - **리다이렉션 처리 되는 링크** | 푸시에 표시될 이미지의 링크 |
+
+  \* _`linkURL`, `imageURL`은 URL 형식을 검사하지 않습니다. 변수를 채운 뒤 올바른 URL이 되는지 확인하세요._
+
+### VariableConfig {#v3-variable-config-definition}
+
+내용에 쓴 변수를 채울 값입니다.
+
+- **Property**
+
+  | **Name**     | **Type**                                                     | **Required** | **Constraints**                                                          | **Description**                                                            |
+  | ------------ | ------------------------------------------------------------ | ------------ | ------------------------------------------------------------------------ | -------------------------------------------------------------------------- |
+  | valuesByUser | `{ [userId: string]: { [name: string]: string \| number } }` |              | - `INLINE_USER_IDS`에서만 사용 - 키의 userId는 `userIds`에 있어야 함 | 유저별 변수 값                                                             |
+  | fallbacks    | `{ [name: string]: string \| number }`                       |              | - `INLINE_MESSAGE`에서만 사용 (템플릿 발송은 템플릿의 fallback 사용)     | 유저별 값이 없을 때 쓸 기본값. 토픽 발송은 이 값으로 모든 변수를 채웁니다. |
+
+  \* _변수 이름은 영문자나 `_`로 시작하고 영문자·숫자·`_`만 쓸 수 있습니다. (100자 이하)_
+
+  \* _값은 4096자 이하의 문자열 또는 숫자입니다. `null`은 받지 않습니다._
+
+  \* _내용에 쓰지 않은 변수의 값은 무시합니다._
+
+### 변수 {#v3-variables-definition}
+
+제목(`title`)·내용(`content`)·링크(`linkURL`)·이미지 URL(`imageURL`)에 변수를 넣으면, 보낼 때 값으로 바꿉니다.
+
+- **표기**: `${{name}}` 또는 `${{inline.name}}` (둘은 같은 변수 `name`입니다)
+  - 변수 이름은 **대소문자를 구분**합니다. `${{Name}}`과 `${{name}}`은 다른 변수입니다.
+  - `${{`로 시작했으면 반드시 `}}`로 닫아야 합니다. 닫지 않으면 `400 ERR-AB-NTF-02`입니다.
+  - `${{`를 글자 그대로 보내는 방법은 없습니다.
+
+- **값을 고르는 순서**
+
+  | **발송 대상**                        | **값을 고르는 순서**                                                                                                   |
+  | ------------------------------------ | ---------------------------------------------------------------------------------------------------------------------- |
+  | 개인화 (`INLINE_USER_IDS`)           | ① `valuesByUser`의 유저별 값 → ② fallback → ③ 둘 다 없으면 `400 ERR-AB-NTF-03`. 빈 문자열도 값으로 인정합니다.         |
+  | 토픽 (`NACHO_TOPIC`, `CUSTOM_TOPIC`) | 모든 기기에 같은 메시지가 가므로 **fallback으로만** 채웁니다. fallback이 없는 변수가 있으면 `400 ERR-AB-NTF-03`입니다. |
+
+  \* _fallback은 직접 넣는 메시지면 `variableConfig.fallbacks`, 템플릿 발송이면 템플릿에 등록한 `fallbacks`입니다._
+
+- **채운 뒤 검사**: 변수를 채운 메시지마다 제목 100자(`ERR-AB-NTF-07`)와 FCM 크기 한도 4KB(`ERR-AB-NTF-06`)를 검사합니다. 개인화 발송은 유저마다 검사하고, 메시지에 해당 `userId`를 함께 알려 줍니다.
+
+- **Example**
+
+  ```json
+  {
+    "contentConfig": {
+      "type": "INLINE_MESSAGE",
+      "contents": {
+        "title": "${{name}}님, 쿠폰이 도착했어요",
+        "content": "${{coupon}} 쿠폰을 확인하세요."
+      }
+    },
+    "variableConfig": {
+      "valuesByUser": { "USER_ID_1": { "name": "나쵸", "coupon": "10%" } },
+      "fallbacks": { "name": "고객", "coupon": "할인" }
+    }
+  }
+  ```
+
+### SendOptions {#v3-send-options-definition}
+
+예약·마케팅·표시 옵션입니다. 모두 선택입니다.
+
+- **Constraint**
+
+  | **Name**                    | **Type**  | **Default** | **사용 가능한 대상**             | **Constraints**                                                                                                                                                                                                                                                                                             | **Description**                          |
+  | --------------------------- | --------- | ----------- | -------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------- |
+  | scheduleTime                | `string`  |             | 전체                             | **형식**: `YYYY-MM-DDTHH:mm`에 초(`:ss`)와 오프셋(`+09:00`, `Z`)을 붙일 수 있음. 오프셋이 없으면 한국 시간 - ex: `2026-12-24T09:00`, `2026-12-24T09:00+09:00`, `2026-12-24T00:00Z` **예약 시간 제한**: 요청을 받은 시각 기준 **최소 60초 이후**. 최대 기한은 없음 | 예약 시각. 없으면 즉시 발송              |
+  | requestGroupId              | `string`  |             | `INLINE_USER_IDS`                | **문자 구성**: 영문 대소문자, 숫자, 특수문자 `_.-@#$%&*+=!?~` **길이 제한**: 5~20자 **제외**: 숫자로만 된 값                                                                                                                                                      | 여러 요청을 하나의 발송 내역으로 묶는 값 |
+  | isMarketingPush             | `boolean` | `false`     | `INLINE_USER_IDS`, `NACHO_TOPIC` | 대시보드에서 마케팅 푸시를 켠 앱만 `true` 가능                                                                                                                                                                                                                                                              | 마케팅(광고성) 푸시 여부                 |
+  | isSandboxPush               | `boolean` | `false`     | 전체                             |                                                                                                                                                                                                                                                                                                             | 샌드박스 푸시 여부                       |
+  | checkClicked                | `boolean` | `true`      | 전체                             |                                                                                                                                                                                                                                                                                                             | 클릭 수 집계 여부                        |
+  | checkForeground             | `boolean` | `false`     | 전체                             |                                                                                                                                                                                                                                                                                                             | 앱 화면이 링크와 같을 때 알림 숨김 여부  |
+  | isUsingBadge                | `boolean` | `false`     | 전체                             | [App Source](https://developer.nachocode.io/docs/guide/app-source) ver.1.5.0 이상                                                                                                                                                                                                                                                         | 푸시 뱃지 제어 여부                      |
+  | isUsingPushIcon             | `boolean` | `false`     | 전체                             |                                                                                                                                                                                                                                                                                                             | 앱에 등록한 푸시 아이콘 사용 여부        |
+  | notificationCenterIconColor | `string`  |             | 전체                             | `#RRGGBB` 형식 (ex. `#ff6600`)                                                                                                                                                                                                                                                                              | Android 알림센터 아이콘 색               |
+
+---
+
+- **Detail Description**
+
+  | **Name**                    | **Description**                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+  | --------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+  | scheduleTime                | 지정한 시각에 보냅니다. 예약을 만들 때 크레딧을 차감하고, `scheduleId`를 돌려줍니다. 예약은 [예약 API](https://developer.nachocode.io/docs/api/push/v3/schedules.endpoints)로 조회하고, 예약 시각 **60초 전까지** 취소할 수 있습니다.                                                                                                                                                                                                                                                     |
+  | requestGroupId              | **여러 개의 분리된 푸시 요청을 하나의 발송 내역으로 묶어 관리**할 수 있도록 하는 옵션입니다.   ⚠️ - 연관성이 약한 요청에 같은 값을 쓰면 무관한 내역이 하나로 합쳐집니다. - **대시보드에서 예약을 취소하면 같은 `requestGroupId`를 가진 예약이 함께 취소되고, 각 예약의 크레딧을 돌려줍니다.** API의 [예약 취소](https://developer.nachocode.io/docs/api/push/v3/schedules.endpoints#delete-v3-schedule)는 해당 예약 하나만 취소합니다. |
+  | isMarketingPush             | 광고성 정보를 담은 푸시라면 `true`로 보내세요. 동작은 [마케팅 푸시](#v3-marketing-definition)를 참고하세요. 커스텀 토픽(`CUSTOM_TOPIC`)에는 값이 `false`여도 보낼 수 없습니다.                                                                                                                                                                                                                                                              |
+  | isSandboxPush               | 테스트 발송으로 표시합니다. 동작은 [샌드박스 푸시](#v3-sandbox-definition)를 참고하세요.                                                                                                                                                                                                                                                                                                                                                        |
+  | checkClicked                | `false`로 보내면 이 발송을 클릭 수 집계에서 뺍니다.                                                                                                                                                                                                                                                                                                                                                                                             |
+  | checkForeground             | `true`로 보내면, 앱이 열려 있고 보고 있는 화면이 `linkURL`과 같을 때 알림을 띄우지 않습니다. (ex. 채팅방을 보고 있는 유저에게 같은 채팅방 알림을 띄우지 않을 때)                                                                                                                                                                                                                                                                                |
+  | isUsingBadge                | [**Android**] OS가 뱃지를 자동으로 처리하므로 설정값과 관계없이 Android 정책에 따라 뱃지가 나타납니다. [**iOS**] 알림이 도착하면 앱 아이콘에 뱃지 '**1**'을 표시합니다.                                                                                                                                                                                                                                                                     |
+  | isUsingPushIcon             | `true`로 보내면 앱에 등록한 푸시 아이콘을 씁니다.  ⚠️ - 푸시 아이콘을 넣지 않고 빌드한 앱은 Android에서 기본 확성기 아이콘이 표시됩니다.                                                                                                                                                                                                                                                         |
+  | notificationCenterIconColor | Android 알림센터에 표시되는 아이콘의 색입니다. `isUsingPushIcon`이 `true`일 때만 적용됩니다.                                                                                                                                                                                                                                                                                                                                                    |
+
+### 마케팅 푸시 {#v3-marketing-definition}
+
+`isMarketingPush: true`로 보낸 푸시의 동작입니다. 광고성 푸시의 법적 의무와 동의 관리는 [마케팅 푸시 가이드](https://developer.nachocode.io/docs/guide/push/marketing-push)를 참고하세요.
+
+- **공통**: nachocode 대시보드에서 앱의 마케팅 푸시를 켜야 합니다. 꺼져 있으면 `400 ERR-AB-NTF-08`입니다.
+- **야간 시간대**: 한국 시간 **21:00~08:00**에는 야간 수신 동의까지 확인합니다. 즉시 발송은 요청을 받은 시각이 아니라, 예약은 예약을 만든 시각이 아니라 **실제로 보내는 시각**을 기준으로 판단합니다. 예를 들어 20:59:59에 받은 즉시 발송이 21:00에 나가면 야간 수신에도 동의한 대상에게 보냅니다.
+
+| **발송 대상**                | **동작**                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 나쵸토픽 (`NACHO_TOPIC`)     | `target`의 기기 중 마케팅 수신에 동의한 기기로 보냅니다. 야간 시간대에는 야간 수신에도 동의한 기기로 보냅니다.                                                                                                                                                                                                                                                                                                                                                         |
+| 개인화 (`INLINE_USER_IDS`)   | - **[앱 유저 API](https://developer.nachocode.io/docs/api/app-user/user-preferences.endpoints)를 활성화한 앱**: nachocode에 저장된 동의를 기준으로, 마케팅 수신에 동의한 유저에게만 보냅니다. 야간 시간대에는 야간 수신에도 동의한 유저에게만 보냅니다. 걸러진 유저는 발송 결과에서 토큰 없음(`tokenNotFoundUsers`)으로 집계되며, 크레딧은 차감됩니다. - **그 밖의 앱**: nachocode에 동의 정보가 없으므로 `userIds`의 모든 유저에게 보냅니다. **수신 동의 여부는 고객사가 확인한 뒤 보내야 합니다.** |
+| 커스텀 토픽 (`CUSTOM_TOPIC`) | 마케팅 푸시 옵션을 쓸 수 없습니다. (`400 ERR-AB-NTF-01`)                                                                                                                                                                                                                                                                                                                                                                                                               |
+
+### 샌드박스 푸시 {#v3-sandbox-definition}
+
+`isSandboxPush: true`로 보낸 푸시의 동작입니다. 샌드박스 앱은 [샌드박스 앱 가이드](https://developer.nachocode.io/docs/guide/sandbox/sandbox-overview)를 참고하세요.
+
+| **발송 대상**                | **동작**                                                                                                                         |
+| ---------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| 나쵸토픽 (`NACHO_TOPIC`)     | 샌드박스 앱 빌드를 설치한 기기에만 보냅니다.                                                                                     |
+| 개인화 (`INLINE_USER_IDS`)   | 받는 대상은 바뀌지 않고, 발송 내역에 샌드박스 발송으로 표시합니다.                                                               |
+| 커스텀 토픽 (`CUSTOM_TOPIC`) | 지금은 받는 대상이 바뀌지 않고 발송 내역에만 표시합니다. **앞으로 샌드박스 앱 빌드를 설치한 기기에만 보내도록 바뀔 예정입니다.** |
+
+### Notification {#v3-notification-result-definition}
+
+발송 결과 조회 응답입니다. 시각은 모두 `YYYY-MM-DDTHH:mm:ss+09:00` 형식입니다.
+
+- **Property**
+
+  | **Properties**  | **Type**           | **Description**                                                       |
+  | --------------- | ------------------ | --------------------------------------------------------------------- |
+  | notificationId  | `string`           | 발송 ID                                                               |
+  | scheduleId      | `string` \| `null` | 예약에서 나온 발송이면 그 예약 ID, 아니면 `null`                      |
+  | audienceType    | `string`           | 발송 대상 유형 (`INLINE_USER_IDS` \| `NACHO_TOPIC` \| `CUSTOM_TOPIC`) |
+  | target          | `string`           | (`NACHO_TOPIC`만) 나쵸토픽 대상                                       |
+  | topicName       | `string`           | (`CUSTOM_TOPIC`만) 커스텀 토픽 이름. 토픽을 삭제했으면 빠집니다.      |
+  | status          | `string`           | 처리 상태 ([상태 값](#v3-notification-status-definition))             |
+  | requestedAt     | `string`           | 요청 시각                                                             |
+  | sentAt          | `string` \| `null` | 발송 시각. 보내기 전이면 `null`                                       |
+  | isSandboxPush   | `boolean`          | 샌드박스 발송 여부                                                    |
+  | isMarketingPush | `boolean`          | 마케팅 푸시 여부                                                      |
+  | counts          | `object`           | 집계 (아래 참고)                                                      |
+
+- **counts**
+
+  | **Properties**     | **Type** | **발송 대상** | **Description**                                                                                                                             |
+  | ------------------ | -------- | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+  | requestedUsers     | `number` | 개인화        | 요청한 유저 수 (중복 제외)                                                                                                                  |
+  | tokenNotFoundUsers | `number` | 개인화        | 토큰이 없는 유저 수 (마케팅 동의로 걸러진 유저 포함). 처리가 끝나기 전에는 `0`입니다.                                                       |
+  | sentUsers          | `number` | 개인화        | 발송에 성공한 유저 수. 유저의 기기(토큰) 중 하나라도 FCM이 발송을 받았으면 성공으로 셉니다.                                                 |
+  | failedUsers        | `number` | 개인화        | 토큰은 있지만 모든 기기로의 발송이 실패한 유저 수. `sentUsers`와 겹치지 않습니다.                                                           |
+  | subscribedTokens   | `number` | 토픽          | 실제로 보낸 대상의 발송 당시 구독 토큰 수. 나쵸토픽 마케팅 푸시는 보낸 시각의 [야간 여부](#v3-marketing-definition)에 맞는 대상 기준입니다. |
+
+- **Example** (나쵸토픽)
+
+  ```json
+  {
+    "notificationId": "ntf_01JFA8QZ3K7W5V2H9G4M1N8B6C",
+    "scheduleId": "sch_01JFA8R0D2M2X9TB4N6CZP1R5S",
+    "audienceType": "NACHO_TOPIC",
+    "target": "USERS",
+    "status": "completed",
+    "requestedAt": "2026-12-24T10:00:00+09:00",
+    "sentAt": "2026-12-24T10:00:01+09:00",
+    "isSandboxPush": false,
+    "isMarketingPush": true,
+    "counts": { "subscribedTokens": 15230 }
+  }
+  ```
+
+### 발송 상태 값 {#v3-notification-status-definition}
+
+| **status**   | **Description**                                                                                                                                                                  |
+| ------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `queued`     | 접수했고 아직 보내기 전입니다. (개인화)                                                                                                                                          |
+| `processing` | 보내는 중입니다.                                                                                                                                                                 |
+| `completed`  | 처리를 마쳤습니다. 유저별 성공·실패는 `counts`로 확인합니다. 일부 유저가 실패해도 `completed`입니다. 만료·삭제된 토큰처럼 기기 쪽 사유로 모든 유저가 실패해도 `completed`입니다. |
+| `failed`     | 요청 전체가 발송되지 못했습니다. 환급 기준은 [크레딧 차감과 환급](https://developer.nachocode.io/docs/api/push/v3/intro#v3-credits-refund)을 참고하세요.                                                                       |
+
+---
+# 푸시 알림 V3 예약 API Endpoints
+URL: https://developer.nachocode.io/docs/api/push/v3/schedules.endpoints
+설명: nachocode 푸시 알림 V3 API로 만든 예약 푸시를 조회하고 취소하는 엔드포인트의 요청과 응답 구조, 에러 케이스를 안내합니다.
+
+# 푸시 알림 V3 예약 API Endpoints
+
+> 🔔 **최신화 일자:** 2026-12-18
+
+[발송 API](https://developer.nachocode.io/docs/api/push/v3/notifications.endpoints#post-v3-notifications)에 `options.scheduleTime`을 넣어 만든 예약을 조회하고 취소합니다.
+
+이 문서에서는 **API 사용법**, **요청/응답 형식**, **에러 케이스** 등을 다룹니다.
+인증, 요청 한도, ID 형식 같은 공통 규칙은 [V3 개요](https://developer.nachocode.io/docs/api/push/v3/intro)를 먼저 확인하세요.
+
+> [!INFO] 조회 범위
+>
+> V3 API로 만든 예약만 조회·취소할 수 있습니다. V2 API나 대시보드에서 만든 예약은 이 API로 조회되지 않습니다.
+>
+
+## [GET] `/api/push/v3/schedules` {#get-v3-schedules}
+
+### 설명 {#get-v3-schedules-summary}
+
+- 예약 목록을 **최근에 만든 순서**로 돌려줍니다. 예약 시각 순서가 아닙니다.
+- 한 번에 최대 100개씩 가져오고, 다음 페이지는 응답의 `nextCursor`로 가져옵니다.
+- `status`로 상태를 골라 조회할 수 있습니다.
+
+### Request {#get-v3-schedules-request}
+
+- **Header**
+
+  | **Parameter** | **Type** | **Required** | **Description** |
+  | ------------- | -------- | ------------ | --------------- |
+  | x-api-key     | `string` | ✔            | API 키          |
+  | x-secret-key  | `string` | ✔            | Secret 키       |
+
+- **Query Parameter**
+
+  | **Parameter** | **Type** | **Required** | **Constraints**                                                    | **Description**                                                   |
+  | ------------- | -------- | ------------ | ------------------------------------------------------------------ | ----------------------------------------------------------------- |
+  | limit         | `number` |              | 1~100 사이의 정수 (기본 20)                                        | 한 페이지에 가져올 개수                                           |
+  | cursor        | `string` |              | 앞 페이지 응답의 `nextCursor` 값                                   | 다음 페이지를 가져올 위치. 없으면 첫 페이지                       |
+  | status        | `string` |              | `pending` \| `processing` \| `completed` \| `failed` \| `canceled` | 이 상태의 예약만 조회 ([상태 값](#v3-schedule-status-definition)) |
+
+  \* _정의되지 않은 쿼리 파라미터를 보내면 `400 ERR-AB-V3C-01`입니다._
+
+- **Example**
+
+  ```bash
+  curl -X GET "https://app.nachocode.io/api/push/v3/schedules?status=pending&limit=20" \
+    -H "x-api-key: API_KEY_VALUE" \
+    -H "x-secret-key: SECRET_KEY_VALUE"
+  ```
+
+### Response {#get-v3-schedules-response}
+
+- **Success Response**
+
+  - **Property**
+
+    | **Properties** | **Type**                                | **Description**                                          |
+    | -------------- | --------------------------------------- | -------------------------------------------------------- |
+    | data           | [`Schedule[]`](#v3-schedule-definition) | 예약 목록                                                |
+    | nextCursor     | `string` \| `null`                      | 다음 페이지를 가져올 `cursor` 값. 마지막 페이지면 `null` |
+
+  - **Example**
+
+    ```json
+    {
+      "data": [
+        {
+          "scheduleId": "sch_01JFA8R0D2M2X9TB4N6CZP1R5S",
+          "status": "pending",
+          "scheduledTime": "2026-12-24T10:00:00+09:00",
+          "audienceType": "NACHO_TOPIC",
+          "target": "USERS",
+          "notificationId": null,
+          "createdAt": "2026-12-18T14:00:00+09:00"
+        },
+        {
+          "scheduleId": "sch_01JFA7MZ4B8V3N2C1X9K6H5G4F",
+          "status": "pending",
+          "scheduledTime": "2026-12-20T09:00:00+09:00",
+          "audienceType": "INLINE_USER_IDS",
+          "userCount": 120,
+          "notificationId": null,
+          "createdAt": "2026-12-18T13:20:00+09:00"
+        }
+      ],
+      "nextCursor": "sch_01JFA7MZ4B8V3N2C1X9K6H5G4F"
+    }
+    ```
+
+---
+
+- **Error Response**
+
+  - [Error Response](https://developer.nachocode.io/docs/api/push/v3/intro#v3-error-response)
+
+  - 에러코드는 [V3 공통 에러코드](https://developer.nachocode.io/docs/api/push/v3/intro#v3-common-error-code)에서 확인 가능합니다.
+
+## [GET] `/api/push/v3/schedules/{scheduleId}` {#get-v3-schedule}
+
+### 설명 {#get-v3-schedule-summary}
+
+- 발송 API가 돌려준 `scheduleId`로 예약 하나를 조회합니다.
+- 예약한 발송이 시작되면 `notificationId`가 채워집니다. 이 값으로 [발송 결과](https://developer.nachocode.io/docs/api/push/v3/notifications.endpoints#get-v3-notification)를 조회할 수 있습니다.
+
+### Request {#get-v3-schedule-request}
+
+- **Header**
+
+  | **Parameter** | **Type** | **Required** | **Description** |
+  | ------------- | -------- | ------------ | --------------- |
+  | x-api-key     | `string` | ✔            | API 키          |
+  | x-secret-key  | `string` | ✔            | Secret 키       |
+
+- **Path Parameter**
+
+  | **Parameter** | **Type** | **Required** | **Description**         |
+  | ------------- | -------- | ------------ | ----------------------- |
+  | scheduleId    | `string` | ✔            | 예약 ID (`sch_`로 시작) |
+
+- **Example**
+
+  ```bash
+  curl -X GET "https://app.nachocode.io/api/push/v3/schedules/sch_01JFA8R0D2M2X9TB4N6CZP1R5S" \
+    -H "x-api-key: API_KEY_VALUE" \
+    -H "x-secret-key: SECRET_KEY_VALUE"
+  ```
+
+### Response {#get-v3-schedule-response}
+
+- **Success Response**
+
+  - **Property**
+
+    | **Properties** | **Type**                              | **Description**           |
+    | -------------- | ------------------------------------- | ------------------------- |
+    | status         | `number`                              | HTTP 응답 상태 코드 (200) |
+    | response       | [`Schedule`](#v3-schedule-definition) | 예약 정보                 |
+
+  - **Example**
+
+    ```json
+    {
+      "scheduleId": "sch_01JFA8R0D2M2X9TB4N6CZP1R5S",
+      "status": "completed",
+      "scheduledTime": "2026-12-24T10:00:00+09:00",
+      "audienceType": "NACHO_TOPIC",
+      "target": "USERS",
+      "notificationId": "ntf_01JFA8QZ3K7W5V2H9G4M1N8B6C",
+      "createdAt": "2026-12-18T14:00:00+09:00"
+    }
+    ```
+
+---
+
+- **Error Response**
+
+  - [Error Response](https://developer.nachocode.io/docs/api/push/v3/intro#v3-error-response)
+
+  - 에러코드
+
+    이 외 에러코드는 [V3 공통 에러코드](https://developer.nachocode.io/docs/api/push/v3/intro#v3-common-error-code)에서 확인 가능합니다.
+
+    | **ErrorCode** | **Status Code** | **Message**           | **Description**                                                       |
+    | ------------- | --------------- | --------------------- | --------------------------------------------------------------------- |
+    | ERR-AB-SCH-01 | 404             | `Schedule not found.` | 없거나 다른 앱의 예약, V3 API로 만들지 않은 예약, 또는 형식이 틀린 ID |
+
+## [DELETE] `/api/push/v3/schedules/{scheduleId}` {#delete-v3-schedule}
+
+### 설명 {#delete-v3-schedule-summary}
+
+- 예약 하나를 취소하고, 예약을 만들 때 차감한 크레딧을 돌려줍니다.
+- `pending` 상태이고 예약 시각까지 **60초 이상** 남은 예약만 취소할 수 있습니다.
+- 이미 취소된 예약(대시보드에서 취소한 예약 포함)을 다시 취소하면 같은 성공 응답을 돌려줍니다. 크레딧은 한 번만 돌려줍니다.
+
+> [!WARNING] requestGroupId로 묶인 예약
+>
+> 이 API는 `scheduleId`로 지정한 **예약 하나만** 취소합니다.
+> 반면 **대시보드에서 예약을 취소하면 같은 `requestGroupId`를 가진 예약이 함께 취소**됩니다. 이때도 취소된 예약마다 크레딧을 돌려줍니다.
+>
+
+### Request {#delete-v3-schedule-request}
+
+- **Header**
+
+  | **Parameter** | **Type** | **Required** | **Description** |
+  | ------------- | -------- | ------------ | --------------- |
+  | x-api-key     | `string` | ✔            | API 키          |
+  | x-secret-key  | `string` | ✔            | Secret 키       |
+
+- **Path Parameter**
+
+  | **Parameter** | **Type** | **Required** | **Description**         |
+  | ------------- | -------- | ------------ | ----------------------- |
+  | scheduleId    | `string` | ✔            | 예약 ID (`sch_`로 시작) |
+
+- **Example**
+
+  ```bash
+  curl -X DELETE "https://app.nachocode.io/api/push/v3/schedules/sch_01JFA8R0D2M2X9TB4N6CZP1R5S" \
+    -H "x-api-key: API_KEY_VALUE" \
+    -H "x-secret-key: SECRET_KEY_VALUE"
+  ```
+
+### Response {#delete-v3-schedule-response}
+
+- **Success Response**
+
+  - **Property**
+
+    | **Properties** | **Type** | **Description** |
+    | -------------- | -------- | --------------- |
+    | scheduleId     | `string` | 취소한 예약 ID  |
+    | status         | `string` | 항상 `canceled` |
+
+  - **Example**
+
+    ```json
+    { "scheduleId": "sch_01JFA8R0D2M2X9TB4N6CZP1R5S", "status": "canceled" }
+    ```
+
+---
+
+- **Error Response**
+
+  - [Error Response](https://developer.nachocode.io/docs/api/push/v3/intro#v3-error-response)
+
+  - 에러코드
+
+    이 외 에러코드는 [V3 공통 에러코드](https://developer.nachocode.io/docs/api/push/v3/intro#v3-common-error-code)에서 확인 가능합니다.
+
+    | **ErrorCode** | **Status Code** | **Message**                                                                                                                   | **Description**                                                          |
+    | ------------- | --------------- | ----------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
+    | ERR-AB-SCH-01 | 404             | `Schedule not found.`                                                                                                         | 없거나 다른 앱의 예약, V3 API로 만들지 않은 예약, 또는 형식이 틀린 ID    |
+    | ERR-AB-SCH-02 | 409             | `This schedule can no longer be canceled. Only pending schedules can be canceled until 60 seconds before the scheduled time.` | 이미 발송을 시작했거나 끝난 예약, 또는 예약 시각까지 60초 미만 남은 예약 |
+
+## 상수 및 객체 상세 설명
+
+### Schedule {#v3-schedule-definition}
+
+예약 정보입니다. 시각은 모두 `YYYY-MM-DDTHH:mm:ss+09:00` 형식입니다. 예약 내용(제목 등)은 돌려주지 않습니다.
+
+- **Property**
+
+  | **Properties** | **Type**           | **Description**                                                       |
+  | -------------- | ------------------ | --------------------------------------------------------------------- |
+  | scheduleId     | `string`           | 예약 ID                                                               |
+  | status         | `string`           | 예약 상태 ([상태 값](#v3-schedule-status-definition))                 |
+  | scheduledTime  | `string`           | 예약 시각                                                             |
+  | audienceType   | `string`           | 발송 대상 유형 (`INLINE_USER_IDS` \| `NACHO_TOPIC` \| `CUSTOM_TOPIC`) |
+  | userCount      | `number`           | (`INLINE_USER_IDS`만) 받을 유저 수 (중복 제외)                        |
+  | target         | `string`           | (`NACHO_TOPIC`만) 나쵸토픽 대상                                       |
+  | topicName      | `string`           | (`CUSTOM_TOPIC`만) 커스텀 토픽 이름. 토픽을 삭제했으면 빠집니다.      |
+  | notificationId | `string` \| `null` | 예약한 발송이 시작된 뒤의 발송 ID. 시작 전이면 `null`                 |
+  | createdAt      | `string`           | 예약을 만든 시각                                                      |
+
+### 예약 상태 값 {#v3-schedule-status-definition}
+
+| **status**   | **Description**                                                                                                                                 |
+| ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| `pending`    | 예약 시각을 기다리고 있습니다. 예약 시각 60초 전까지 취소할 수 있습니다.                                                                        |
+| `processing` | 예약한 발송을 처리하고 있습니다.                                                                                                                |
+| `completed`  | 예약한 발송을 시작했습니다. 유저·기기별 전달 결과는 `notificationId`로 [발송 결과](https://developer.nachocode.io/docs/api/push/v3/notifications.endpoints#get-v3-notification)를 조회하세요. |
+| `failed`     | 발송하지 못하고 끝났습니다. 예약을 만들 때 차감한 크레딧을 돌려줍니다.                                                                          |
+| `canceled`   | 취소된 예약입니다. API와 대시보드에서 취소한 예약을 모두 포함합니다.                                                                            |
+
+---
+# 푸시 알림 V3 템플릿 API Endpoints
+URL: https://developer.nachocode.io/docs/api/push/v3/push-templates.endpoints
+설명: nachocode 푸시 알림 V3 API의 템플릿 생성, 조회, 수정, 삭제 엔드포인트의 요청과 응답 구조, 변수 fallback 규칙, 에러 케이스를 안내합니다.
+
+# 푸시 알림 V3 템플릿 API Endpoints
+
+> 🔔 **최신화 일자:** 2026-12-18
+
+자주 보내는 메시지를 템플릿으로 저장해 두고, [발송 API](https://developer.nachocode.io/docs/api/push/v3/notifications.endpoints#post-v3-notifications)에서 `contentConfig.type: "TEMPLATE_ID"`와 `templateId`로 보냅니다.
+템플릿에는 [변수](https://developer.nachocode.io/docs/api/push/v3/notifications.endpoints#v3-variables-definition)와 그 기본값(fallback)을 함께 저장할 수 있습니다.
+
+이 문서에서는 **API 사용법**, **요청/응답 형식**, **에러 케이스** 등을 다룹니다.
+인증, 요청 한도, 멱등 키 같은 공통 규칙은 [V3 개요](https://developer.nachocode.io/docs/api/push/v3/intro)를 먼저 확인하세요.
+
+> [!INFO] 템플릿과 예약
+>
+> 예약은 예약을 만들 때 템플릿 내용을 복사해 둡니다. 템플릿을 수정하거나 삭제해도 **이미 만든 예약은 예약할 때의 내용으로 발송**됩니다.
+>
+
+## [POST] `/api/push/v3/templates` {#post-v3-templates}
+
+### 설명 {#post-v3-templates-summary}
+
+- 템플릿을 만들고 `templateId`를 돌려줍니다.
+- 제목·내용·링크·이미지 URL에 변수를 쓸 수 있고, `fallbacks`에 변수의 기본값을 저장할 수 있습니다.
+- 템플릿은 크레딧을 차감하지 않습니다. 템플릿으로 발송할 때 차감합니다.
+
+### Request {#post-v3-templates-request}
+
+- **Header**
+
+  | **Parameter**   | **Type** | **Required** | **Description**                                           |
+  | --------------- | -------- | ------------ | --------------------------------------------------------- |
+  | x-api-key       | `string` | ✔            | API 키                                                    |
+  | x-secret-key    | `string` | ✔            | Secret 키                                                 |
+  | Idempotency-Key | `string` |              | 중복 생성 방지용 멱등 키 ([상세](https://developer.nachocode.io/docs/api/push/v3/intro#v3-idempotency)) |
+
+- **Body**
+
+  | **Parameter** | **Type**                               | **Required** | **Constraints**                                                             | **Description**                                  |
+  | ------------- | -------------------------------------- | ------------ | --------------------------------------------------------------------------- | ------------------------------------------------ |
+  | name          | `string`                               | ✔            | 빈 문자열 불가, 200자 이하. 같은 이름을 여러 템플릿에 써도 됩니다.          | 템플릿 이름 (관리용)                             |
+  | description   | `string`                               |              | 300자 이하                                                                  | 템플릿 설명 (관리용)                             |
+  | title         | `string`                               | ✔            | 빈 문자열 불가, 100자 이하                                                  | 푸시 알림 제목                                   |
+  | content       | `string`                               |              |                                                                             | 푸시 알림 내용                                   |
+  | linkURL       | `string`                               |              | 255자 이하                                                                  | 푸시 클릭 시 이동할 URL                          |
+  | imageURL      | `string`                               |              | 255자 이하. 이미지 파일이 아닌 URL을 받습니다.                              | 푸시에 표시될 이미지의 링크                      |
+  | fallbacks     | `{ [name: string]: string \| number }` |              | - 템플릿에 쓴 변수만 넣을 수 있음 - 값은 4096자 이하의 문자열 또는 숫자 | 변수의 기본값                                    |
+  | isActive      | `boolean`                              |              | 기본 `true`                                                                 | 활성 여부. 비활성 템플릿으로는 보낼 수 없습니다. |
+
+  \* _제목 100자, 메시지 크기 4KB는 템플릿을 만들 때가 아니라 **발송할 때** 변수를 채운 뒤 검사합니다._
+
+  \* _토픽 발송에 쓸 템플릿은 모든 변수에 fallback이 있어야 합니다. 토픽 발송은 fallback으로만 변수를 채웁니다._
+
+- **Example**
+
+  ```bash
+  curl -X POST "https://app.nachocode.io/api/push/v3/templates" \
+    -H "Content-Type: application/json" \
+    -H "x-api-key: API_KEY_VALUE" \
+    -H "x-secret-key: SECRET_KEY_VALUE" \
+    -H "Idempotency-Key: 0b7e9f2c-3a4d-4e5f-8a9b-1c2d3e4f5a6b" \
+    -d '{
+      "name": "배송 시작 알림",
+      "description": "주문 상품 출고 시 발송",
+      "title": "${{name}}님, 주문하신 상품이 출발했어요",
+      "content": "주문번호 ${{orderNo}} 배송을 시작했습니다.",
+      "linkURL": "https://SERVICE_DOMAIN/orders/${{orderNo}}",
+      "fallbacks": { "name": "고객" }
+    }'
+  ```
+
+### Response {#post-v3-templates-response}
+
+- **Success Response**
+
+  - **Property**
+
+    | **Properties** | **Type** | **Description**                |
+    | -------------- | -------- | ------------------------------ |
+    | status         | `number` | HTTP 응답 상태 코드 (201)      |
+    | templateId     | `string` | 만든 템플릿 ID (`tpl_`로 시작) |
+
+  - **Example**
+
+    ```json
+    { "templateId": "tpl_01JF9ZK2W3E4R5T6Y7X8C9V0BN" }
+    ```
+
+---
+
+- **Error Response**
+
+  - [Error Response](https://developer.nachocode.io/docs/api/push/v3/intro#v3-error-response)
+
+  - 에러코드
+
+    이 외 에러코드는 [V3 공통 에러코드](https://developer.nachocode.io/docs/api/push/v3/intro#v3-common-error-code)에서 확인 가능합니다.
+
+    | **ErrorCode** | **Status Code** | **Message**                                                           | **Description**                                                     |
+    | ------------- | --------------- | --------------------------------------------------------------------- | ------------------------------------------------------------------- |
+    | ERR-AB-TPL-02 | 400             | `<field>: <원인>`                                                     | 변수 표기 오류 (ex. 닫히지 않은 `${{`). `field`는 `title` 등입니다. |
+    | ERR-AB-TPL-03 | 400             | `fallbacks has a variable that is not used in the template. (<name>)` | 템플릿에 쓰지 않은 변수가 `fallbacks`에 있음                        |
+
+  \* _이 엔드포인트는 멱등 키(`ERR-AB-IDM-*`)를 본문 검증보다 먼저 확인합니다._
+
+## [GET] `/api/push/v3/templates` {#get-v3-templates}
+
+### 설명 {#get-v3-templates-summary}
+
+- V3 API로 만든 템플릿 목록을 **최근에 만든 순서**로 돌려줍니다.
+- 비활성 템플릿도 포함하고, 삭제한 템플릿은 빠집니다.
+- 한 번에 최대 100개씩 가져오고, 다음 페이지는 응답의 `nextCursor`로 가져옵니다.
+
+### Request {#get-v3-templates-request}
+
+- **Header**
+
+  | **Parameter** | **Type** | **Required** | **Description** |
+  | ------------- | -------- | ------------ | --------------- |
+  | x-api-key     | `string` | ✔            | API 키          |
+  | x-secret-key  | `string` | ✔            | Secret 키       |
+
+- **Query Parameter**
+
+  | **Parameter** | **Type** | **Required** | **Constraints**                  | **Description**                             |
+  | ------------- | -------- | ------------ | -------------------------------- | ------------------------------------------- |
+  | limit         | `number` |              | 1~100 사이의 정수 (기본 20)      | 한 페이지에 가져올 개수                     |
+  | cursor        | `string` |              | 앞 페이지 응답의 `nextCursor` 값 | 다음 페이지를 가져올 위치. 없으면 첫 페이지 |
+
+- **Example**
+
+  ```bash
+  curl -X GET "https://app.nachocode.io/api/push/v3/templates?limit=20" \
+    -H "x-api-key: API_KEY_VALUE" \
+    -H "x-secret-key: SECRET_KEY_VALUE"
+  ```
+
+### Response {#get-v3-templates-response}
+
+- **Success Response**
+
+  - **Property**
+
+    | **Properties** | **Type**                                | **Description**                                          |
+    | -------------- | --------------------------------------- | -------------------------------------------------------- |
+    | data           | [`Template[]`](#v3-template-definition) | 템플릿 목록                                              |
+    | nextCursor     | `string` \| `null`                      | 다음 페이지를 가져올 `cursor` 값. 마지막 페이지면 `null` |
+
+  - **Example**
+
+    ```json
+    {
+      "data": [
+        {
+          "templateId": "tpl_01JF9ZK2W3E4R5T6Y7X8C9V0BN",
+          "name": "배송 시작 알림",
+          "description": "주문 상품 출고 시 발송",
+          "title": "${{name}}님, 주문하신 상품이 출발했어요",
+          "content": "주문번호 ${{orderNo}} 배송을 시작했습니다.",
+          "linkURL": "https://SERVICE_DOMAIN/orders/${{orderNo}}",
+          "imageURL": null,
+          "variables": ["name", "orderNo"],
+          "fallbacks": { "name": "고객" },
+          "isActive": true,
+          "createdAt": "2026-12-18T14:00:00+09:00",
+          "updatedAt": "2026-12-18T14:00:00+09:00"
+        }
+      ],
+      "nextCursor": null
+    }
+    ```
+
+---
+
+- **Error Response**
+
+  - [Error Response](https://developer.nachocode.io/docs/api/push/v3/intro#v3-error-response)
+
+  - 에러코드는 [V3 공통 에러코드](https://developer.nachocode.io/docs/api/push/v3/intro#v3-common-error-code)에서 확인 가능합니다.
+
+## [GET] `/api/push/v3/templates/{templateId}` {#get-v3-template}
+
+### 설명 {#get-v3-template-summary}
+
+- 템플릿 하나를 조회합니다. 비활성 템플릿도 조회할 수 있습니다.
+
+### Request {#get-v3-template-request}
+
+- **Header**
+
+  | **Parameter** | **Type** | **Required** | **Description** |
+  | ------------- | -------- | ------------ | --------------- |
+  | x-api-key     | `string` | ✔            | API 키          |
+  | x-secret-key  | `string` | ✔            | Secret 키       |
+
+- **Path Parameter**
+
+  | **Parameter** | **Type** | **Required** | **Description**           |
+  | ------------- | -------- | ------------ | ------------------------- |
+  | templateId    | `string` | ✔            | 템플릿 ID (`tpl_`로 시작) |
+
+- **Example**
+
+  ```bash
+  curl -X GET "https://app.nachocode.io/api/push/v3/templates/tpl_01JF9ZK2W3E4R5T6Y7X8C9V0BN" \
+    -H "x-api-key: API_KEY_VALUE" \
+    -H "x-secret-key: SECRET_KEY_VALUE"
+  ```
+
+### Response {#get-v3-template-response}
+
+- **Success Response**
+
+  - **Property**
+
+    | **Properties** | **Type**                              | **Description**           |
+    | -------------- | ------------------------------------- | ------------------------- |
+    | status         | `number`                              | HTTP 응답 상태 코드 (200) |
+    | response       | [`Template`](#v3-template-definition) | 템플릿                    |
+
+  - **Example**: [Template](#v3-template-definition) 참고
+
+---
+
+- **Error Response**
+
+  - [Error Response](https://developer.nachocode.io/docs/api/push/v3/intro#v3-error-response)
+
+  - 에러코드
+
+    이 외 에러코드는 [V3 공통 에러코드](https://developer.nachocode.io/docs/api/push/v3/intro#v3-common-error-code)에서 확인 가능합니다.
+
+    | **ErrorCode** | **Status Code** | **Message**           | **Description**                                             |
+    | ------------- | --------------- | --------------------- | ----------------------------------------------------------- |
+    | ERR-AB-TPL-01 | 404             | `Template not found.` | 없거나 삭제된 템플릿, 다른 앱의 템플릿, 또는 형식이 틀린 ID |
+
+## [PATCH] `/api/push/v3/templates/{templateId}` {#patch-v3-template}
+
+### 설명 {#patch-v3-template-summary}
+
+- 보낸 필드만 바꾸고, 수정한 뒤의 템플릿 전체를 돌려줍니다.
+- 이미 만든 예약은 바뀌지 않습니다. (예약할 때 내용을 복사해 둡니다)
+
+| **보낸 값**                                            | **동작**                                                                                                                                |
+| ------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------- |
+| `description`, `content`, `linkURL`, `imageURL`에 `""` | 해당 값을 지웁니다.                                                                                                                     |
+| `name`, `title`에 `""`                                 | `400 ERR-AB-V3C-01`. 비울 수 없습니다.                                                                                                  |
+| `fallbacks`                                            | fallback **전체를 보낸 값으로 바꿉니다.** `{}`를 보내면 모두 지웁니다. 수정한 내용에 쓰지 않은 변수가 있으면 `400 ERR-AB-TPL-03`입니다. |
+| `fallbacks`를 빼고 내용만 수정                         | 기존 fallback을 유지하되, 수정한 내용에서 더 이상 쓰지 않는 변수의 fallback은 지웁니다.                                                 |
+| 어느 필드든 `null`                                     | `400 ERR-AB-V3C-01`. 값을 지우려면 `""`를, 바꾸지 않으려면 필드를 빼고 보내세요.                                                        |
+
+\* _`variables`는 수정한 내용을 기준으로 다시 만듭니다._
+
+### Request {#patch-v3-template-request}
+
+- **Header**
+
+  | **Parameter** | **Type** | **Required** | **Description** |
+  | ------------- | -------- | ------------ | --------------- |
+  | x-api-key     | `string` | ✔            | API 키          |
+  | x-secret-key  | `string` | ✔            | Secret 키       |
+
+- **Path Parameter**
+
+  | **Parameter** | **Type** | **Required** | **Description**           |
+  | ------------- | -------- | ------------ | ------------------------- |
+  | templateId    | `string` | ✔            | 템플릿 ID (`tpl_`로 시작) |
+
+- **Body**
+
+  [템플릿 생성](#post-v3-templates-request)과 같은 필드를 받으며, 모두 선택입니다. 길이 제한도 같습니다.
+
+- **Example**
+
+  ```bash
+  curl -X PATCH "https://app.nachocode.io/api/push/v3/templates/tpl_01JF9ZK2W3E4R5T6Y7X8C9V0BN" \
+    -H "Content-Type: application/json" \
+    -H "x-api-key: API_KEY_VALUE" \
+    -H "x-secret-key: SECRET_KEY_VALUE" \
+    -d '{
+      "title": "${{name}}님, 상품이 곧 도착해요",
+      "isActive": false
+    }'
+  ```
+
+### Response {#patch-v3-template-response}
+
+- **Success Response**
+
+  - **Property**
+
+    | **Properties** | **Type**                              | **Description**           |
+    | -------------- | ------------------------------------- | ------------------------- |
+    | status         | `number`                              | HTTP 응답 상태 코드 (200) |
+    | response       | [`Template`](#v3-template-definition) | 수정한 뒤의 템플릿        |
+
+---
+
+- **Error Response**
+
+  - [Error Response](https://developer.nachocode.io/docs/api/push/v3/intro#v3-error-response)
+
+  - 에러코드
+
+    이 외 에러코드는 [V3 공통 에러코드](https://developer.nachocode.io/docs/api/push/v3/intro#v3-common-error-code)에서 확인 가능합니다.
+
+    | **ErrorCode** | **Status Code** | **Message**                                                           | **Description**                                             |
+    | ------------- | --------------- | --------------------------------------------------------------------- | ----------------------------------------------------------- |
+    | ERR-AB-TPL-01 | 404             | `Template not found.`                                                 | 없거나 삭제된 템플릿, 다른 앱의 템플릿, 또는 형식이 틀린 ID |
+    | ERR-AB-TPL-02 | 400             | `<field>: <원인>`                                                     | 변수 표기 오류                                              |
+    | ERR-AB-TPL-03 | 400             | `fallbacks has a variable that is not used in the template. (<name>)` | 수정한 내용에 쓰지 않은 변수가 `fallbacks`에 있음           |
+
+## [DELETE] `/api/push/v3/templates/{templateId}` {#delete-v3-template}
+
+### 설명 {#delete-v3-template-summary}
+
+- 템플릿을 삭제합니다. 삭제한 템플릿은 조회·수정·발송에 쓸 수 없습니다.
+  - 삭제한 템플릿으로 발송하면 `404 ERR-AB-NTF-10`입니다.
+- 이미 만든 예약은 예약할 때 복사해 둔 내용으로 그대로 발송됩니다. 예약도 멈추려면 [예약 취소](https://developer.nachocode.io/docs/api/push/v3/schedules.endpoints#delete-v3-schedule)를 호출하세요.
+- 이미 삭제한 템플릿을 다시 삭제하면 `404 ERR-AB-TPL-01`입니다.
+
+### Request {#delete-v3-template-request}
+
+- **Header**
+
+  | **Parameter** | **Type** | **Required** | **Description** |
+  | ------------- | -------- | ------------ | --------------- |
+  | x-api-key     | `string` | ✔            | API 키          |
+  | x-secret-key  | `string` | ✔            | Secret 키       |
+
+- **Path Parameter**
+
+  | **Parameter** | **Type** | **Required** | **Description**           |
+  | ------------- | -------- | ------------ | ------------------------- |
+  | templateId    | `string` | ✔            | 템플릿 ID (`tpl_`로 시작) |
+
+- **Example**
+
+  ```bash
+  curl -X DELETE "https://app.nachocode.io/api/push/v3/templates/tpl_01JF9ZK2W3E4R5T6Y7X8C9V0BN" \
+    -H "x-api-key: API_KEY_VALUE" \
+    -H "x-secret-key: SECRET_KEY_VALUE"
+  ```
+
+### Response {#delete-v3-template-response}
+
+- **Success Response**
+
+  - **Property**
+
+    | **Properties** | **Type** | **Description**  |
+    | -------------- | -------- | ---------------- |
+    | templateId     | `string` | 삭제한 템플릿 ID |
+    | status         | `string` | 항상 `deleted`   |
+
+  - **Example**
+
+    ```json
+    { "templateId": "tpl_01JF9ZK2W3E4R5T6Y7X8C9V0BN", "status": "deleted" }
+    ```
+
+---
+
+- **Error Response**
+
+  - [Error Response](https://developer.nachocode.io/docs/api/push/v3/intro#v3-error-response)
+
+  - 에러코드
+
+    이 외 에러코드는 [V3 공통 에러코드](https://developer.nachocode.io/docs/api/push/v3/intro#v3-common-error-code)에서 확인 가능합니다.
+
+    | **ErrorCode** | **Status Code** | **Message**           | **Description**                                                  |
+    | ------------- | --------------- | --------------------- | ---------------------------------------------------------------- |
+    | ERR-AB-TPL-01 | 404             | `Template not found.` | 없거나 이미 삭제된 템플릿, 다른 앱의 템플릿, 또는 형식이 틀린 ID |
+
+## 상수 및 객체 상세 설명
+
+### Template {#v3-template-definition}
+
+템플릿 정보입니다. 시각은 모두 `YYYY-MM-DDTHH:mm:ss+09:00` 형식입니다.
+
+- **Property**
+
+  | **Properties** | **Type**                               | **Description**                                     |
+  | -------------- | -------------------------------------- | --------------------------------------------------- |
+  | templateId     | `string`                               | 템플릿 ID                                           |
+  | name           | `string`                               | 템플릿 이름                                         |
+  | description    | `string` \| `null`                     | 템플릿 설명                                         |
+  | title          | `string`                               | 푸시 알림 제목                                      |
+  | content        | `string`                               | 푸시 알림 내용. 없으면 `""`                         |
+  | linkURL        | `string` \| `null`                     | 푸시 클릭 시 이동할 URL                             |
+  | imageURL       | `string` \| `null`                     | 푸시에 표시될 이미지의 링크                         |
+  | variables      | `string[]`                             | 템플릿에 쓴 변수 이름. 처음 나온 순서대로 담습니다. |
+  | fallbacks      | `{ [name: string]: string \| number }` | 변수의 기본값                                       |
+  | isActive       | `boolean`                              | 활성 여부. `false`면 발송에 쓸 수 없습니다.         |
+  | createdAt      | `string`                               | 만든 시각                                           |
+  | updatedAt      | `string`                               | 마지막으로 수정한 시각                              |
+
+- **Example**
+
+  ```json
+  {
+    "templateId": "tpl_01JF9ZK2W3E4R5T6Y7X8C9V0BN",
+    "name": "배송 시작 알림",
+    "description": "주문 상품 출고 시 발송",
+    "title": "${{name}}님, 주문하신 상품이 출발했어요",
+    "content": "주문번호 ${{orderNo}} 배송을 시작했습니다.",
+    "linkURL": "https://SERVICE_DOMAIN/orders/${{orderNo}}",
+    "imageURL": null,
+    "variables": ["name", "orderNo"],
+    "fallbacks": { "name": "고객" },
+    "isActive": true,
+    "createdAt": "2026-12-18T14:00:00+09:00",
+    "updatedAt": "2026-12-18T14:00:00+09:00"
+  }
+  ```
+
+  \* _이 템플릿은 `orderNo`에 fallback이 없으므로 개인화 발송에서 `valuesByUser`로 `orderNo`를 채워야 합니다. 토픽 발송에는 쓸 수 없습니다._
 
 ---
 # 앱 유저 관리 API Endpoints
@@ -9903,7 +11519,7 @@ Android의 **네이티브 백 키가 눌렸을 때 호출될 이벤트 리스너
 // 이벤트 ID를 따로 제공하지 않을 경우 1부터 순서대로 아이디를 부여합니다.
 Nachocode.backkey.addEvent(eventId => {
   console.log('Back key pressed.');
-  console.log(`이벤트 ID: ${eventId}`); // 예: "1"
+  console.log(`이벤트 ID: ${eventId}`); // ex. "1"
 });
 ```
 
@@ -12619,7 +14235,7 @@ export declare type GetCurrentPositionErrorResult = {
 | 필드         | 타입      | 설명                |
 | ------------ | --------- | ------------------- |
 | `status`     | `'error'` | 에러 상태           |
-| `statusCode` | `number`  | 실패 코드 (예: 400) |
+| `statusCode` | `number`  | 실패 코드 (ex. 400) |
 | `message`    | `string`  | 에러 메시지         |
 | `errorCode`  | `string`  | 에러 코드           |
 
@@ -12632,8 +14248,7 @@ export declare type GetCurrentPositionErrorResult = {
 
 ```typescript
 export declare type GetCurrentPositionResult =
-  | GetCurrentPositionSuccessResult
-  | GetCurrentPositionErrorResult;
+  GetCurrentPositionSuccessResult | GetCurrentPositionErrorResult;
 ```
 
 ---
@@ -21629,7 +23244,7 @@ URL: https://developer.nachocode.io/docs/mcp/features
 
 # 제공 기능 {#features}
 
-> 🔔 **최신화 일자:** 2026-09-11
+> 🔔 **최신화 일자:** 2026-12-21
 
 > [!CAUTION] 준비 중
 > nachocode MCP 서버의 기능 목록은 이후 업데이트로 계속 추가됩니다.
@@ -21680,12 +23295,12 @@ nachocode 도구를 통해 필요한 자료를 찾을 수 있습니다.
 
 AI 코딩 도구 안에서 SDK·API 원본 레퍼런스를 바로 꺼내 쓰고, 버전 호환을 확인한 뒤 검증된 예제로 코드를 제안받습니다.
 
-| 도구                           | 하는 일                                                  | 이렇게 물어보세요                                    |
-| ------------------------------ | -------------------------------------------------------- | ---------------------------------------------------- |
-| `nachocode_sdk_lookup`         | SDK 메서드·타입의 시그니처와 문서 링크 확인              | “React로 푸시 토큰 등록·삭제 코드 작성해줘”          |
-| `nachocode_get_api_reference`  | Open API 요청·응답 형식, 한도, 서버 액션 비용, 에러 코드 | “`POST /api/push/v2/users` 요청 본문 예시 만들어 줘” |
-| `nachocode_get_release_notes`  | 버전별 변경 사항, 두 버전 사이의 차이                    | “SDK 1.10.0에서 1.11.3으로 올리면 뭐가 바뀌어?”      |
-| `nachocode_explain_error_code` | 에러 코드의 의미·원인·조치                               | “`ERR-AB-PSS-92`가 무슨 뜻이야?”                     |
+| 도구                           | 하는 일                                        | 이렇게 물어보세요                                    |
+| ------------------------------ | ---------------------------------------------- | ---------------------------------------------------- |
+| `nachocode_sdk_lookup`         | SDK 메서드·타입의 시그니처와 문서 링크 확인    | “React로 푸시 토큰 등록·삭제 코드 작성해줘”          |
+| `nachocode_get_api_reference`  | Open API 요청·응답 형식, 한도, 비용, 에러 코드 | “`POST /api/push/v2/users` 요청 본문 예시 만들어 줘” |
+| `nachocode_get_release_notes`  | 버전별 변경 사항, 두 버전 사이의 차이          | “SDK 1.10.0에서 1.11.3으로 올리면 뭐가 바뀌어?”      |
+| `nachocode_explain_error_code` | 에러 코드의 의미·원인·조치                     | “`ERR-AB-PSS-92`가 무슨 뜻이야?”                     |
 
 ---
 
@@ -21770,7 +23385,7 @@ URL: https://developer.nachocode.io/docs/releases/v2/intro
 
 # nachocode Version 2 릴리즈 노트
 
-> 🔔 **최신화 일자:** 2026-12-10
+> 🔔 **최신화 일자:** 2026-12-24
 
 nachocode Client SDK와 앱소스(Android, iOS) **Version 2**의 업데이트 내용을 정리한 릴리즈 노트입니다.
 
@@ -21805,10 +23420,85 @@ Version 2부터 SDK, iOS 앱소스, Android 앱소스는 아래 규칙으로 버
 
 | 버전                       | 릴리즈 날짜 | SDK   | iOS   | Android | 주요 내용                                                                 |
 | -------------------------- | ----------- | ----- | ----- | ------- | ------------------------------------------------------------------------- |
-| [ver.2.0](https://developer.nachocode.io/docs/releases/v2/release-v-2-0) | 2026-11-30  | 2.0.0 | 2.0.1 | 2.0.2   | Android Kotlin 전환, SDK 통신·요청·에러 처리 방식 개편, 탭바 커스터마이징 |
+| [ver.2.1](https://developer.nachocode.io/docs/releases/v2/release-v-2-1) | 2026-12-23  | -     | 2.1.0 | 2.1.0   | Apple 로그인(Firebase), 비밀번호 자동완성, 통신사 위젯 KT 지원            |
+| [ver.2.0](https://developer.nachocode.io/docs/releases/v2/release-v-2-0) | 2026-11-30  | 2.0.0 | 2.0.1 | 2.0.6   | Android Kotlin 전환, SDK 통신·요청·에러 처리 방식 개편, 탭바 커스터마이징 |
 
 > [!INFO] Version 1 릴리즈 노트
 > Version 1의 릴리즈 노트는 [SDK](https://developer.nachocode.io/docs/releases/v1/sdk/intro), [Android 앱소스](https://developer.nachocode.io/docs/releases/v1/app-source/android/intro), [iOS 앱소스](https://developer.nachocode.io/docs/releases/v1/app-source/ios/intro)에서 확인할 수 있습니다.
+
+---
+# Release: ver.2.1 (2026-12-23)
+URL: https://developer.nachocode.io/docs/releases/v2/release-v-2-1
+설명: nachocode 앱소스(Android, iOS) ver.2.1의 릴리즈노트입니다. Apple 로그인(Firebase) 옵션, iOS 비밀번호 자동완성, 통신사 위젯 KT 지원이 추가되었습니다.
+
+# Release: ver.2.1 (2026-12-23)
+
+> 🔔 **최신화 일자:** 2026-12-24
+
+**ver.2.1**은 nachocode **Version 2**의 두 번째 마이너 릴리즈입니다. **Apple 로그인 (Firebase)** 옵션이 추가되어 Android와 iOS 앱 모두에서 Firebase 인증 기반의 Apple 로그인을 사용할 수 있습니다. 또한 iOS에 **비밀번호 자동완성**, Android·iOS 통신사 위젯에 **KT 사용량 표시**가 추가되었습니다.
+
+| 플랫폼              | 최신 버전               | 배포 일자  |
+| ------------------- | ----------------------- | ---------- |
+| [iOS](#ios)         | [2.1.0](#ios-2-1-0)     | 2026-12-23 |
+| [Android](#android) | [2.1.0](#android-2-1-0) | 2026-12-23 |
+
+---
+
+## 한눈에 보기 {#highlights}
+
+### 새로운 기능 {#highlights-new-features}
+
+- **Apple 로그인 (Firebase)** : Firebase 인증을 사용하는 Apple 로그인 옵션이 새로 추가되었으며, **Android와 iOS 모두** 제공됩니다.
+- **비밀번호 자동완성** : 로그인 시 입력한 아이디와 비밀번호를 시스템의 비밀번호 저장 창으로 저장하고, 이후 자동완성으로 사용할 수 있습니다. **SDK를 통해 사용해야 합니다.** _(iOS)_
+- **통신사 위젯 KT 지원** : 통신사 위젯에서 KT 회선의 음성, 영상·부가, SMS, 데이터 사용량을 표시합니다. _(Android·iOS)_
+
+---
+
+## iOS {#ios}
+
+### 2.1.0 (26.12.23) — Apple 로그인(Firebase), 비밀번호 자동완성 추가 {#ios-2-1-0}
+
+> 🔔 **배포 일자:** 2026-12-23
+
+#### 새로운 기능 {#ios-2-1-0-new-features}
+
+- **Apple 로그인 (Firebase)** : Firebase 인증을 사용하는 Apple 로그인 옵션이 추가되었습니다. Apple 로그인(Firebase) 옵션을 사용하는 앱은 푸시 알림 설정이 필요합니다.
+- **비밀번호 자동완성** : 로그인 시 입력한 아이디와 비밀번호를 시스템의 비밀번호 저장 창으로 저장하고, 이후 자동완성으로 사용할 수 있습니다. **SDK를 통해 사용해야 합니다.**
+- **통신사 위젯 KT 지원** : 통신사 위젯에서 KT 회선의 음성, 영상·부가, SMS, 데이터 사용량을 표시합니다.
+
+---
+
+## Android {#android}
+
+### 2.1.0 (26.12.23) — Apple 로그인(Firebase), 통신사 위젯 KT 지원 {#android-2-1-0}
+
+> 🔔 **배포 일자:** 2026-12-23
+
+#### 새로운 기능 {#android-2-1-0-new-features}
+
+- **Apple 로그인 (Firebase)** : Firebase 인증을 사용하는 Apple 로그인 옵션이 추가되었습니다. Apple 로그인(Firebase) 옵션을 사용하는 앱은 푸시 알림 설정이 필요합니다.
+- **통신사 위젯 KT 지원** : 통신사 위젯에서 KT 회선의 음성, 영상·부가, SMS, 데이터 사용량을 표시합니다.
+
+---
+
+## 업데이트 방법 {#how-to-update}
+
+### 앱소스 {#how-to-update-app-source}
+
+앱소스의 변경 사항을 앱에 반영하려면 아래 경로에서 신규 버전의 앱을 다시 빌드하여 적용 가능합니다.
+
+> [!INFO] 업데이트 적용
+> [**나쵸코드 대시보드**](https://nachocode.io/?utm_source=docs&utm_medium=documentation&utm_campaign=devguide) > **앱 빌드** > **Android 앱 빌드** 또는 **iOS 앱 빌드** > **새 버전 만들기**
+
+---
+
+> [!TIP] 문의하기
+>
+> nachocode는 지속적으로 사용자의 개발 경험
+> 향상을 위해 최선을 다하겠습니다.
+> 추가적인 요청이나 문의사항은 언제든지
+> 지원팀에게 [이메일](mailto:support@nachocode.io)을 보내주세요. 감사합니다.
+>
 
 ---
 # Release: ver.2.0 (2026-12-02)
@@ -21817,7 +23507,7 @@ URL: https://developer.nachocode.io/docs/releases/v2/release-v-2-0
 
 # Release: ver.2.0 (2026-12-02)
 
-> 🔔 **최신화 일자:** 2026-12-10
+> 🔔 **최신화 일자:** 2026-12-24
 
 **ver.2.0**은 nachocode **Version 2**의 첫 번째 릴리즈입니다.
 
@@ -21827,7 +23517,7 @@ Version 2는 SDK와 앱소스를 처음부터 다시 정리한 버전입니다. 
 | ------------------- | ----------------------- | ---------- |
 | [SDK](#sdk)         | [2.0.0](#sdk-2-0-0)     | 2026-12-02 |
 | [iOS](#ios)         | [2.0.1](#ios-2-0-1)     | 2026-12-10 |
-| [Android](#android) | [2.0.2](#android-2-0-2) | 2026-12-10 |
+| [Android](#android) | [2.0.6](#android-2-0-6) | 2026-12-21 |
 
 ---
 
@@ -22076,6 +23766,46 @@ if (result.status === 'error') {
 ---
 
 ## Android {#android}
+
+### 2.0.6 (26.12.21) — 웹뷰 캐시 삭제 동작 개선 {#android-2-0-6}
+
+> 🔔 **배포 일자:** 2026-12-21
+
+#### 개선 및 수정 사항 {#android-2-0-6-fixes}
+
+- **웹뷰 캐시 삭제** : 캐시를 삭제할 때 삭제 시점이 함께 기록되며, 앱을 처음 설치했을 때는 웹뷰의 캐시, 방문 기록, 폼 데이터, 쿠키, 웹 스토리지가 모두 삭제됩니다. Version 1 앱소스와 동일하게 동작합니다.
+
+---
+
+### 2.0.5 (26.12.16) — 카카오 공유 수정 {#android-2-0-5}
+
+> 🔔 **배포 일자:** 2026-12-16
+
+#### 개선 및 수정 사항 {#android-2-0-5-fixes}
+
+- **카카오 공유** : `kakao.share()` 요청 시 공유 종류가 올바르게 인식되지 않아 공유가 실패하던 문제가 수정되었습니다.
+
+---
+
+### 2.0.4 (26.12.16) — 글꼴 크기 고정 {#android-2-0-4}
+
+> 🔔 **배포 일자:** 2026-12-16
+
+#### 개선 및 수정 사항 {#android-2-0-4-fixes}
+
+- **글꼴 크기 고정** : 기기의 글꼴 크기 설정과 관계없이 웹뷰의 글자 크기가 고정됩니다. 앱 설정 화면, 인앱 브라우저 주소창, 무료(테스트) 앱 팝업·차단 화면의 글자 크기도 기기 글꼴 크기 설정에 영향을 받지 않습니다.
+
+---
+
+### 2.0.3 (26.12.15) — 탭바 선택 표시 개선 {#android-2-0-3}
+
+> 🔔 **배포 일자:** 2026-12-15
+
+#### 개선 및 수정 사항 {#android-2-0-3-fixes}
+
+- **탭 선택 표시** : 탭을 누르면 웹 페이지 로딩을 기다리지 않고 선택 표시가 먼저 바뀝니다.
+
+---
 
 ### 2.0.2 (26.12.10) — 제스처 내비게이션·세이프 에리어 개선 {#android-2-0-2}
 

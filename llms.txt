@@ -46,6 +46,10 @@ nachocode는 웹사이트를 Android·iOS 네이티브 앱으로 만들어 주�
 - [개인화 푸시 알림 API Endpoints](https://developer.nachocode.io/docs/api/push/personal-push.endpoints): nachocode 개인화 푸시 API의 모든 엔드포인트에 대한 요청과 응답 구조 및 사용 방법을 안내합니다.
 - [토픽 푸시 알림 API Endpoints](https://developer.nachocode.io/docs/api/push/topic-push.endpoints): nachocode 토픽 푸시 API의 모든 엔드포인트에 대한 요청과 응답 구조 및 사용 방법을 안내합니다.
 - [전체 푸시 알림 API Endpoints](https://developer.nachocode.io/docs/api/push/all-push.endpoints): nachocode 전체 푸시 API의 모든 엔드포인트에 대한 요청과 응답 구조 및 사용 방법을 안내합니다.
+- [푸시 알림 V3 API 개요](https://developer.nachocode.io/docs/api/push/v3/intro): nachocode 푸시 알림 V3 API의 공통 규칙을 안내합니다. 인증, 요청 한도, 멱등 키(Idempotency-Key), ID와 시각 형식, 크레딧 차감과 환급, 에러 응답 형식을 다룹니다.
+- [푸시 알림 V3 발송 API Endpoints](https://developer.nachocode.io/docs/api/push/v3/notifications.endpoints): nachocode 푸시 알림 V3 API의 발송 엔드포인트와 발송 결과 조회 엔드포인트의 요청과 응답 구조, 변수 치환, 마케팅 푸시, 에러 케이스를 안내합니다.
+- [푸시 알림 V3 예약 API Endpoints](https://developer.nachocode.io/docs/api/push/v3/schedules.endpoints): nachocode 푸시 알림 V3 API로 만든 예약 푸시를 조회하고 취소하는 엔드포인트의 요청과 응답 구조, 에러 케이스를 안내합니다.
+- [푸시 알림 V3 템플릿 API Endpoints](https://developer.nachocode.io/docs/api/push/v3/push-templates.endpoints): nachocode 푸시 알림 V3 API의 템플릿 생성, 조회, 수정, 삭제 엔드포인트의 요청과 응답 구조, 변수 fallback 규칙, 에러 케이스를 안내합니다.
 - [앱 유저 관리 API Endpoints](https://developer.nachocode.io/docs/api/app-user/user-management.endpoints): nachocode 앱 유저 관리 API의 모든 엔드포인트에 대한 요청과 응답 구조 및 사용 방법을 안내합니다.
 - [마케팅 동의 관리 API Endpoints](https://developer.nachocode.io/docs/api/app-user/user-preferences.endpoints): nachocode 앱 유저의 마케팅 푸시 알림 수신 동의 관리 API의 모든 엔드포인트에 대한 요청과 응답 구조 및 사용 방법을 안내합니다.
 - [푸시알림 V2 API Endpoints](https://developer.nachocode.io/docs/api/push/v2/endpoints): nachocode 개인화 푸시 API의 모든 엔드포인트에 대한 요청과 응답 구조 및 사용 방법을 안내합니다.
@@ -110,6 +114,7 @@ nachocode는 웹사이트를 Android·iOS 네이티브 앱으로 만들어 주�
 ## 릴리즈 노트
 
 - [nachocode Version 2 릴리즈 노트](https://developer.nachocode.io/docs/releases/v2/intro): nachocode Client SDK와 앱소스(Android, iOS) Version 2의 릴리즈 노트를 마이너 버전별로 확인할 수 있습니다.
+- [Release: ver.2.1 (2026-12-23)](https://developer.nachocode.io/docs/releases/v2/release-v-2-1): nachocode 앱소스(Android, iOS) ver.2.1의 릴리즈노트입니다. Apple 로그인(Firebase) 옵션, iOS 비밀번호 자동완성, 통신사 위젯 KT 지원이 추가되었습니다.
 - [Release: ver.2.0 (2026-12-02)](https://developer.nachocode.io/docs/releases/v2/release-v-2-0): nachocode Client SDK와 앱소스(Android, iOS) ver.2.0의 릴리즈노트입니다. SDK와 앱소스의 통신 방식, 요청·에러 처리 방식을 새로 정리하고 Android 앱소스를 Kotlin으로 전환했으며, 탭바 커스터마이징 기능이 추가되었습니다.
 - [nachocode Client SDK 릴리즈 노트](https://developer.nachocode.io/docs/releases/v1/sdk/intro): nachocode Client SDK Version 1 릴리즈 버전별 변경 사항을 확인할 수 있습니다.
 - [Release: ver.1.11.4 (2026-11-26)](https://developer.nachocode.io/docs/releases/v1/sdk/release-v-1-11-4): nachocode Client SDK ver.1.11.4의 릴리즈노트입니다.
