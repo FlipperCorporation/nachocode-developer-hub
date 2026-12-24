@@ -325,7 +325,7 @@ const sidebars: SidebarsConfig = {
       label: 'V2',
       collapsed: false,
       link: { type: 'doc', id: 'releases/v2/intro' },
-      items: ['releases/v2/release-v-2-0'],
+      items: ['releases/v2/release-v-2-1', 'releases/v2/release-v-2-0'],
     },
     {
       type: 'category',
