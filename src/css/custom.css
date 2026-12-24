@@ -686,20 +686,9 @@ video {
     url('/fonts/pretendard/Pretendard-Black.subset.woff') format('woff');
 }
 
-html,
-body,
-h1,
-h2,
-h3,
-h4,
-h5,
-h6,
-p,
-label,
 button,
-div,
-a {
-  font-family: 'Pretendard' !important;
+input {
+  font-family: inherit;
 }
 
 .underlined-subtitle {

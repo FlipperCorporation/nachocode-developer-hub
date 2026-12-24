@@ -1,0 +1,1037 @@
+/**
+ * nachocode 디자인 톤을 Docusaurus(Infima)에 입히는 스타일.
+ * 색상 토큰(--brand-*, --neutral-*, --semantic-*)은 custom.css 의 :root 에 있다.
+ * custom.css 다음에 로드된다 (docusaurus.config.ts 의 customCss 순서).
+ */
+
+/* ------------------------------------------------------------------ */
+/* 1. 변수                                                              */
+/* ------------------------------------------------------------------ */
+
+:root {
+  --ifm-color-primary: var(--brand-primary-600);
+  --ifm-color-primary-dark: var(--brand-primary-700);
+  --ifm-color-primary-darker: var(--brand-primary-800);
+  --ifm-color-primary-darkest: var(--brand-primary-900);
+  --ifm-color-primary-light: var(--brand-primary-500);
+  --ifm-color-primary-lighter: var(--brand-primary-400);
+  --ifm-color-primary-lightest: var(--brand-primary-100);
+
+  /* 글자색으로 쓰는 주황. 600은 흰 배경에서 대비가 3:1 이하라 본문에는 800을 쓴다. */
+  --nacho-accent-text: var(--brand-primary-800);
+  --nacho-border: var(--neutral-gray-200);
+  --nacho-code-bg: #1d1b19;
+  --nacho-code-border: rgba(255, 255, 255, 0.08);
+
+  --ifm-font-family-base:
+    'Pretendard', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  /* 고정폭 글꼴에 한글이 없으면 OS 기본 글꼴로 떨어지므로 Pretendard를 먼저 둔다. */
+  --ifm-font-family-monospace:
+    'SFMono-Regular', Menlo, Consolas, 'Liberation Mono', 'Pretendard',
+    monospace;
+
+  --ifm-font-color-base: var(--neutral-text-2);
+  --ifm-heading-color: var(--neutral-text-1);
+  --ifm-heading-font-weight: 700;
+  --ifm-heading-line-height: 1.4;
+  --ifm-h1-font-size: 2.375rem;
+  --ifm-h2-font-size: 1.625rem;
+  --ifm-h3-font-size: 1.3125rem;
+  --ifm-h4-font-size: 1.0625rem;
+  --ifm-h5-font-size: 0.9375rem;
+
+  --ifm-link-color: var(--nacho-accent-text);
+  --ifm-link-hover-color: var(--brand-primary-900);
+
+  --ifm-global-radius: 8px;
+  --ifm-toc-border-color: var(--nacho-border);
+  --ifm-hr-background-color: var(--nacho-border);
+  --ifm-hr-margin-vertical: 3rem;
+
+  --ifm-navbar-height: 64px;
+  --ifm-navbar-padding-horizontal: 24px;
+  --ifm-navbar-shadow: none;
+  --ifm-navbar-link-color: var(--neutral-text-3);
+  --ifm-navbar-link-hover-color: var(--neutral-text-1);
+
+  --doc-sidebar-width: 288px;
+  --ifm-menu-color: var(--neutral-text-3);
+  --ifm-menu-color-active: var(--nacho-accent-text);
+  --ifm-menu-color-background-active: var(--brand-primary-100);
+  --ifm-menu-color-background-hover: var(--neutral-gray-100);
+  --ifm-menu-link-padding-horizontal: 12px;
+  --ifm-menu-link-padding-vertical: 7px;
+
+  --ifm-code-font-size: 0.875em;
+  --ifm-pre-padding: 20px;
+  --ifm-pre-line-height: 1.7;
+
+  --docusaurus-announcement-bar-height: 44px;
+  --docusaurus-highlighted-code-line-bg: rgba(249, 109, 50, 0.18);
+
+  --search-local-input-active-border-color: var(--brand-primary-600);
+  --search-local-highlight-color: var(--nacho-accent-text);
+  --search-local-modal-background: var(--neutral-gray-white);
+  --search-local-modal-shadow:
+    0 0 0 1px var(--neutral-gray-200), 0 16px 48px rgba(20, 19, 17, 0.12);
+  --search-local-hit-background: var(--neutral-gray-100);
+  --search-local-hit-shadow: none;
+  --search-local-hit-color: var(--neutral-text-2);
+  --search-local-hit-active-color: var(--nacho-accent-text);
+  --search-local-muted-color: var(--neutral-gray-700);
+}
+
+body {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+::selection {
+  background: var(--brand-primary-200);
+}
+
+:where(a, button, input, [tabindex]):focus-visible {
+  outline: 2px solid var(--brand-primary-600);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* 2. 공지 바 · 네비바                                                   */
+/* ------------------------------------------------------------------ */
+
+.theme-announcement-bar.theme-announcement-bar {
+  background-color: var(--neutral-gray-950);
+  color: var(--neutral-gray-white);
+  border-bottom: 0;
+  min-height: 44px;
+}
+
+.theme-announcement-bar [class*='announcementBarContent'] {
+  padding: 6px 0;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.theme-announcement-bar.theme-announcement-bar a {
+  margin-left: 8px;
+  white-space: nowrap;
+  color: var(--brand-primary-400);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.theme-announcement-bar.theme-announcement-bar a:hover {
+  color: var(--brand-primary-300);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.theme-announcement-bar .close {
+  color: var(--neutral-gray-white);
+  opacity: 0.7;
+}
+
+.theme-announcement-bar .close svg {
+  width: 12px;
+  height: 12px;
+}
+
+.navbar {
+  border-bottom: 1px solid var(--nacho-border);
+}
+
+.navbar__logo {
+  display: flex;
+  align-items: center;
+  height: 22px;
+  margin-right: 10px;
+}
+
+.navbar__logo img {
+  width: auto;
+  height: 22px;
+}
+
+.navbar__brand {
+  margin-right: 20px;
+}
+
+.navbar__title {
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--brand-primary-100);
+  color: var(--nacho-accent-text);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.navbar__item {
+  padding: 8px 14px;
+  border-radius: 8px;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.navbar__link:hover {
+  background: var(--neutral-gray-100);
+}
+
+.navbar__link--active,
+.navbar__link--active:hover {
+  color: var(--nacho-accent-text);
+}
+
+.navbar__search-input {
+  height: 40px;
+  border-radius: 999px;
+  background-color: var(--neutral-gray-100);
+  background-position-x: 14px;
+  font-family: inherit;
+  font-size: 14px;
+}
+
+.navbar__search-input::placeholder {
+  color: var(--neutral-gray-700);
+}
+
+@media (min-width: 577px) {
+  .navbar__search-input {
+    width: 220px;
+    padding-left: 40px;
+  }
+}
+
+/* 검색 테마의 CSS 모듈(클래스 3~4개)이 나중에 로드되므로 그보다 우선순위를 높인다. */
+.navbar [class*='searchBar_'] [class*='dropdownMenu_'] {
+  border-radius: 16px;
+}
+
+.navbar [class*='searchBar_'] [class*='dropdownMenu_'] [class*='suggestion_'] {
+  border-radius: 10px;
+}
+
+.navbar
+  [class*='searchBar_']
+  [class*='dropdownMenu_']
+  [class*='suggestion_'][class*='cursor_'] {
+  background-color: var(--brand-primary-100);
+}
+
+.navbar-sidebar__brand {
+  box-shadow: none;
+  border-bottom: 1px solid var(--nacho-border);
+}
+
+/* ------------------------------------------------------------------ */
+/* 3. 사이드바                                                          */
+/* ------------------------------------------------------------------ */
+
+.theme-doc-sidebar-container .menu {
+  padding: 20px 12px 32px;
+}
+
+.menu__link {
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.55;
+  word-break: keep-all;
+}
+
+.menu__list-item:not(:first-child) {
+  margin-top: 2px;
+}
+
+.menu__list-item-collapsible {
+  border-radius: 8px;
+}
+
+.menu__list .menu__list {
+  margin: 2px 0 6px 14px;
+  padding-left: 8px;
+  border-left: 1px solid var(--nacho-border);
+}
+
+.menu__link--active {
+  font-weight: 600;
+}
+
+/* 현재 문서를 담고 있는 상위 카테고리는 색만 바꾸고 배경은 현재 문서에만 준다. */
+.menu__list-item-collapsible--active,
+.menu__list-item-collapsible .menu__link--active {
+  background: transparent;
+}
+
+.menu__list-item-collapsible--active .menu__link--active[aria-current='page'],
+.menu__list-item-collapsible:has(> .menu__link[aria-current='page']) {
+  background: var(--ifm-menu-color-background-active);
+}
+
+.menu__caret::before,
+.menu__link--sublist-caret::after {
+  background-size: 1.25rem 1.25rem;
+  opacity: 0.55;
+}
+
+.menu__caret::before {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+.menu__link--sublist-caret::after {
+  width: 1.25rem;
+  height: 1.25rem;
+  min-width: 1.25rem;
+}
+
+button.button[class*='collapseSidebarButton'] {
+  border: 0;
+  border-top: 1px solid var(--nacho-border);
+  background: var(--neutral-gray-white);
+}
+
+button.button[class*='collapseSidebarButton']:hover {
+  background: var(--neutral-gray-100);
+}
+
+button.button[class*='collapseSidebarButton'] svg {
+  opacity: 0.5;
+}
+
+/* ------------------------------------------------------------------ */
+/* 4. 문서 본문                                                         */
+/* ------------------------------------------------------------------ */
+
+.main-wrapper .theme-doc-markdown {
+  line-height: 1.75;
+  /* 한글이 음절 중간에서 끊기지 않게 어절 단위로 줄바꿈한다. */
+  word-break: keep-all;
+  overflow-wrap: break-word;
+}
+
+[class*='docItemContainer'] {
+  padding-top: 8px;
+}
+
+.theme-doc-breadcrumbs.theme-doc-breadcrumbs {
+  margin-bottom: 20px;
+}
+
+.breadcrumbs__item:not(:last-child)::after {
+  margin: 0 8px;
+  opacity: 0.4;
+}
+
+.breadcrumbs__link,
+.breadcrumbs__item--active .breadcrumbs__link {
+  padding: 0;
+  background: none;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--neutral-gray-700);
+}
+
+.breadcrumbs__item--active .breadcrumbs__link {
+  color: var(--neutral-text-1);
+  font-weight: 600;
+}
+
+a.breadcrumbs__link:hover {
+  background: none;
+  color: var(--nacho-accent-text);
+}
+
+.markdown.theme-doc-markdown h1:first-child,
+[class*='generatedIndexPage'] h1 {
+  --ifm-h1-font-size: 2.375rem;
+  margin-bottom: 24px;
+  letter-spacing: -1px;
+}
+
+/* Infima가 .markdown > h2 에서 크기 변수를 다시 정하므로 같은 자리에서 덮어쓴다. */
+.markdown.theme-doc-markdown > h2 {
+  --ifm-h2-font-size: 1.625rem;
+  margin-top: 56px;
+  margin-bottom: 18px;
+  letter-spacing: -0.6px;
+}
+
+.markdown.theme-doc-markdown > h3 {
+  --ifm-h3-font-size: 1.3125rem;
+  margin-top: 40px;
+  margin-bottom: 14px;
+  letter-spacing: -0.4px;
+}
+
+.markdown.theme-doc-markdown > h4 {
+  margin-top: 28px;
+  margin-bottom: 10px;
+}
+
+/* 구분선·최신화 일자 바로 뒤 제목은 여백이 겹치지 않게 한다. */
+.markdown.theme-doc-markdown > :is(hr, hr + br) + :is(h2, h3, h4) {
+  margin-top: 0;
+}
+
+.markdown.theme-doc-markdown > .doc-date + h2 {
+  margin-top: 40px;
+}
+
+.markdown.theme-doc-markdown > h2 + h3,
+.markdown.theme-doc-markdown > h3 + h4 {
+  margin-top: 20px;
+}
+
+/* 문서마다 인라인 스타일로 다르게 그린 구분선을 한 모양으로 맞춘다. */
+.theme-doc-markdown hr {
+  height: 1px;
+  border: 0 !important;
+  opacity: 1 !important;
+}
+
+/* 문단 사이 여백용으로 넣은 줄바꿈. 여백은 각 요소의 margin으로 준다. */
+.markdown.theme-doc-markdown > br {
+  display: none;
+}
+
+/* 제목 안의 링크·코드는 제목과 같은 색으로 둔다. */
+.theme-doc-markdown :is(h1, h2, h3, h4, h5) a:not(.hash-link) {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--neutral-gray-300);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 5px;
+}
+
+.theme-doc-markdown :is(h1, h2, h3, h4, h5) a:not(.hash-link):hover {
+  color: var(--nacho-accent-text);
+  text-decoration-color: currentColor;
+}
+
+.theme-doc-markdown :is(h1, h2, h3, h4, h5) code {
+  padding: 0;
+  background: none;
+  font-size: 0.94em;
+}
+
+.theme-doc-markdown .hash-link {
+  color: var(--brand-primary-600);
+}
+
+.theme-doc-markdown :is(p, li, td, dd) > a:not(.button),
+.theme-doc-markdown :is(p, li, td, dd) > :is(strong, em) > a {
+  font-weight: 500;
+  text-decoration: underline;
+  text-decoration-color: var(--brand-primary-300);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+}
+
+.theme-doc-markdown :is(p, li, td, dd) > a:not(.button):hover,
+.theme-doc-markdown :is(p, li, td, dd) > :is(strong, em) > a:hover {
+  text-decoration-color: currentColor;
+}
+
+.theme-doc-markdown strong {
+  color: var(--neutral-text-1);
+  font-weight: 600;
+}
+
+.theme-doc-markdown :is(a, th) strong,
+.theme-doc-markdown :is(h1, h2, h3, h4, h5) strong {
+  color: inherit;
+  font-weight: inherit;
+}
+
+.theme-doc-markdown :is(ul, ol) {
+  padding-left: 24px;
+}
+
+.theme-doc-markdown li + li {
+  margin-top: 6px;
+}
+
+.theme-doc-markdown li::marker {
+  color: var(--neutral-gray-600);
+}
+
+.theme-doc-markdown p > img,
+.theme-doc-markdown li img:not([class]) {
+  border: 1px solid var(--nacho-border);
+  border-radius: 12px;
+}
+
+/* 인라인 코드 */
+code {
+  border: 0;
+  border-radius: 6px;
+  background: var(--neutral-gray-150);
+  color: var(--neutral-gray-900);
+}
+
+:not(pre) > code {
+  padding: 0.15em 0.4em;
+}
+
+a > code {
+  color: inherit;
+}
+
+/* 인용 */
+.theme-doc-markdown blockquote {
+  padding: 4px 0 4px 18px;
+  border-left: 3px solid var(--neutral-gray-300);
+  color: var(--neutral-text-3);
+}
+
+/* 최신화·배포 일자 (components/common/message/doc-blockquote.tsx) */
+.theme-doc-markdown .doc-date {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 32px;
+  color: var(--neutral-gray-700);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.theme-doc-markdown .doc-date svg {
+  flex: none;
+  color: var(--neutral-gray-600);
+}
+
+.theme-doc-markdown .doc-date time {
+  font-variant-numeric: tabular-nums;
+}
+
+/* 버전 배지 (components/svg/badge-with-version.tsx) */
+.version-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 24px;
+  padding: 0 9px 0 7px;
+  border: 1px solid var(--nacho-border);
+  border-radius: 7px;
+  background: var(--neutral-gray-white);
+  color: var(--neutral-gray-700);
+  font-size: 12.5px;
+  font-style: normal;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+
+.version-badge__type {
+  color: var(--neutral-text-1);
+  font-weight: 600;
+}
+
+.theme-doc-markdown a.version-badge-link.version-badge-link {
+  text-decoration: none;
+}
+
+.version-badge-link:hover .version-badge {
+  border-color: var(--neutral-gray-400);
+  background: var(--neutral-gray-100);
+}
+
+/* ------------------------------------------------------------------ */
+/* 5. 표                                                               */
+/* ------------------------------------------------------------------ */
+
+.theme-doc-markdown table {
+  width: fit-content;
+  max-width: 100%;
+  margin-bottom: 24px;
+  border: 1px solid var(--nacho-border);
+  border-radius: 14px;
+  font-size: 14.5px;
+  line-height: 1.65;
+}
+
+.theme-doc-markdown table thead tr,
+.theme-doc-markdown table tr,
+.theme-doc-markdown table tr:nth-child(2n) {
+  background: transparent;
+  border: 0;
+}
+
+.theme-doc-markdown table thead tr {
+  background: var(--neutral-gray-100);
+}
+
+.theme-doc-markdown table :is(th, td) {
+  padding: 11px 16px;
+  border: 0;
+}
+
+.theme-doc-markdown table th {
+  color: var(--neutral-text-3);
+  font-size: 13.5px;
+  font-weight: 600;
+  text-align: left;
+}
+
+.theme-doc-markdown table tbody td {
+  border-top: 1px solid var(--nacho-border);
+  white-space: normal;
+}
+
+/* 첫 열(이름)과 코드 값은 끊지 않고, 긴 설명만 줄바꿈한다. */
+.theme-doc-markdown table td:first-child,
+.theme-doc-markdown table td code {
+  white-space: nowrap;
+}
+
+.theme-doc-markdown table td:not(:first-child) {
+  min-width: 96px;
+}
+
+.theme-doc-markdown table td:last-child:not(:first-child) {
+  min-width: 200px;
+}
+
+/* ------------------------------------------------------------------ */
+/* 6. 코드 블록                                                         */
+/* ------------------------------------------------------------------ */
+
+.theme-code-block.theme-code-block {
+  margin-bottom: 24px;
+  border-radius: 14px;
+  box-shadow: none;
+}
+
+.theme-code-block pre {
+  font-size: 13.5px;
+  border-radius: 14px;
+}
+
+.theme-code-block pre code {
+  color: inherit;
+  background: none;
+  font-size: inherit;
+}
+
+.theme-code-block [class*='codeBlockTitle'] {
+  padding: 12px 20px;
+  border-bottom: 1px solid var(--nacho-code-border);
+  color: var(--neutral-gray-400);
+  font-size: 13px;
+}
+
+.theme-code-block [class*='buttonGroup'] button {
+  border: 1px solid var(--nacho-code-border);
+  border-radius: 8px;
+  background: #2b2826;
+  color: var(--neutral-gray-300);
+}
+
+.theme-code-block:hover [class*='buttonGroup'] button {
+  opacity: 0.85;
+}
+
+/* 스크롤바는 코드 블록의 어두운 배경에 맞춘다. */
+.theme-code-block pre {
+  scrollbar-color: rgba(255, 255, 255, 0.24) transparent;
+}
+
+/* ------------------------------------------------------------------ */
+/* 7. 안내 박스                                                         */
+/* ------------------------------------------------------------------ */
+
+.alert {
+  --ifm-alert-border-left-width: 0;
+  --ifm-alert-border-radius: 14px;
+  --ifm-alert-shadow: none;
+  --ifm-alert-color: var(--neutral-text-2);
+  --ifm-alert-padding-horizontal: 20px;
+  --ifm-alert-padding-vertical: 16px;
+}
+
+.alert--secondary {
+  --ifm-alert-background-color: var(--neutral-gray-100);
+  --ifm-alert-foreground-color: var(--neutral-gray-800);
+  --ifm-alert-border-color: var(--neutral-gray-400);
+}
+
+.alert--info {
+  --ifm-alert-background-color: #f0f7fe;
+  --ifm-alert-foreground-color: var(--semantic-blue-800);
+  --ifm-alert-border-color: var(--semantic-blue-300);
+}
+
+.alert--success {
+  --ifm-alert-background-color: #eefaf2;
+  --ifm-alert-foreground-color: var(--semantic-green-900);
+  --ifm-alert-border-color: var(--semantic-green-300);
+}
+
+.alert--warning {
+  --ifm-alert-background-color: #fff6ec;
+  --ifm-alert-foreground-color: var(--semantic-orange-900);
+  --ifm-alert-border-color: var(--semantic-orange-300);
+}
+
+.alert--danger {
+  --ifm-alert-background-color: #fef0f2;
+  --ifm-alert-foreground-color: var(--semantic-red-800);
+  --ifm-alert-border-color: var(--semantic-red-300);
+}
+
+.theme-admonition.theme-admonition {
+  margin-bottom: 20px;
+  color: var(--neutral-text-2);
+  font-size: 15px;
+  line-height: 1.7;
+}
+
+.theme-admonition [class*='admonitionHeading'] {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--ifm-alert-foreground-color);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.5;
+  text-transform: none;
+}
+
+.theme-admonition [class*='admonitionHeading']:not(:last-child) {
+  margin-bottom: 6px;
+}
+
+.theme-admonition [class*='admonitionHeading'] :is(strong, a, em) {
+  color: inherit;
+  font-weight: inherit;
+}
+
+.theme-admonition [class*='admonitionIcon'] {
+  display: inline-flex;
+  margin-right: 0;
+}
+
+.theme-admonition [class*='admonitionIcon'] svg {
+  width: 18px;
+  height: 18px;
+}
+
+.theme-admonition code {
+  background: rgba(255, 255, 255, 0.75);
+}
+
+.theme-admonition pre code {
+  background: none;
+}
+
+.theme-admonition .theme-code-block {
+  margin-bottom: 12px;
+}
+
+.theme-doc-markdown .theme-admonition :is(p, li) > a,
+.theme-doc-markdown .theme-admonition :is(p, li) > :is(strong, em) > a {
+  color: var(--ifm-alert-foreground-color);
+  text-decoration-color: var(--ifm-alert-border-color);
+}
+
+/* ------------------------------------------------------------------ */
+/* 8. 목차 · 이전/다음 · 카테고리 카드                                     */
+/* ------------------------------------------------------------------ */
+
+.table-of-contents {
+  font-size: 13px;
+  line-height: 1.5;
+  word-break: keep-all;
+}
+
+.table-of-contents__left-border {
+  border-left: 1px solid var(--nacho-border);
+}
+
+.table-of-contents__link {
+  color: var(--neutral-gray-700);
+}
+
+.table-of-contents :is(strong, em) {
+  font-weight: inherit;
+}
+
+.table-of-contents code {
+  padding: 0;
+  background: none;
+  color: inherit;
+  font-size: 0.95em;
+}
+
+.table-of-contents__link:hover,
+.table-of-contents__link:hover code {
+  color: var(--neutral-text-1);
+}
+
+.table-of-contents__link--active,
+.table-of-contents__link--active:hover,
+.table-of-contents__link--active code {
+  color: var(--nacho-accent-text);
+  font-weight: 600;
+}
+
+.theme-doc-toc-mobile.theme-doc-toc-mobile {
+  border-radius: 14px;
+  background: var(--neutral-gray-100);
+}
+
+.pagination-nav {
+  gap: 16px;
+}
+
+.pagination-nav__link {
+  padding: 18px 22px;
+  border: 1px solid var(--nacho-border);
+  border-radius: 16px;
+  transition:
+    border-color 0.2s,
+    background-color 0.2s;
+}
+
+.pagination-nav__link:hover {
+  border-color: var(--neutral-gray-300);
+  background: var(--neutral-gray-100);
+}
+
+.pagination-nav__sublabel {
+  color: var(--neutral-gray-700);
+  font-size: 13px;
+}
+
+.pagination-nav__label {
+  color: var(--neutral-text-1);
+  font-size: 16px;
+  font-weight: 600;
+  word-break: keep-all;
+}
+
+.theme-doc-card-container.card {
+  --ifm-card-border-radius: 20px;
+  padding: 24px;
+  border: 1px solid var(--nacho-border);
+  box-shadow: none;
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s;
+}
+
+.theme-doc-card-container.card:hover {
+  border-color: var(--neutral-gray-300);
+  box-shadow: 0 8px 32px rgba(20, 19, 17, 0.06);
+}
+
+.theme-doc-card-heading.theme-doc-card-heading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 10px;
+  color: var(--neutral-text-1);
+  font-size: 17px;
+}
+
+.theme-doc-card-description.theme-doc-card-description {
+  display: -webkit-box;
+  margin-bottom: 0;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-height: 1.6;
+  white-space: normal;
+  word-break: keep-all;
+  color: var(--neutral-gray-700);
+  font-size: 14px;
+}
+
+/* ------------------------------------------------------------------ */
+/* 9. 푸터 (theme/Footer/Layout)                                        */
+/* ------------------------------------------------------------------ */
+
+.footer {
+  --ifm-footer-background-color: var(--neutral-gray-white);
+  --ifm-footer-link-color: var(--neutral-text-3);
+  --ifm-footer-link-hover-color: var(--nacho-accent-text);
+  --ifm-footer-title-color: var(--neutral-text-2);
+  padding: 64px 24px 40px;
+  border-top: 1px solid var(--nacho-border);
+}
+
+.footer__inner {
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.footer__top {
+  display: flex;
+  justify-content: space-between;
+  gap: 48px;
+}
+
+.footer__top [class*='footerLogoLink'] {
+  opacity: 1;
+}
+
+.footer__top .footer__links {
+  display: grid;
+  grid-template-columns: repeat(3, 170px);
+  gap: 40px;
+  margin: 0;
+}
+
+.footer__top .footer__col {
+  margin: 0;
+  padding: 0;
+}
+
+.footer__title {
+  margin-bottom: 14px;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.footer__item {
+  margin-top: 0;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 2.1;
+}
+
+.footer__item svg {
+  opacity: 0.45;
+}
+
+.footer__legal {
+  margin-top: 64px;
+  padding-top: 20px;
+  border-top: 1px solid var(--nacho-border);
+  color: var(--neutral-gray-700);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+/* ------------------------------------------------------------------ */
+/* 10. 작은 화면                                                        */
+/* ------------------------------------------------------------------ */
+
+@media (max-width: 996px) {
+  :root {
+    --ifm-navbar-padding-horizontal: 16px;
+    --ifm-h1-font-size: 1.75rem;
+    --ifm-h2-font-size: 1.4375rem;
+    --ifm-h3-font-size: 1.1875rem;
+    --ifm-hr-margin-vertical: 2.25rem;
+  }
+
+  .markdown.theme-doc-markdown h1:first-child,
+  [class*='generatedIndexPage'] h1 {
+    --ifm-h1-font-size: 1.75rem;
+    margin-bottom: 18px;
+  }
+
+  .markdown.theme-doc-markdown > h2 {
+    --ifm-h2-font-size: 1.4375rem;
+    margin-top: 44px;
+  }
+
+  .markdown.theme-doc-markdown > h3 {
+    --ifm-h3-font-size: 1.1875rem;
+  }
+
+  .theme-announcement-bar [class*='announcementBarContent'] {
+    font-size: 13px;
+    line-height: 1.4;
+  }
+
+  .navbar__brand {
+    margin-right: 0;
+  }
+
+  .navbar-sidebar .menu__link {
+    font-size: 15px;
+  }
+
+  .footer__top {
+    flex-direction: column;
+  }
+
+  .footer__top .footer__links {
+    grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+    gap: 32px 24px;
+  }
+
+  .footer__legal {
+    margin-top: 40px;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* 11. 랜딩 페이지 (components/home)                                     */
+/* ------------------------------------------------------------------ */
+
+.home-code {
+  --ifm-pre-padding: 24px;
+}
+
+.home-code .theme-code-block.theme-code-block {
+  margin: 0;
+  border-radius: 0;
+}
+
+.home-code .theme-code-block pre {
+  border-radius: 0;
+}
+
+/* 한 줄짜리 스크립트 태그가 잘리지 않게 줄바꿈한다. */
+.home-code--wrap pre code {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.home-stage {
+  background:
+    radial-gradient(
+      120% 60% at 50% 108%,
+      rgba(255, 255, 255, 0.55) 0%,
+      rgba(255, 255, 255, 0.12) 70%,
+      transparent 71%
+    ),
+    var(--brand-primary-600);
+}
+
+.home-stage__phone {
+  transform: translateX(-50%);
+  animation: home-phone-in 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@keyframes home-phone-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, var(--home-phone-from, 36px));
+  }
+}
+
+.home-cta {
+  background: url('/img/home/cta-bg-mobile.webp') center / 100% 100% no-repeat;
+}
+
+@media (min-width: 768px) {
+  .home-cta {
+    background-image: url('/img/home/cta-bg.webp');
+  }
+}

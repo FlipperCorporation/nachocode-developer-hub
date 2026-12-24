@@ -49,7 +49,7 @@ export function YouTubePlayer({
   return (
     <figure className="mx-0 mb-6">
       <div
-        className={`relative w-full overflow-hidden bg-black border border-[#00000014] rounded-lg ${frameClass} ${className}`}
+        className={`relative w-full overflow-hidden rounded-2xl border border-solid border-neutral-gray-200 bg-neutral-gray-100 ${frameClass} ${className}`}
       >
         {playing ? (
           <iframe
@@ -94,7 +94,7 @@ export function YouTubePlayer({
         )}
       </div>
       {caption && (
-        <figcaption className="mt-2 text-center text-sm text-[#757575]">
+        <figcaption className="mt-2 text-center text-sm text-neutral-gray-700">
           {caption}
         </figcaption>
       )}

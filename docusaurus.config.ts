@@ -1,8 +1,8 @@
 import type * as Preset from '@docusaurus/preset-classic';
 import type { Config } from '@docusaurus/types';
-import { themes as prismThemes } from 'prism-react-renderer';
 
 import llmsTxtPlugin from './src/plugins/llms-txt';
+import { nachocodePrismTheme } from './src/utils/prism-theme';
 
 const config: Config = {
   title: 'nachocode Developer',
@@ -130,7 +130,7 @@ const config: Config = {
       {
         docs: { sidebarPath: './sidebars.ts' },
         blog: false,
-        theme: { customCss: './src/css/custom.css' },
+        theme: { customCss: ['./src/css/custom.css', './src/css/theme.css'] },
         gtag:
           process.env.NODE_ENV === 'production'
             ? {
@@ -157,12 +157,17 @@ const config: Config = {
     docs: { sidebar: { hideable: true, autoCollapseCategories: true } },
     announcementBar: {
       id: 'sdk_release_v2_0_0',
-      content: `📢 <b><a target="_blank" href="/docs/releases/v2/release-v-2-0">nachocode Client SDK v2.0.0</a>이 배포되었습니다!</b> 🚀`,
+      content: `nachocode Client SDK v2.0.0이 배포되었습니다. <a href="/docs/releases/v2/release-v-2-0">릴리즈 노트 보기</a>`,
       isCloseable: true,
     },
     navbar: {
-      title: 'nachocode Developer',
-      logo: { alt: 'nachocode', src: 'android-chrome-512x512.png' },
+      title: 'Developer',
+      logo: {
+        alt: 'nachocode',
+        src: 'img/brand/nachocode-logo.svg',
+        width: 144,
+        height: 22,
+      },
       items: [
         {
           to: 'docs/guide/intro', // Guide의 시작 페이지로 이동
@@ -202,7 +207,13 @@ const config: Config = {
       ],
     },
     footer: {
-      style: 'dark',
+      logo: {
+        alt: 'nachocode',
+        src: 'img/brand/nachocode-logo.svg',
+        href: '/',
+        width: 157,
+        height: 24,
+      },
       links: [
         {
           title: 'Docs',
@@ -249,7 +260,7 @@ const config: Config = {
       ],
       copyright: `Copyright © ${new Date().getFullYear()} Flipper Corporation, Inc. All Rights Reserved.`,
     },
-    prism: { theme: prismThemes.github, darkTheme: prismThemes.dracula },
+    prism: { theme: nachocodePrismTheme },
   } satisfies Preset.ThemeConfig,
 
   scripts: [

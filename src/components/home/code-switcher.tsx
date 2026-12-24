@@ -14,7 +14,7 @@ const CodeSwitcher: React.FC<CodeSwitcherProps> = ({ tabs }) => {
   return (
     <>
       {tabs.map(tab => (
-        <CodeBlock key={tab.label} label={tab.label} snippets={tab.snippets} />
+        <CodeBlock key={tab.label} snippets={tab.snippets} />
       ))}
     </>
   );

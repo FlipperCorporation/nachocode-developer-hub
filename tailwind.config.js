@@ -4,11 +4,43 @@ module.exports = {
     './src/pages/**/*.{js,ts,jsx,tsx}',
     './src/components/**/*.{js,ts,jsx,tsx}',
     './src/app/**/*.{js,ts,jsx,tsx}',
+    './src/theme/**/*.{js,ts,jsx,tsx}',
     './src/**/*.mdx',
   ],
   theme: {
     extend: {
       colors: {
+        brand: {
+          primary: {
+            100: '#FEF0EB',
+            200: '#FEDCCE',
+            300: '#FCC0A7',
+            400: '#FBA37E',
+            500: '#FA8757',
+            600: '#F96D32',
+            700: '#D45D2B',
+            800: '#B14D24',
+          },
+        },
+        neutral: {
+          gray: {
+            white: '#FFFFFF',
+            100: '#F8F8F8',
+            150: '#F0F0F0',
+            200: '#E8E8E7',
+            300: '#D3D3D2',
+            400: '#BBBAB9',
+            500: '#A3A1A0',
+            700: '#6E6C69',
+            900: '#2D2A26',
+            950: '#141311',
+          },
+          text: {
+            1: '#191919',
+            2: '#313131',
+            3: '#4B4B4B',
+          },
+        },
         nacho: {
           1: '#FFFBE6',
           2: '#FFF1B8',

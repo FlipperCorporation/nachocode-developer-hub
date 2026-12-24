@@ -1,29 +1,37 @@
-import Tag from '@site/src/components/common/tag/default-tag';
+import Link from '@docusaurus/Link';
+import { type IconProps } from '@site/src/components/svg/icons';
 import React from 'react';
 
 interface IFeatureCardProps {
+  Icon: React.ComponentType<IconProps>;
   title: string;
   description: string;
-  isReady?: boolean;
+  to: string;
 }
 
 const FeatureCard: React.FC<IFeatureCardProps> = ({
+  Icon,
   title,
   description,
-  isReady = false,
+  to,
 }) => {
   return (
-    <div className="mx-auto flex size-full h-[207px] w-[384px] max-w-full flex-col items-start justify-center gap-[16px] rounded-[16px] bg-gray-1 p-[36px] max-nacho-sm:h-auto">
-      <div className="flex w-full items-center justify-between">
-        <h3 className="m-0 break-keep text-sm-text1 !font-bold nacho-sm:text-text1">
+    <Link
+      to={to}
+      className="group flex flex-col gap-6 rounded-[28px] bg-neutral-gray-100 p-7 text-neutral-text-3 no-underline transition-colors duration-200 hover:bg-neutral-gray-150 hover:text-neutral-text-3 hover:no-underline lg:p-8"
+    >
+      <span className="flex size-11 items-center justify-center rounded-square bg-brand-primary-600 text-neutral-gray-white">
+        <Icon size={22} />
+      </span>
+      <span className="flex flex-col gap-3">
+        <span className="text-[20px] font-bold leading-[1.4] tracking-[-0.5px] text-neutral-text-1 lg:text-[22px]">
           {title}
-        </h3>
-        {isReady && <Tag>준비중</Tag>}
-      </div>
-      <p className="m-0 text-sm-text2 text-gray-7 nacho-sm:text-text2">
-        {description}
-      </p>
-    </div>
+        </span>
+        <span className="text-[16px] font-medium leading-[1.6]">
+          {description}
+        </span>
+      </span>
+    </Link>
   );
 };
 

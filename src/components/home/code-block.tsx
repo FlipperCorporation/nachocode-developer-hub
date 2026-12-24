@@ -1,79 +1,59 @@
-'use client';
+import CodeBlock from '@theme/CodeBlock';
+import React, { useState } from 'react';
 
-import { useState } from 'react';
-import CopyToClipboard from 'react-copy-to-clipboard';
-import SyntaxHighlighter from 'react-syntax-highlighter';
-import { hybrid } from 'react-syntax-highlighter/dist/esm/styles/hljs';
-
-import CopyIconSvg from '@site/src/components/svg/copy-icon';
-import React from 'react';
-
-interface CodeBlockProps {
-  label: string;
-  snippets: { [key: string]: string };
+interface CodePanelProps {
+  /** 이름 → 코드. 두 개 이상이면 헤더가 탭이 된다. */
+  snippets: Record<string, string>;
+  language?: string;
+  /** 강조할 줄. 예: '{2}' */
+  highlight?: string;
+  className?: string;
 }
 
-const CodeBlock: React.FC<CodeBlockProps> = ({ snippets }) => {
-  const [selectedSnippet, setSelectedSnippet] = useState<string>(
-    Object.keys(snippets)[0]
-  ); // 기본값은 첫 번째 키
+/** 랜딩 페이지의 어두운 코드 패널. 본문은 문서와 같은 테마 CodeBlock을 쓴다. */
+const CodePanel: React.FC<CodePanelProps> = ({
+  snippets,
+  language = 'javascript',
+  highlight,
+  className = '',
+}) => {
+  const names = Object.keys(snippets);
+  const [selected, setSelected] = useState(names[0]);
+  // 같은 자리에서 snippets가 바뀌어도 없는 이름을 가리키지 않게 한다.
+  const current = selected in snippets ? selected : names[0];
 
   return (
-    <div className="flex min-h-[352px] w-full max-w-[576px] flex-col rounded-[10px] bg-gray-9">
-      <div className="flex items-center justify-between rounded-t-[10px] bg-gray-black px-6 py-4">
-        <div className="flex items-center gap-4 overflow-auto max-nacho-sm:pr-4">
-          {Object.keys(snippets).map(key => (
-            <div
-              role="button"
-              key={key}
-              onClick={() => setSelectedSnippet(key)}
-              onKeyDown={() => {
-                setSelectedSnippet(key);
-              }}
-              tabIndex={0}
-              className={`whitespace-nowrap break-keep text-[16px] font-medium leading-[28px] ${
-                key === selectedSnippet
-                  ? 'text-gray-4'
-                  : 'text-gray-6 hover:text-gray-4'
+    <div
+      className={`home-code flex min-w-0 flex-col overflow-hidden rounded-[24px] bg-[#1d1b19] ${className}`}
+    >
+      <div className="flex items-center gap-1 overflow-x-auto border-0 border-b border-solid border-[#ffffff14] px-4 py-3">
+        {names.length === 1 ? (
+          <span className="px-2 py-1 text-[14px] font-medium text-neutral-gray-400">
+            {names[0]}
+          </span>
+        ) : (
+          names.map(name => (
+            <button
+              key={name}
+              type="button"
+              aria-pressed={name === current}
+              onClick={() => setSelected(name)}
+              className={`whitespace-nowrap rounded-square border-0 px-3 py-1 text-[14px] font-medium leading-[24px] transition-colors ${
+                name === current
+                  ? 'bg-[#ffffff1f] text-neutral-gray-white'
+                  : 'bg-transparent text-neutral-gray-400 hover:text-neutral-gray-white'
               }`}
             >
-              {key}
-            </div>
-          ))}
-        </div>
-        <CopyToClipboard
-          text={snippets[selectedSnippet]}
-          onCopy={() => {
-            console.log('Copied:', snippets[selectedSnippet]);
-          }}
-        >
-          <button
-            type="button"
-            className="transition-transform duration-200 hover:scale-125 active:scale-75 max-nacho-sm:hidden"
-          >
-            <CopyIconSvg />
-          </button>
-        </CopyToClipboard>
+              {name}
+            </button>
+          ))
+        )}
       </div>
-
-      {/* Code snippet display */}
-      <div className="flex items-center justify-start rounded-b-[10px] px-6 py-5">
-        <SyntaxHighlighter
-          language="javascript"
-          style={hybrid}
-          customStyle={{
-            backgroundColor: '#191919',
-          }}
-          wrapLines // 줄을 감싸도록 설정
-          lineProps={{
-            style: { whiteSpace: 'pre-wrap', wordBreak: 'break-word' }, // 줄바꿈 설정
-          }}
-        >
-          {snippets[selectedSnippet]}
-        </SyntaxHighlighter>
-      </div>
+      <CodeBlock language={language} metastring={highlight}>
+        {snippets[current]}
+      </CodeBlock>
     </div>
   );
 };
 
-export default CodeBlock;
+export default CodePanel;

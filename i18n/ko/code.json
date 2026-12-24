@@ -1,0 +1,13 @@
+{
+  "theme.SearchBar.label": { "message": "문서 검색" },
+  "theme.SearchBar.noResultsText": { "message": "검색 결과가 없습니다" },
+  "theme.SearchBar.seeAll": { "message": "전체 결과 보기" },
+  "theme.SearchPage.existingResultsTitle": {
+    "message": "\"{query}\" 검색 결과"
+  },
+  "theme.SearchPage.emptyResultsTitle": { "message": "문서 검색" },
+  "theme.SearchPage.documentsFound.plurals": {
+    "message": "문서 {count}개를 찾았습니다"
+  },
+  "theme.SearchPage.noResultsText": { "message": "일치하는 문서가 없습니다" }
+}
