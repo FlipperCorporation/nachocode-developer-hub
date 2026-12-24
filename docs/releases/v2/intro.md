@@ -23,7 +23,7 @@ import { ThumbnailImage } from '@site/src/components/common/image/thumbnail-imag
 
 <ThumbnailImage src='/img/docs/releases/release_note_app_source.png'/>
 
-> 🔔 **최신화 일자:** 2026-12-10
+> 🔔 **최신화 일자:** 2026-12-24
 
 nachocode Client SDK와 앱소스(Android, iOS) **Version 2**의 업데이트 내용을 정리한 릴리즈 노트입니다.
 
@@ -59,7 +59,8 @@ Version 2부터 SDK, iOS 앱소스, Android 앱소스는 아래 규칙으로 버
 
 | 버전                       | 릴리즈 날짜 | SDK   | iOS   | Android | 주요 내용                                                                 |
 | -------------------------- | ----------- | ----- | ----- | ------- | ------------------------------------------------------------------------- |
-| [ver.2.0](./release-v-2-0) | 2026-11-30  | 2.0.0 | 2.0.1 | 2.0.2   | Android Kotlin 전환, SDK 통신·요청·에러 처리 방식 개편, 탭바 커스터마이징 |
+| [ver.2.1](./release-v-2-1) | 2026-12-23  | -     | 2.1.0 | 2.1.0   | Apple 로그인(Firebase), 비밀번호 자동완성, 통신사 위젯 KT 지원            |
+| [ver.2.0](./release-v-2-0) | 2026-11-30  | 2.0.0 | 2.0.1 | 2.0.6   | Android Kotlin 전환, SDK 통신·요청·에러 처리 방식 개편, 탭바 커스터마이징 |
 
 :::info Version 1 릴리즈 노트
 Version 1의 릴리즈 노트는 [SDK](/docs/releases/v1/sdk/intro), [Android 앱소스](/docs/releases/v1/app-source/android/intro), [iOS 앱소스](/docs/releases/v1/app-source/ios/intro)에서 확인할 수 있습니다.
