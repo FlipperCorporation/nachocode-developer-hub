@@ -129,7 +129,9 @@ Firebase Analytics 기능은 새로 빌드된 버전의 앱부터 적용됩니�
 | [8. 재빌드](#apple-login-step-8)                   | nachocode 대시보드 | ✅      | ✅  |
 
 :::info Android는 왜 단계가 더 많나요?
-iOS에는 Apple 로그인이 시스템 기능으로 내장되어 있지만, Android에는 없습니다. 그래서 Android 앱은 Firebase가 여는 **Apple 웹 로그인 화면**을 사용하며, 이 화면을 쓰기 위해 Apple Developer에 서비스 ID와 비공개 키를 등록해야 합니다.
+iOS에는 Apple 로그인이 시스템 기능으로 내장되어 있지만, Android에는 없습니다.  
+그래서 Android 앱은 Firebase가 여는 **Apple 웹 로그인 화면**을 사용하며,  
+이 화면을 쓰기 위해 Apple Developer에 서비스 ID와 비공개 키를 등록해야 합니다.
 :::
 
 :::warning 준비물
@@ -140,7 +142,8 @@ iOS에는 Apple 로그인이 시스템 기능으로 내장되어 있지만, Andr
 
 - **[ 앱 기능 > 푸시 알림 > 설정 ]에 Firebase 구성 파일이 등록되어 있는지 확인**
 
-Firebase 로그인은 **푸시 알림 설정에 등록한 Firebase 프로젝트를 그대로 사용**합니다. 푸시 알림이 꺼져 있으면 애플 로그인을 켤 수 없으니, 아직 설정하지 않았다면 [구성 파일 다운로드](#prerequisite-step-3)부터 업로드까지 먼저 진행해 주세요.
+Firebase 로그인은 **푸시 알림 설정에 등록한 Firebase 프로젝트를 그대로 사용**합니다.  
+푸시 알림이 꺼져 있으면 애플 로그인을 켤 수 없으니, 아직 설정하지 않았다면 [구성 파일 다운로드](#prerequisite-step-3)부터 업로드까지 먼저 진행해 주세요.
 
 <br/>
 
@@ -165,7 +168,8 @@ https://{Firebase 프로젝트 ID}.firebaseapp.com/__/auth/handler
 ### 3. [Apple Developer](https://developer.apple.com/account/resources/identifiers/list/serviceId)에서 서비스 ID 등록 {#apple-login-step-3}
 
 1. **[ Certificates, Identifiers & Profiles > Identifiers ]에서 [ + ] 버튼을 누르고 [ Services IDs ] 선택**
-2. 설명(Description)과 식별자(Identifier)를 입력하고 등록합니다. 식별자는 앱의 번들 ID와 다르게 지정합니다. (ex. `com.nachocode.myapp.signin`)
+2. 설명(Description)과 식별자(Identifier)를 입력하고 등록합니다.  
+   식별자는 앱의 번들 ID와 다르게 지정합니다. (ex. `com.nachocode.myapp.signin`)
 3. 등록한 서비스 ID를 다시 선택해 **[ Sign In with Apple ]** 을 체크하고 **[ Configure ]** 를 누릅니다.
 4. 아래 값을 입력하고 **[ Done ] → [ Continue ] → [ Save ]** 까지 눌러 저장합니다.
 
@@ -216,7 +220,7 @@ https://{Firebase 프로젝트 ID}.firebaseapp.com/__/auth/handler
 
 ![firebase_android_add_fingerprint](/img/docs/google/firebase_android_add_fingerprint.png)
 
-등록해야 하는 지문은 두 가지입니다. 구글 로그인을 연동하면서 이미 등록했다면 이 단계는 건너뛰어도 됩니다.
+등록해야 하는 지문은 두 가지입니다. Google 로그인을 연동하면서 이미 등록했다면 이 단계는 건너뛰어도 됩니다.
 
 | 지문                        | 확인하는 곳                                                                                                                                       |
 | --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -275,13 +279,13 @@ Firebase 로그인은 새로 빌드된 버전의 앱부터 적용됩니다.
 
 ---
 
-## **구글 로그인 연동하기** {#google-login}
+## **Google 로그인 연동하기** {#google-login}
 
 - _since :_ <BadgeWithVersion type="SDK" version="v2.1.0" link="/docs/releases/v2/release-v-2-1#sdk-2-1-0" /> <BadgeWithVersion type="Android" version="v2.1.2" link="/docs/releases/v2/release-v-2-1#android" /> <BadgeWithVersion type="iOS" version="v2.1.1" link="/docs/releases/v2/release-v-2-1#ios" />
 
 [`firebase.login('google')`](./reference#login)은 [`google` 네임스페이스](../google/reference)와 **같은 설정**을 사용합니다.
 
-- **구글 로그인을 처음 연동하는 경우** : [구글 (`google`) - 연동하기](../google/integrate)의 절차를 모두 진행합니다.
+- **Google 로그인을 처음 연동하는 경우** : [구글 (`google`) - 연동하기](../google/integrate)의 절차를 모두 진행합니다.
 - **이미 `google` 네임스페이스를 사용 중인 경우** : 추가 설정 없이 **Android 앱소스 2.1.2, iOS 앱소스 2.1.1 이상**으로 새 버전의 앱을 빌드하면 됩니다.
 
 ---
