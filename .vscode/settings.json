@@ -51,6 +51,7 @@
     "targeturl",
     "touchstart",
     "UDID",
-    "visibilitychange"
+    "visibilitychange",
+    "webcredentials"
   ]
 }

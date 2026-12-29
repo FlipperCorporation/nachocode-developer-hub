@@ -38,7 +38,8 @@ import { ThumbnailImage } from '@site/src/components/common/image/thumbnail-imag
 
 ![iOS Only](https://img.shields.io/badge/iOS-Only-gray?logo=apple)
 
-사용자가 로그인할 때마다 아이디와 비밀번호를 직접 입력하지 않도록, iOS 앱의 로그인 화면에서 **저장된 비밀번호를 자동완성**하고 **새 계정을 저장**하는 방법을 안내합니다.
+사용자가 로그인할 때마다 아이디와 비밀번호를 직접 입력하지 않도록,  
+iOS 앱의 로그인 화면에서 **저장된 비밀번호를 자동완성**하고 **새 계정을 저장**하는 방법을 안내합니다.
 
 ---
 
@@ -86,7 +87,8 @@ Safari는 로그인에 성공하면 비밀번호를 저장할지 직접 묻고, 
 
 ### 1. 웹 서버에 AASA 파일 배포 {#publish-aasa}
 
-로그인 페이지가 있는 도메인에 **apple-app-site-association**(**AASA**) 파일을 배포합니다. 이 파일은 도메인의 소유자가 앱을 신뢰한다는 것을 iOS에 증명합니다.
+로그인 페이지가 있는 도메인에 **apple-app-site-association**(**AASA**) 파일을 배포합니다.  
+이 파일은 도메인의 소유자가 앱을 신뢰한다는 것을 iOS에 증명합니다.
 
 아래 내용으로 파일을 만들어 `https://{도메인}/.well-known/apple-app-site-association` 경로로 제공하세요.
 
@@ -148,7 +150,8 @@ Safari는 로그인에 성공하면 비밀번호를 저장할지 직접 묻고, 
 - 한글 도메인은 퓨니코드로 변환해서 입력합니다. (ex. `xn--3e0b707e.kr`)
 
 :::info
-**[ Universal Link 설정 ]** 과는 별개의 설정입니다. 유니버셜 링크에 이미 등록한 도메인이라도 비밀번호 자동완성에 사용하려면 이곳에 추가해야 합니다.
+**[ Universal Link 설정 ]** 과는 별개의 설정입니다.  
+유니버셜 링크에 이미 등록한 도메인이라도 비밀번호 자동완성에 사용하려면 이곳에 추가해야 합니다.
 :::
 
 #### 2-3. [ 앱 빌드 ] → [ iOS 앱 빌드 ] → [ 새 버전 만들기 ] 버튼을 클릭하여 빌드 {#rebuild}
@@ -156,7 +159,8 @@ Safari는 로그인에 성공하면 비밀번호를 저장할지 직접 묻고, 
 ![nachocode_build_ios_new_version](/img/docs/apple/nachocode_build_ios_new_version.png)
 
 :::warning
-도메인을 추가하거나 삭제한 내용은 **새로 빌드한 버전의 앱부터** 적용됩니다. 앱에 필요한 **Associated Domains** 권한은 빌드할 때 자동으로 추가됩니다.
+도메인을 추가하거나 삭제한 내용은 **새로 빌드한 버전의 앱부터** 적용됩니다.  
+앱에 필요한 **Associated Domains** 권한은 빌드할 때 자동으로 추가됩니다.
 :::
 
 ---
@@ -179,8 +183,9 @@ iOS와 Android가 아이디와 비밀번호 입력란을 정확히 구분하도�
 | 로그인 비밀번호                      | `current-password` |
 | 회원가입·비밀번호 변경의 새 비밀번호 | `new-password`     |
 
-:::tip
-아이디와 비밀번호를 서로 다른 화면에서 입력받는 경우에도 각 입력란에 속성을 지정하면 자동완성이 동작합니다. 자세한 내용은 [Apple 공식 문서](https://developer.apple.com/documentation/security/enabling-password-autofill-on-an-html-input-element)를 참고하세요.
+:::tip Apple 공식 문서
+아이디와 비밀번호를 서로 다른 화면에서 입력받는 경우에도 각 입력란에 속성을 지정하면 자동완성이 동작합니다.  
+자세한 내용은 [Apple 공식 문서](https://developer.apple.com/documentation/security/enabling-password-autofill-on-an-html-input-element)를 참고하세요.
 :::
 
 ---
@@ -277,5 +282,6 @@ console.log(result.status, result.errorCode, result.message);
 ---
 
 :::tip 기술 지원
-nachocode 팀은 여러분의 성공적인 프로젝트 구현을 위해 항상 도움을 준비하고 있습니다. **비밀번호 자동완성 설정에 어려움**이 있거나 **추가적인 기술적인 질문이나 피드백**이 있다면 언제든지 [**nachocode 지원팀**](mailto:support@nachocode.io)에 문의 해주세요.
+nachocode 팀은 여러분의 성공적인 프로젝트 구현을 위해 항상 도움을 준비하고 있습니다.  
+**비밀번호 자동완성 설정에 어려움**이 있거나 **추가적인 기술적인 질문이나 피드백**이 있다면 언제든지 [**nachocode 지원팀**](mailto:support@nachocode.io)에 문의 해주세요.
 :::
