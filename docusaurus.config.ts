@@ -156,8 +156,8 @@ const config: Config = {
     image: 'img/og-image.png',
     docs: { sidebar: { hideable: true, autoCollapseCategories: true } },
     announcementBar: {
-      id: 'sdk_release_v2_0_0',
-      content: `nachocode Client SDK v2.0.0이 배포되었습니다. <a href="/docs/releases/v2/release-v-2-0">릴리즈 노트 보기</a>`,
+      id: 'sdk_release_v2_1_0',
+      content: `nachocode Client SDK v2.1.0이 배포되었습니다. <a href="/docs/releases/v2/release-v-2-1">릴리즈 노트 보기</a>`,
       isCloseable: true,
     },
     navbar: {
