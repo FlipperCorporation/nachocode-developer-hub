@@ -30,7 +30,7 @@ import { ThumbnailImage } from '@site/src/components/common/image/thumbnail-imag
 <ThumbnailImage src='/img/docs/thumbnails/GUIDE/deep-link.png'/>
 
 > 🚀 **추가된 버전:** <BadgeWithVersion type="iOS" version="v1.5.1" link="/docs/releases/v1/app-source/ios/release-v-1-5-1" />  
-> 🔔 **최신화 일자:** 2026-06-26
+> 🔔 **최신화 일자:** 2026-12-29
 
 ![iOS Only](https://img.shields.io/badge/iOS-Only-gray?logo=apple)
 
@@ -184,6 +184,11 @@ AASA 파일은 **JSON 포맷이지만 확장자가 없고** `Content-Type`은 �
   - `"*"` 와 `"?*"` 와일드카드로 세부 조정도 가능합니다.
   - `paths`에 `*`를 넣으면 모든 경로를 의미하며, `"/*"`는 루트 포함 모든 경로, `"/path*"`는 path로 시작하는 모든 경로 등을 표현합니다.
   - 지정한 경로만 앱으로 열리고, 그 외 경로는 앱으로 열리지 않습니다.
+
+:::info 비밀번호 자동완성도 같은 파일을 사용합니다
+iOS 앱의 로그인 화면에서 저장된 비밀번호를 자동완성하려면 이 파일에 `webcredentials`를 추가하세요.  
+➡️ [iOS 비밀번호 자동완성 가이드](/docs/guide/password-autofill#aasa-with-universal-link)
+:::
 
 ---
 

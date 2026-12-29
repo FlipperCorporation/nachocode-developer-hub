@@ -25,12 +25,13 @@ import { ThumbnailImage } from '@site/src/components/common/image/thumbnail-imag
 <ThumbnailImage src='/img/docs/thumbnails/SDK/apple.png'/>
 
 > 🚀 **추가된 버전 :** <BadgeWithVersion type="SDK" version="v1.4.0" link="/docs/releases/v1/sdk/release-v-1-4-0" /> <BadgeWithVersion type="iOS" version="v1.4.0" link="/docs/releases/v1/app-source/ios/release-v-1-4-0" />  
-> 🔔 **최신화 일자:** 2026-06-26
+> 🔔 **최신화 일자:** 2026-12-29
 
 ![iOS-Only](https://img.shields.io/badge/iOS_only-gray?logo=apple)
 
 :::info 참고
-**이 네임스페이스는 현재 iOS에서만 지원됩니다.**
+**이 네임스페이스는 현재 iOS에서만 지원됩니다.**  
+Android에서도 Apple 로그인을 제공하려면 `firebase` 네임스페이스의 [`firebase.login('apple')`](../firebase/reference#login)을 사용하세요. ([연동하기](../firebase/integrate#apple-login))
 :::
 
 ---

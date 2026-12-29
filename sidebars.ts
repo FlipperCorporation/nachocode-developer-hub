@@ -115,6 +115,7 @@ const sidebars: SidebarsConfig = {
         'guide/safe-area/safe-area-examples',
       ],
     },
+    'guide/password-autofill',
     'guide/check-store-id',
     'guide/faq',
   ],

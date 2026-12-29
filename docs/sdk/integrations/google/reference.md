@@ -25,7 +25,7 @@ import { ThumbnailImage } from '@site/src/components/common/image/thumbnail-imag
 <ThumbnailImage src='/img/docs/thumbnails/SDK/google.png'/>
 
 > 🚀 **추가된 버전 :** <BadgeWithVersion type="SDK" version="v1.5.0" link="/docs/releases/v1/sdk/release-v-1-5-0" /> <BadgeWithVersion type="Android" version="v1.5.0" link="/docs/releases/v1/app-source/android/release-v-1-5-0" /> <BadgeWithVersion type="iOS" version="v1.5.0" link="/docs/releases/v1/app-source/ios/release-v-1-5-0" />  
-> 🔔 **최신화 일자:** 2026-04-08
+> 🔔 **최신화 일자:** 2026-12-29
 
 :::warning 연동을 마치셨나요?
 SDK 메서드를 사용하기 위해선 필수 선행 작업으로 [**연동하기**](./integrate)를 마쳐야합니다.
@@ -312,5 +312,6 @@ Nachocode.google.logout(result => {
 
 - Google 로그인은 **Firebase 인증 기반**으로 동작하며, `idToken`은 서버 인증에 활용할 수 있습니다.
 - 로그아웃 후에는 `isLoggedIn()` 호출 시 `false`가 반환됩니다.
+- Apple 로그인과 구글 로그인을 같은 방식으로 처리하려면 [`firebase.login()`](../firebase/reference#login)을 사용할 수 있습니다. 두 네임스페이스는 **로그인 세션을 공유**합니다. ([Firebase 세션 알아두기](../firebase/reference#firebase-session))
 
 :::

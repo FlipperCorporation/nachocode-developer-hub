@@ -1,7 +1,7 @@
 ---
 sidebar_label: 레퍼런스
 pagination_label: 레퍼런스 (Reference)
-description: nachocode SDK의 `firebase` 네임스페이스로 Firebase Analytics 이벤트 로깅, 사용자 속성 설정 및 삭제 기능을 쉽게 구현할 수 있습니다.
+description: nachocode SDK의 `firebase` 네임스페이스로 Firebase Analytics 이벤트 로깅과 사용자 속성 관리, Android·iOS 공통 Apple·구글 로그인(Firebase 로그인)을 쉽게 구현할 수 있습니다.
 keywords:
   [
     Firebase Analytics,
@@ -14,6 +14,17 @@ keywords:
     firebase integration,
     firebase event logging,
     firebase user properties,
+    Firebase 로그인,
+    파이어베이스 로그인,
+    Firebase 애플 로그인,
+    안드로이드 애플 로그인,
+    Android 애플 로그인,
+    Firebase 구글 로그인,
+    Firebase ID 토큰,
+    firebase login,
+    firebase authentication,
+    firebase apple login,
+    firebase id token,
   ]
 image: /img/docs/thumbnails/SDK/firebase.png
 ---
@@ -26,7 +37,7 @@ import { ThumbnailImage } from '@site/src/components/common/image/thumbnail-imag
 <ThumbnailImage src='/img/docs/thumbnails/SDK/firebase.png'/>
 
 > 🚀 **추가된 버전 :** <BadgeWithVersion type="SDK" version="v1.11.0" link="/docs/releases/v1/sdk/release-v-1-11-0" /> <BadgeWithVersion type="Android" version="v1.11.0" link="/docs/releases/v1/app-source/android/release-v-1-11-0" /> <BadgeWithVersion type="iOS" version="v1.11.0" link="/docs/releases/v1/app-source/ios/release-v-1-11-0" />  
-> 🔔 **최신화 일자:** 2026-07-20
+> 🔔 **최신화 일자:** 2026-12-29
 
 :::warning 연동을 마치셨나요?
 SDK 메서드를 사용하기 위해선 필수 선행 작업으로 [**연동하기**](./integrate)를 마쳐야합니다.
@@ -34,9 +45,21 @@ SDK 메서드를 사용하기 위해선 필수 선행 작업으로 [**연동하�
 
 ## **개요** {#overview}
 
-`firebase` 네임스페이스는 **Firebase Analytics 기능을 제공**하며, 사용자는 **앱 내 이벤트 로깅 및 사용자 속성 관리**를 수행할 수 있습니다.
+`firebase` 네임스페이스는 **Firebase Analytics**와 **Firebase 로그인** 기능을 제공합니다.
 
-이 네임스페이스를 사용하여 **사용자 행동 추적, 맞춤 이벤트 로깅, 사용자 세그먼트 관리**와 같은 분석 기능을 수행할 수 있습니다.
+- **Firebase Analytics** : 앱 내 이벤트를 로깅하고 사용자 속성을 관리하여 **사용자 행동 추적, 맞춤 이벤트 로깅, 사용자 세그먼트 관리**와 같은 분석 기능을 수행할 수 있습니다.
+- **Firebase 로그인** : **Apple과 구글 로그인**을 하나의 메서드로 제공합니다. **Android와 iOS에서 같은 코드**로 동작하며, 서버에서는 제공자와 플랫폼에 관계없이 **Firebase ID 토큰** 하나만 검증하면 됩니다.
+
+:::tip 어떤 로그인 메서드를 사용해야 하나요?
+
+| 상황                                                     | 권장하는 메서드                                                         |
+| -------------------------------------------------------- | ----------------------------------------------------------------------- |
+| **Android 앱에서도** Apple 로그인을 제공하려는 경우      | [`firebase.login('apple')`](#login)                                     |
+| Apple·구글 로그인을 같은 방식으로 처리하려는 경우        | [`firebase.login()`](#login)                                            |
+| iOS 앱에서만, Firebase 없이 Apple 로그인을 제공하는 경우 | [`apple.login()`](../apple/reference)                                   |
+| 이미 `google` 네임스페이스로 구글 로그인을 구현한 경우   | [`google.login()`](../google/reference#login)을 그대로 사용해도 됩니다. |
+
+:::
 
 :::tip **활용 팁**
 
@@ -66,7 +89,7 @@ Firebase 연동이 완료되고 Analytics가 활성화되었을 경우 nachocode
 
 ### **`FirebaseResult`** {#firebase-result}
 
-Firebase Analytics 요청의 결과 상태를 나타내는 타입입니다.
+**Firebase Analytics** 요청의 결과 상태를 나타내는 타입입니다.
 
 - _since :_ <BadgeWithVersion type="SDK" version="v1.11.0" link="/docs/releases/v1/sdk/release-v-1-11-0" />
 
@@ -95,13 +118,173 @@ export declare type FirebaseResult = {
 
 ---
 
+### **`FirebaseLoginProvider`** {#firebase-login-provider}
+
+로그인 제공자를 나타내는 타입입니다.
+
+- _since :_ <BadgeWithVersion type="SDK" version="v2.1.0" link="/docs/releases/v2/release-v-2-1#sdk-2-1-0" />
+
+```typescript
+export declare type FirebaseLoginProvider = 'google' | 'apple';
+```
+
+---
+
+### **`FirebaseLoginOptions`** {#firebase-login-options}
+
+[`login()`](#login)에 전달하는 옵션입니다. **`apple`에서만 사용**됩니다.
+
+- _since :_ <BadgeWithVersion type="SDK" version="v2.1.0" link="/docs/releases/v2/release-v-2-1#sdk-2-1-0" />
+
+```typescript
+export declare type FirebaseLoginOptions = {
+  /**
+   * Apple에 요청할 정보. 생략하면 ['email', 'fullName']
+   */
+  permissions?: ('email' | 'fullName')[];
+};
+```
+
+---
+
+### **`FirebaseLoginResult`** {#firebase-login-result}
+
+**Firebase 로그인** 메서드의 결과를 나타내는 타입입니다. `status`로 성공 여부를 확인하면 `data`의 타입이 결정됩니다.
+
+- _since :_ <BadgeWithVersion type="SDK" version="v2.1.0" link="/docs/releases/v2/release-v-2-1#sdk-2-1-0" />
+
+```typescript
+export declare type FirebaseLoginSuccessResult<T = undefined> = {
+  status: 'success';
+  statusCode: 200;
+  message: string;
+  /**
+   * 결과 데이터. `logout()`에서는 `undefined`
+   */
+  data: T;
+};
+```
+
+```typescript
+export declare type FirebaseLoginErrorResult = {
+  status: 'error';
+  statusCode: number;
+  /**
+   * 에러 코드
+   */
+  errorCode?: string;
+  /**
+   * 실패 원인
+   */
+  message: string;
+};
+```
+
+```typescript
+export declare type FirebaseLoginResult<T = undefined> =
+  FirebaseLoginSuccessResult<T> | FirebaseLoginErrorResult;
+```
+
+| 필드         | 타입                   | 설명                                                                    |
+| ------------ | ---------------------- | ----------------------------------------------------------------------- |
+| `status`     | `'success' \| 'error'` | 요청 성공 또는 실패 상태                                                |
+| `statusCode` | `number`               | 상태 코드 (성공 시 200). [상태 코드](#firebase-login-status-codes) 참고 |
+| `message`    | `string`               | 결과 메시지. 실패 시 실패 원인                                          |
+| `errorCode`  | `string` _(optional)_  | 실패 시 에러 코드. [에러 코드](#firebase-login-error-codes) 참고        |
+| `data`       | `T`                    | 성공 시 결과 데이터                                                     |
+
+---
+
+### **`FirebaseLoginData`** {#firebase-login-data}
+
+[`login()`](#login)과 [`getUserData()`](#get-user-data)가 성공했을 때 `data`에 담기는 타입입니다.
+
+- _since :_ <BadgeWithVersion type="SDK" version="v2.1.0" link="/docs/releases/v2/release-v-2-1#sdk-2-1-0" />
+
+```typescript
+export declare type FirebaseLoginData = {
+  provider: FirebaseLoginProvider;
+  idToken: string;
+  user: FirebaseUser;
+  apple?: FirebaseAppleData;
+};
+```
+
+| 필드                 | 타입                                        | 설명                                                                             |
+| -------------------- | ------------------------------------------- | -------------------------------------------------------------------------------- |
+| `provider`           | `'google' \| 'apple'`                       | 로그인 제공자                                                                    |
+| `idToken`            | `string`                                    | **Firebase ID 토큰**. 서버에서 [검증](#verify-id-token)하여 사용자를 확인합니다. |
+| `user`               | [`FirebaseUser`](#firebase-user)            | Firebase 사용자 정보                                                             |
+| `apple` _(optional)_ | [`FirebaseAppleData`](#firebase-apple-data) | Apple이 제공한 정보. `provider`가 `apple`일 때만 있습니다.                       |
+
+---
+
+### **`FirebaseUser`** {#firebase-user}
+
+Firebase 사용자를 나타내는 타입입니다.
+
+- _since :_ <BadgeWithVersion type="SDK" version="v2.1.0" link="/docs/releases/v2/release-v-2-1#sdk-2-1-0" />
+
+```typescript
+export declare type FirebaseUser = {
+  uid: string;
+  email?: string;
+  displayName?: string;
+  photoURL?: string;
+  phoneNumber?: string;
+  isEmailVerified?: boolean;
+};
+```
+
+| 필드              | 타입                   | 설명                                                                                |
+| ----------------- | ---------------------- | ----------------------------------------------------------------------------------- |
+| `uid`             | `string`               | **Firebase 사용자 고유 ID**. Apple이나 구글이 발급한 ID가 아닙니다.                 |
+| `email`           | `string` _(optional)_  | 이메일 주소. Apple은 비공개 릴레이 주소(`@privaterelay.appleid.com`)일 수 있습니다. |
+| `displayName`     | `string` _(optional)_  | 사용자 이름. Apple은 첫 로그인에서만 이름을 제공합니다.                             |
+| `photoURL`        | `string` _(optional)_  | 프로필 사진 URL                                                                     |
+| `phoneNumber`     | `string` _(optional)_  | 전화번호                                                                            |
+| `isEmailVerified` | `boolean` _(optional)_ | 이메일 인증 여부                                                                    |
+
+---
+
+### **`FirebaseAppleData`** {#firebase-apple-data}
+
+Apple이 제공한 정보를 나타내는 타입입니다.
+
+- _since :_ <BadgeWithVersion type="SDK" version="v2.1.0" link="/docs/releases/v2/release-v-2-1#sdk-2-1-0" />
+
+```typescript
+export declare type FirebaseAppleData = {
+  identifier: string;
+  token?: string;
+  authorizationCode?: string;
+  name?: {
+    givenName?: string;
+    familyName?: string;
+  };
+};
+```
+
+| 필드                | 제공되는 경우          | 설명                                                                                            |
+| ------------------- | ---------------------- | ----------------------------------------------------------------------------------------------- |
+| `identifier`        | 항상                   | Apple 사용자 고유 식별자. [`apple.login()`](../apple/reference)의 `identifier`와 같은 값입니다. |
+| `token`             | `login()`              | Apple이 발급한 ID 토큰. Firebase ID 토큰(`idToken`)과 다릅니다.                                 |
+| `authorizationCode` | iOS의 `login()`        | Apple 인가 코드                                                                                 |
+| `name`              | iOS의 **첫** `login()` | 사용자 이름                                                                                     |
+
+---
+
 ## **메서드 목록** {#method-list}
 
-| 메서드                                                               | 설명                           | 추가된 버전                                                                                     |
-| -------------------------------------------------------------------- | ------------------------------ | ----------------------------------------------------------------------------------------------- |
-| [`logEvent(eventName, parameters)`](#log-event)                      | Firebase Analytics 이벤트 로깅 | <BadgeWithVersion type="SDK" version="v1.11.0" link="/docs/releases/v1/sdk/release-v-1-11-0" /> |
-| [`setUserProperty(propertyName, propertyValue)`](#set-user-property) | Firebase 사용자 속성 설정      | <BadgeWithVersion type="SDK" version="v1.11.0" link="/docs/releases/v1/sdk/release-v-1-11-0" /> |
-| [`deleteUserProperty(propertyName)`](#delete-user-property)          | Firebase 사용자 속성 삭제      | <BadgeWithVersion type="SDK" version="v1.11.0" link="/docs/releases/v1/sdk/release-v-1-11-0" /> |
+| 메서드                                                               | 설명                                 | 추가된 버전                                                                                       |
+| -------------------------------------------------------------------- | ------------------------------------ | ------------------------------------------------------------------------------------------------- |
+| [`logEvent(eventName, parameters)`](#log-event)                      | Firebase Analytics 이벤트 로깅       | <BadgeWithVersion type="SDK" version="v1.11.0" link="/docs/releases/v1/sdk/release-v-1-11-0" />   |
+| [`setUserProperty(propertyName, propertyValue)`](#set-user-property) | Firebase 사용자 속성 설정            | <BadgeWithVersion type="SDK" version="v1.11.0" link="/docs/releases/v1/sdk/release-v-1-11-0" />   |
+| [`deleteUserProperty(propertyName)`](#delete-user-property)          | Firebase 사용자 속성 삭제            | <BadgeWithVersion type="SDK" version="v1.11.0" link="/docs/releases/v1/sdk/release-v-1-11-0" />   |
+| [`login(provider, options?)`](#login)                                | Apple·구글 계정으로 Firebase 로그인  | <BadgeWithVersion type="SDK" version="v2.1.0" link="/docs/releases/v2/release-v-2-1#sdk-2-1-0" /> |
+| [`isLoggedIn(provider)`](#is-logged-in)                              | 해당 제공자로 로그인되어 있는지 확인 | <BadgeWithVersion type="SDK" version="v2.1.0" link="/docs/releases/v2/release-v-2-1#sdk-2-1-0" /> |
+| [`getUserData(provider)`](#get-user-data)                            | 로그인된 사용자 정보와 ID 토큰 조회  | <BadgeWithVersion type="SDK" version="v2.1.0" link="/docs/releases/v2/release-v-2-1#sdk-2-1-0" /> |
+| [`logout(provider)`](#logout)                                        | 해당 제공자의 로그인 세션 로그아웃   | <BadgeWithVersion type="SDK" version="v2.1.0" link="/docs/releases/v2/release-v-2-1#sdk-2-1-0" /> |
 
 ---
 
@@ -323,6 +506,381 @@ if (result.status === 'success') {
   console.error('사용자 속성 삭제 실패:', result.message);
 }
 ```
+
+---
+
+### **`login(provider, options?)`** {#login}
+
+- _since :_ <BadgeWithVersion type="SDK" version="v2.1.0" link="/docs/releases/v2/release-v-2-1#sdk-2-1-0" /> <BadgeWithVersion type="Android" version="v2.1.2" link="/docs/releases/v2/release-v-2-1#android" /> <BadgeWithVersion type="iOS" version="v2.1.1" link="/docs/releases/v2/release-v-2-1#ios" />
+
+:::warning 주의
+_[연동하기](./integrate)에서 사용할 제공자의 연동이 완료되어야 사용할 수 있으며, **Android 앱소스 2.1.2, iOS 앱소스 2.1.1 이상**에서만 동작합니다._
+:::
+
+#### 타입 정의 {#login-types}
+
+```typescript
+function login(
+  provider: FirebaseLoginProvider,
+  options?: FirebaseLoginOptions
+): Promise<FirebaseLoginResult<FirebaseLoginData>>;
+```
+
+#### 설명 {#login-summary}
+
+제공자의 로그인 화면을 열어 **Firebase에 로그인**합니다.  
+로그인에 성공하면 Firebase 사용자 정보와 함께 서버에서 검증할 수 있는 **Firebase ID 토큰**을 반환합니다.
+
+- **Apple** : iOS에서는 시스템 로그인 창이, Android에서는 Apple 웹 로그인 화면이 열립니다.
+- **구글** : 기기의 구글 계정 선택 화면이 열립니다.
+
+#### 지원 플랫폼 {#login-supported-platforms}
+
+`login` 메서드는 **Android 및 iOS** 네이티브 앱 환경에 대응하며, Web에서는 동작하지 않습니다.
+
+| 플랫폼                                                             | 지원 여부 | 비고               |
+| ------------------------------------------------------------------ | --------- | ------------------ |
+| ![Android](https://img.shields.io/badge/Android-gray?logo=android) | ✅        | 앱소스 2.1.2 이상  |
+| ![iOS](https://img.shields.io/badge/iOS-gray?logo=apple)           | ✅        | 앱소스 2.1.1 이상  |
+| ![Web](/img/docs/chrome-badge.svg)                                 | ❌        | 지원하지 않습니다. |
+
+#### 매개변수 {#login-parameters}
+
+| 이름       | 타입                                                | 필수 여부 | 설명                                           |
+| ---------- | --------------------------------------------------- | --------- | ---------------------------------------------- |
+| `provider` | [`FirebaseLoginProvider`](#firebase-login-provider) | ✅        | 로그인 제공자 (`'google'` 또는 `'apple'`)      |
+| `options`  | [`FirebaseLoginOptions`](#firebase-login-options)   | ❌        | Apple에 요청할 정보. `apple`에서만 사용됩니다. |
+
+#### 반환 값 {#login-returns}
+
+[`Promise<FirebaseLoginResult<FirebaseLoginData>>`](#firebase-login-result)를 반환합니다.
+
+- **성공 시** : `status`가 `'success'`이며, `data`에 [`FirebaseLoginData`](#firebase-login-data)가 담깁니다.
+- **사용자가 취소한 경우** : `status`가 `'error'`, `statusCode`가 `499`입니다. 오류가 아니므로 안내 없이 로그인 화면을 유지하는 것을 권장합니다.
+- **실패 시** : `status`가 `'error'`이며, `errorCode`와 `message`로 원인을 확인할 수 있습니다. ([에러 코드](#firebase-login-error-codes) 참고)
+
+#### 사용 예제 {#login-examples}
+
+##### **로그인 후 서버에서 사용자 확인**
+
+```javascript
+async function loginWithFirebase(provider) {
+  const { status, statusCode, errorCode, message, data } =
+    await Nachocode.firebase.login(provider);
+
+  if (status === 'success') {
+    // 클라이언트가 보낸 uid를 그대로 믿지 말고, 서버에서 ID 토큰을 검증하세요.
+    await fetch('/api/login/firebase', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ idToken: data.idToken }),
+    });
+    return;
+  }
+
+  // 사용자가 로그인 창을 닫은 경우
+  if (statusCode === 499) return;
+
+  console.error('로그인 실패:', errorCode, message);
+}
+
+// Android, iOS에서 같은 코드로 동작합니다.
+loginWithFirebase('apple');
+loginWithFirebase('google');
+```
+
+##### **Apple에 이메일만 요청**
+
+```javascript
+const result = await Nachocode.firebase.login('apple', {
+  permissions: ['email'],
+});
+```
+
+:::warning Apple은 이름을 첫 로그인에서만 제공합니다
+사용자 이름이 필요하다면 첫 로그인 결과의 `data.user.displayName` 또는 `data.apple.name`을 서버에 바로 저장하세요. 이후 로그인에서는 값이 없을 수 있습니다.
+:::
+
+---
+
+### **`isLoggedIn(provider)`** {#is-logged-in}
+
+- _since :_ <BadgeWithVersion type="SDK" version="v2.1.0" link="/docs/releases/v2/release-v-2-1#sdk-2-1-0" /> <BadgeWithVersion type="Android" version="v2.1.2" link="/docs/releases/v2/release-v-2-1#android" /> <BadgeWithVersion type="iOS" version="v2.1.1" link="/docs/releases/v2/release-v-2-1#ios" />
+
+:::warning 주의
+_[연동하기](./integrate)에서 사용할 제공자의 연동이 완료되어야 사용할 수 있으며, **Android 앱소스 2.1.2, iOS 앱소스 2.1.1 이상**에서만 동작합니다._
+:::
+
+#### 타입 정의 {#is-logged-in-types}
+
+```typescript
+function isLoggedIn(
+  provider: FirebaseLoginProvider
+): Promise<FirebaseLoginResult<{ isLoggedIn: boolean }>>;
+```
+
+#### 설명 {#is-logged-in-summary}
+
+현재 Firebase 세션이 **해당 제공자로 로그인한 세션인지** 확인합니다.  
+예를 들어 구글로 로그인한 상태에서 `isLoggedIn('apple')`을 호출하면 `false`를 반환합니다.
+
+iOS에서는 사용자가 기기 설정에서 앱의 **Apple로 로그인 사용을 중단**한 경우에도 `false`를 반환합니다.
+
+#### 지원 플랫폼 {#is-logged-in-supported-platforms}
+
+`isLoggedIn` 메서드는 **Android 및 iOS** 네이티브 앱 환경에 대응하며, Web에서는 동작하지 않습니다.
+
+| 플랫폼                                                             | 지원 여부 | 비고               |
+| ------------------------------------------------------------------ | --------- | ------------------ |
+| ![Android](https://img.shields.io/badge/Android-gray?logo=android) | ✅        | 앱소스 2.1.2 이상  |
+| ![iOS](https://img.shields.io/badge/iOS-gray?logo=apple)           | ✅        | 앱소스 2.1.1 이상  |
+| ![Web](/img/docs/chrome-badge.svg)                                 | ❌        | 지원하지 않습니다. |
+
+#### 매개변수 {#is-logged-in-parameters}
+
+| 이름       | 타입                                                | 필수 여부 | 설명                                      |
+| ---------- | --------------------------------------------------- | --------- | ----------------------------------------- |
+| `provider` | [`FirebaseLoginProvider`](#firebase-login-provider) | ✅        | 로그인 제공자 (`'google'` 또는 `'apple'`) |
+
+#### 반환 값 {#is-logged-in-returns}
+
+`Promise<FirebaseLoginResult<{ isLoggedIn: boolean }>>`를 반환합니다.
+
+- **성공 시** : `status`가 `'success'`이며, `data.isLoggedIn`에 로그인 여부가 담깁니다. 로그인되어 있지 않은 것도 실패가 아니라 `isLoggedIn: false`로 전달됩니다.
+- **실패 시** : `status`가 `'error'`이며, `errorCode`와 `message`로 원인을 확인할 수 있습니다.
+
+#### 사용 예제 {#is-logged-in-examples}
+
+```javascript
+const { status, data } = await Nachocode.firebase.isLoggedIn('apple');
+
+if (status === 'success' && data.isLoggedIn) {
+  console.log('Apple로 로그인되어 있습니다.');
+} else {
+  console.log('Apple로 로그인되어 있지 않습니다.');
+}
+```
+
+:::info
+기기가 네트워크에 연결되어 있지 않으면 로그인한 상태여도 `false`가 반환될 수 있습니다. 서비스의 로그인 유지 여부는 서버의 세션을 기준으로 판단하세요.
+:::
+
+---
+
+### **`getUserData(provider)`** {#get-user-data}
+
+- _since :_ <BadgeWithVersion type="SDK" version="v2.1.0" link="/docs/releases/v2/release-v-2-1#sdk-2-1-0" /> <BadgeWithVersion type="Android" version="v2.1.2" link="/docs/releases/v2/release-v-2-1#android" /> <BadgeWithVersion type="iOS" version="v2.1.1" link="/docs/releases/v2/release-v-2-1#ios" />
+
+:::warning 주의
+_[연동하기](./integrate)에서 사용할 제공자의 연동이 완료되어야 사용할 수 있으며, **Android 앱소스 2.1.2, iOS 앱소스 2.1.1 이상**에서만 동작합니다._
+:::
+
+#### 타입 정의 {#get-user-data-types}
+
+```typescript
+function getUserData(
+  provider: FirebaseLoginProvider
+): Promise<FirebaseLoginResult<FirebaseLoginData>>;
+```
+
+#### 설명 {#get-user-data-summary}
+
+해당 제공자로 로그인된 **사용자 정보와 유효한 Firebase ID 토큰**을 조회합니다. 로그인 화면은 열리지 않습니다.  
+ID 토큰은 발급 후 1시간이 지나면 만료되므로, 서버에 다시 인증해야 할 때 이 메서드로 새 토큰을 받아 사용하세요.
+
+`apple`의 경우 Apple이 제공한 정보(`data.apple`) 중 **`identifier`만** 포함됩니다.
+
+#### 지원 플랫폼 {#get-user-data-supported-platforms}
+
+`getUserData` 메서드는 **Android 및 iOS** 네이티브 앱 환경에 대응하며, Web에서는 동작하지 않습니다.
+
+| 플랫폼                                                             | 지원 여부 | 비고               |
+| ------------------------------------------------------------------ | --------- | ------------------ |
+| ![Android](https://img.shields.io/badge/Android-gray?logo=android) | ✅        | 앱소스 2.1.2 이상  |
+| ![iOS](https://img.shields.io/badge/iOS-gray?logo=apple)           | ✅        | 앱소스 2.1.1 이상  |
+| ![Web](/img/docs/chrome-badge.svg)                                 | ❌        | 지원하지 않습니다. |
+
+#### 매개변수 {#get-user-data-parameters}
+
+| 이름       | 타입                                                | 필수 여부 | 설명                                      |
+| ---------- | --------------------------------------------------- | --------- | ----------------------------------------- |
+| `provider` | [`FirebaseLoginProvider`](#firebase-login-provider) | ✅        | 로그인 제공자 (`'google'` 또는 `'apple'`) |
+
+#### 반환 값 {#get-user-data-returns}
+
+[`Promise<FirebaseLoginResult<FirebaseLoginData>>`](#firebase-login-result)를 반환합니다.
+
+- **성공 시** : `status`가 `'success'`이며, `data`에 [`FirebaseLoginData`](#firebase-login-data)가 담깁니다.
+- **해당 제공자로 로그인되어 있지 않은 경우** : `status`가 `'error'`, `statusCode`가 `401`입니다.
+- **실패 시** : `status`가 `'error'`이며, `errorCode`와 `message`로 원인을 확인할 수 있습니다.
+
+#### 사용 예제 {#get-user-data-examples}
+
+```javascript
+const { status, statusCode, message, data } =
+  await Nachocode.firebase.getUserData('google');
+
+if (status === 'success') {
+  console.log('Firebase 사용자 ID:', data.user.uid);
+  console.log('이메일:', data.user.email);
+} else if (statusCode === 401) {
+  console.log('구글로 로그인되어 있지 않습니다.');
+} else {
+  console.error('사용자 정보 조회 실패:', message);
+}
+```
+
+---
+
+### **`logout(provider)`** {#logout}
+
+- _since :_ <BadgeWithVersion type="SDK" version="v2.1.0" link="/docs/releases/v2/release-v-2-1#sdk-2-1-0" /> <BadgeWithVersion type="Android" version="v2.1.2" link="/docs/releases/v2/release-v-2-1#android" /> <BadgeWithVersion type="iOS" version="v2.1.1" link="/docs/releases/v2/release-v-2-1#ios" />
+
+:::warning 주의
+_[연동하기](./integrate)에서 사용할 제공자의 연동이 완료되어야 사용할 수 있으며, **Android 앱소스 2.1.2, iOS 앱소스 2.1.1 이상**에서만 동작합니다._
+:::
+
+#### 타입 정의 {#logout-types}
+
+```typescript
+function logout(provider: FirebaseLoginProvider): Promise<FirebaseLoginResult>;
+```
+
+#### 설명 {#logout-summary}
+
+**해당 제공자로 로그인한 Firebase 세션**을 로그아웃합니다.  
+다른 제공자로 로그인한 세션은 그대로 유지됩니다. 예를 들어 구글로 로그인한 상태에서 `logout('apple')`을 호출하면 로그인 상태가 바뀌지 않고 성공 결과를 반환합니다.
+
+- **Apple** : 앱의 Firebase 세션만 종료되며, 사용자의 Apple 계정과 앱의 연결은 유지됩니다.
+- **구글** : iOS에서는 구글 계정과 앱의 연결도 해제되어, 다음 로그인에서 동의 화면이 다시 표시될 수 있습니다.
+
+#### 지원 플랫폼 {#logout-supported-platforms}
+
+`logout` 메서드는 **Android 및 iOS** 네이티브 앱 환경에 대응하며, Web에서는 동작하지 않습니다.
+
+| 플랫폼                                                             | 지원 여부 | 비고               |
+| ------------------------------------------------------------------ | --------- | ------------------ |
+| ![Android](https://img.shields.io/badge/Android-gray?logo=android) | ✅        | 앱소스 2.1.2 이상  |
+| ![iOS](https://img.shields.io/badge/iOS-gray?logo=apple)           | ✅        | 앱소스 2.1.1 이상  |
+| ![Web](/img/docs/chrome-badge.svg)                                 | ❌        | 지원하지 않습니다. |
+
+#### 매개변수 {#logout-parameters}
+
+| 이름       | 타입                                                | 필수 여부 | 설명                                      |
+| ---------- | --------------------------------------------------- | --------- | ----------------------------------------- |
+| `provider` | [`FirebaseLoginProvider`](#firebase-login-provider) | ✅        | 로그인 제공자 (`'google'` 또는 `'apple'`) |
+
+#### 반환 값 {#logout-returns}
+
+[`Promise<FirebaseLoginResult>`](#firebase-login-result)를 반환합니다.
+
+- **성공 시** : `status`가 `'success'`, `statusCode`가 `200`입니다. `data`는 없습니다.
+- **실패 시** : `status`가 `'error'`이며, `errorCode`와 `message`로 원인을 확인할 수 있습니다.
+
+#### 사용 예제 {#logout-examples}
+
+```javascript
+const result = await Nachocode.firebase.logout('apple');
+
+if (result.status === 'success') {
+  // 서비스의 로그인 세션도 함께 종료하세요.
+  await fetch('/api/logout', { method: 'POST' });
+} else {
+  console.error('로그아웃 실패:', result.errorCode, result.message);
+}
+```
+
+:::info
+`logout()`은 앱의 Firebase 세션만 종료합니다. 서비스가 직접 발급한 쿠키나 세션은 따로 지워야 합니다.
+:::
+
+---
+
+## **서버에서 ID 토큰 검증하기** {#verify-id-token}
+
+`data.idToken`은 **Firebase ID 토큰**입니다. 제공자(Apple·구글)와 플랫폼(Android·iOS)에 관계없이 **같은 방법으로 검증**할 수 있습니다. 아래는 Node.js에서 Firebase Admin SDK를 사용하는 예제입니다.
+
+```javascript
+import { initializeApp } from 'firebase-admin/app';
+import { getAuth } from 'firebase-admin/auth';
+
+// 앱의 푸시 알림 설정에 등록한 것과 같은 Firebase 프로젝트를 사용합니다.
+initializeApp({ projectId: 'your-firebase-project-id' });
+
+export async function verifyFirebaseLogin(idToken) {
+  // 서명, 만료 시간, 프로젝트를 확인합니다. 올바르지 않으면 오류가 발생합니다.
+  const decoded = await getAuth().verifyIdToken(idToken);
+
+  return {
+    uid: decoded.uid,
+    email: decoded.email,
+    provider: decoded.firebase.sign_in_provider, // 'apple.com' | 'google.com'
+    // Apple 사용자 고유 식별자 (apple.login의 identifier와 같은 값)
+    appleIdentifier: decoded.firebase.identities['apple.com']?.[0],
+  };
+}
+```
+
+:::danger 클라이언트가 보낸 사용자 정보를 그대로 믿지 마세요
+`uid`, `email`, `identifier`는 클라이언트에서 바꿔 보낼 수 있는 값입니다. 반드시 서버에서 ID 토큰을 검증한 뒤, **검증된 토큰에 담긴 값**으로 사용자를 확인하세요.
+:::
+
+다른 언어의 예제와 자세한 내용은 [**Firebase 공식 문서 - ID 토큰 확인**](https://firebase.google.com/docs/auth/admin/verify-id-tokens?hl=ko)을 참고하세요.
+
+---
+
+## **Firebase 세션 알아두기** {#firebase-session}
+
+- **앱의 Firebase 로그인 세션은 하나입니다.** Apple로 로그인한 상태에서 구글로 로그인하면, 이전 Apple 세션은 구글 세션으로 바뀝니다. 여러 계정을 동시에 유지할 수 없습니다.
+- **로그인 상태는 앱을 다시 실행해도 유지됩니다.** 서비스에서 로그아웃할 때 `logout()`도 함께 호출하세요.
+- **`google` 네임스페이스와 세션을 공유합니다.** `google.login()`으로 로그인하면 `firebase.isLoggedIn('google')`도 `true`를 반환합니다.
+- **`apple` 네임스페이스와는 세션을 공유하지 않습니다.** `apple.login()`은 Firebase를 사용하지 않으므로 Firebase 세션이 만들어지지 않습니다.
+- **같은 이메일의 계정은 하나의 사용자로 연결될 수 있습니다.** Firebase 프로젝트 설정에 따라 Apple과 구글로 각각 로그인한 사용자가 같은 `uid`를 가질 수 있습니다.
+- **웹에서도 같은 사용자로 로그인할 수 있습니다.** 웹 브라우저에서는 같은 Firebase 프로젝트로 Firebase JavaScript SDK의 [Apple 로그인](https://firebase.google.com/docs/auth/web/apple?hl=ko), [구글 로그인](https://firebase.google.com/docs/auth/web/google-signin?hl=ko)을 사용하세요.
+
+자세한 내용은 [**Firebase 공식 문서 - 프로젝트의 사용자**](https://firebase.google.com/docs/auth/users?hl=ko)를 참고하세요.
+
+---
+
+## **Firebase 로그인 상태 코드와 에러 코드** {#firebase-login-codes}
+
+### 상태 코드 {#firebase-login-status-codes}
+
+| `statusCode` | 설명                                                                       | 권장하는 처리                                                                                     |
+| ------------ | -------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| `200`        | 성공                                                                       | -                                                                                                 |
+| `400`        | 요청을 보내지 못했습니다. (ex. 웹 환경, 앱소스 버전 미달, 잘못된 매개변수) | `errorCode`로 원인을 확인합니다.                                                                  |
+| `401`        | 해당 제공자로 로그인되어 있지 않습니다. _(`getUserData()`)_                | 로그인 버튼을 표시합니다.                                                                         |
+| `404`        | 해당 제공자의 로그인 기능 없이 빌드된 앱입니다.                            | [연동하기](./integrate)를 확인하고 다시 빌드합니다.                                               |
+| `499`        | 사용자가 로그인을 취소했습니다.                                            | 안내 없이 로그인 화면을 유지합니다.                                                               |
+| `500`        | 그 밖의 이유로 실패했습니다.                                               | `message`로 원인을 확인합니다. ([로그인이 되지 않을 때](./integrate#apple-login-troubleshooting)) |
+
+### 에러 코드 {#firebase-login-error-codes}
+
+앱에서 전달되는 에러 코드는 플랫폼에 따라 `NNA`(Android) 또는 `NNI`(iOS)로 표기됩니다.
+
+| 에러 코드                          | `statusCode` | 설명                                                                                                                                                                                                                                                                                                    |
+| ---------------------------------- | ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `ERR-NNA-EAA-01`, `ERR-NNI-EAA-01` | `499`        | 사용자가 Apple 로그인을 취소했습니다.                                                                                                                                                                                                                                                                   |
+| `ERR-NNA-EAA-02`, `ERR-NNI-EAA-02` | `500`        | Apple 로그인 중 알 수 없는 오류가 발생했습니다.                                                                                                                                                                                                                                                         |
+| `ERR-NNA-EAA-03`, `ERR-NNI-EAA-03` | `401`        | Apple로 로그인되어 있지 않습니다.                                                                                                                                                                                                                                                                       |
+| `ERR-NNA-EAA-99`, `ERR-NNI-EAA-99` | `500`        | Apple 로그인에 실패했습니다. `message`에 원인이 담깁니다.                                                                                                                                                                                                                                               |
+| `ERR-NNA-EGA-01`, `ERR-NNI-EGA-01` | `499`        | 사용자가 구글 로그인을 취소했습니다.                                                                                                                                                                                                                                                                    |
+| `ERR-NNA-EGA-02`, `ERR-NNI-EGA-02` | `401`        | 구글로 로그인되어 있지 않습니다.                                                                                                                                                                                                                                                                        |
+| `ERR-NNA-EGA-03`, `ERR-NNI-EGA-03` | `500`        | 구글 로그인 후 Firebase 인증에 실패했습니다.                                                                                                                                                                                                                                                            |
+| `ERR-NNI-EGA-99`                   | `500`        | 구글 로그인에 실패했습니다. `message`에 원인이 담깁니다. _(iOS)_                                                                                                                                                                                                                                        |
+| `ERR-NNA-EGA-{번호}`               | `500`        | 구글 로그인에 실패했습니다. 번호는 [Google Play 서비스의 상태 코드](https://developers.google.com/android/reference/com/google/android/gms/common/api/CommonStatusCodes)입니다. `10`이면 Firebase에 등록한 [디지털 지문](../google/integrate#prerequisite-step-5)과 구성 파일을 확인하세요. _(Android)_ |
+
+SDK에서 요청을 확인하면서 전달하는 에러 코드는 `ERR-NS-IFA-` 뒤에 두 자리 숫자가 붙습니다. 첫 번째 숫자는 메서드(`0`: `login`, `1`: `isLoggedIn`, `2`: `getUserData`, `3`: `logout`), 두 번째 숫자는 원인을 나타냅니다. (ex. `ERR-NS-IFA-03`: 앱소스 버전 미달로 `login()` 실패)
+
+| 두 번째 숫자 | `statusCode` | 설명                                                                          |
+| ------------ | ------------ | ----------------------------------------------------------------------------- |
+| `1`          | `400`        | SDK가 초기화되지 않았습니다.                                                  |
+| `2`          | `400`        | 웹 환경에서 호출했습니다.                                                     |
+| `3`          | `400`        | 앱소스 버전이 Android 2.1.2, iOS 2.1.1 미만입니다.                            |
+| `4`          | `400`        | `provider`가 올바르지 않습니다.                                               |
+| `5`          | `400`        | `permissions`가 올바르지 않습니다. _(`login()`)_                              |
+| `9`          | `500`        | 응답에 Firebase ID 토큰 또는 `uid`가 없습니다. _(`login()`, `getUserData()`)_ |
 
 ---
 

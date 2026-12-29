@@ -29,7 +29,7 @@ import { ThumbnailImage } from '@site/src/components/common/image/thumbnail-imag
 
 <ThumbnailImage src='/img/docs/thumbnails/SDK/intro.png'/>
 
-> 🔔 **최신화 일자:** 2026-08-26
+> 🔔 **최신화 일자:** 2026-12-29
 
 **nachocode Client SDK**는 웹 클라이언트 개발자가 **모바일 네이티브 앱의 고유 기능**을 손쉽게 활용할 수 있도록 돕는 JavaScript SDK입니다. 웹 애플리케이션에 nachocode Client SDK를 연동하면 코드 몇 줄만으로도 간단하게 디바이스의 다양한 기능을 활용하여 **하이브리드 앱**을 개발할 수 있습니다. 웹 기술만으로도 모바일 기기의 네이티브 API를 호출하고 제어할 수 있으므로, **별도 네이티브**(**Android/iOS**) **개발** 없이도 앱 기능을 구현할 수 있습니다.
 
@@ -133,6 +133,7 @@ nachocode Client SDK는 다음과 같은 기능을 제공합니다.
 :::
 
 - **사용자 인증**: 생체 인증 및 권한 확인 기능을 제공합니다.
+- **비밀번호 저장**: 로그인한 계정을 iOS의 비밀번호 저장 창으로 저장합니다.
 
 ### 3. **네이티브 백 키 제어 (`backkey`)**
 
@@ -332,6 +333,13 @@ Kakao 계정을 통한 소셜 로그인 기능을 제공합니다.
 Naver 계정을 통한 소셜 로그인 기능을 제공합니다.  
 :::info naver
 ➡️ [Naver 네임스페이스 문서 바로가기](./integrations/naver/reference)
+:::
+
+### 7. **파이어베이스 기능 (`firebase`)**
+
+Firebase Analytics 이벤트 로깅과 Android·iOS 공통 Apple·구글 로그인(Firebase 로그인) 기능을 제공합니다.  
+:::info firebase
+➡️ [Firebase 네임스페이스 문서 바로가기](./integrations/firebase/reference)
 :::
 
 ---
