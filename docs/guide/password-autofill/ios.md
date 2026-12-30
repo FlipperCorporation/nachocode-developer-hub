@@ -108,7 +108,7 @@ Safari는 로그인에 성공하면 비밀번호를 저장할지 직접 묻고, 
 
 #### 이미 유니버셜 링크를 사용 중인 경우 {#aasa-with-universal-link}
 
-[유니버셜 링크](./deep-link/universal-link)도 같은 파일을 사용합니다. 파일을 새로 만들지 말고, 기존 `applinks` 옆에 `webcredentials`를 추가하세요.
+[유니버셜 링크](../deep-link/universal-link)도 같은 파일을 사용합니다. 파일을 새로 만들지 말고, 기존 `applinks` 옆에 `webcredentials`를 추가하세요.
 
 ```json
 {

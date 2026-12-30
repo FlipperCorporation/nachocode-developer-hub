@@ -121,9 +121,9 @@ const sidebars: SidebarsConfig = {
       link: {
         type: 'generated-index',
         title: '비밀번호 자동완성 (Password Autofill)',
-        slug: '/guide/password-autofill/overview',
+        slug: '/guide/password-autofill',
       },
-      items: ['guide/password-autofill/android', 'guide/password-autofill'],
+      items: ['guide/password-autofill/android', 'guide/password-autofill/ios'],
     },
     'guide/check-store-id',
     'guide/faq',

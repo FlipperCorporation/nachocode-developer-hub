@@ -32,7 +32,7 @@ import { ThumbnailImage } from '@site/src/components/common/image/thumbnail-imag
 
 <ThumbnailImage src='/img/docs/releases/release_note_app_source.png'/>
 
-> 🔔 **최신화 일자:** 2026-12-29
+> 🔔 **최신화 일자:** 2026-12-30
 
 **ver.2.1**은 nachocode **Version 2**의 두 번째 마이너 릴리즈입니다. **Apple 로그인 (Firebase)** 옵션이 추가되어 Android와 iOS 앱 모두에서 Firebase 인증 기반의 Apple 로그인을 사용할 수 있습니다. **SDK 2.1.0**부터는 이 기능을 `firebase.login()` 하나로 사용할 수 있으며, 구글 로그인도 같은 메서드로 제공합니다. 또한 iOS에 **비밀번호 자동완성**, Android·iOS 통신사 위젯에 **KT 사용량 표시**가 추가되었습니다.
 
@@ -193,7 +193,7 @@ if (Nachocode.env.isApp() && Nachocode.device.isIOS()) {
 로그인 페이지의 도메인을 앱의 **Web Credentials 설정**과 웹 서버의 **`apple-app-site-association`** 파일에 모두 등록한 뒤 앱을 새로 빌드해야 합니다.
 :::
 
-➡️ [**iOS 비밀번호 자동완성 가이드**](/docs/guide/password-autofill) · [**`savePassword()` 문서 바로가기**](/docs/sdk/namespaces/authentication#save-password)
+➡️ [**iOS 비밀번호 자동완성 가이드**](/docs/guide/password-autofill/ios) · [**`savePassword()` 문서 바로가기**](/docs/sdk/namespaces/authentication#save-password)
 
 ---
 

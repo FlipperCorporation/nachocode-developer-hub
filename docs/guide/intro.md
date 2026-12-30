@@ -208,14 +208,14 @@ nachocode 플랫폼에서 제공하는 **샌드박스 앱**에 대한 내용을 
 ➡️ [디버깅하기](./sandbox/sandbox-inspector)
 :::
 
-### 8. [**비밀번호 자동완성** (**Password Autofill**)](./password-autofill/overview) {#password-autofill}
+### 8. [**비밀번호 자동완성** (**Password Autofill**)](./password-autofill) {#password-autofill}
 
 앱의 로그인 화면에서 **저장된 비밀번호를 자동완성**하는 방법을 설명합니다.
 플랫폼마다 필요한 설정이 다르므로, Android와 iOS의 도메인 연결 설정과 적용 확인 방법을 각각 확인할 수 있습니다.
 
 :::info 비밀번호 자동완성 가이드 보러가기
 ➡️ [Android 비밀번호 자동완성 가이드](./password-autofill/android)  
-➡️ [iOS 비밀번호 자동완성 가이드](./password-autofill)
+➡️ [iOS 비밀번호 자동완성 가이드](./password-autofill/ios)
 :::
 
 ---

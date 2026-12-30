@@ -64,7 +64,7 @@ Android에서는 Google 비밀번호 관리자, 삼성 패스처럼 사용자가
 3. 다음 로그인부터 입력란을 누르면, 자동완성 서비스가 `assetlinks.json`으로 도메인과 앱의 연결을 확인하고 **저장된 계정을 제안**합니다.
 
 :::info iOS 앱도 제공하고 있나요?
-iOS는 필요한 파일과 설정이 다릅니다. [iOS 비밀번호 자동완성 가이드](/docs/guide/password-autofill)를 참고하세요.
+iOS는 필요한 파일과 설정이 다릅니다. [iOS 비밀번호 자동완성 가이드](/docs/guide/password-autofill/ios)를 참고하세요.
 :::
 
 ---

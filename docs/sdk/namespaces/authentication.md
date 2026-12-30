@@ -65,7 +65,7 @@ iOS에서 [`savePassword()`](#save-password)를 사용하려면 **웹사이트 �
 - [nachocode 대시보드](https://nachocode.io/?utm_source=docs&utm_medium=documentation&utm_campaign=devguide)의 **[ 앱 구성 > 개발자 설정 > iOS 네이티브 설정 > Web Credentials 설정 ]** 에 도메인 추가
 
 :::info 단계별 설정 방법
-➡️ [iOS 비밀번호 자동완성 가이드](/docs/guide/password-autofill)
+➡️ [iOS 비밀번호 자동완성 가이드](/docs/guide/password-autofill/ios)
 :::
 
 Android에서는 `savePassword()`를 호출하지 않지만, 저장된 비밀번호를 자동완성하려면 웹 서버에 `assetlinks.json`을 배포해야 합니다. ([Android 비밀번호 자동완성 가이드](/docs/guide/password-autofill/android))
@@ -315,15 +315,15 @@ async function login(username, password) {
 
 #### 에러 코드 {#save-password-error-codes}
 
-| 에러 코드        | `statusCode` | 설명                                                                                                                               |
-| ---------------- | ------------ | ---------------------------------------------------------------------------------------------------------------------------------- |
-| `ERR-NS-IPW-01`  | `400`        | SDK가 초기화되지 않았습니다.                                                                                                       |
-| `ERR-NS-IPW-02`  | `400`        | 웹 환경에서 호출했습니다.                                                                                                          |
-| `ERR-NS-IPW-03`  | `400`        | 앱소스 버전이 2.1.0 미만입니다.                                                                                                    |
-| `ERR-NS-IPW-04`  | `400`        | Android에서 호출했습니다.                                                                                                          |
-| `ERR-NS-IPW-05`  | `400`        | `username`이 비어 있거나 문자열이 아닙니다.                                                                                        |
-| `ERR-NS-IPW-06`  | `400`        | `password`가 비어 있거나 문자열이 아닙니다.                                                                                        |
-| `ERR-NS-IPW-07`  | `400`        | `domain`이 올바르지 않습니다. 프로토콜과 경로를 제외하고 입력하세요.                                                               |
-| `ERR-NNI-PWD-01` | `500`        | 시스템이 요청을 거부했습니다. [도메인 연결](/docs/guide/password-autofill#troubleshooting)을 확인하세요. _(iOS 앱소스 2.1.1 이상)_ |
+| 에러 코드        | `statusCode` | 설명                                                                                                                                   |
+| ---------------- | ------------ | -------------------------------------------------------------------------------------------------------------------------------------- |
+| `ERR-NS-IPW-01`  | `400`        | SDK가 초기화되지 않았습니다.                                                                                                           |
+| `ERR-NS-IPW-02`  | `400`        | 웹 환경에서 호출했습니다.                                                                                                              |
+| `ERR-NS-IPW-03`  | `400`        | 앱소스 버전이 2.1.0 미만입니다.                                                                                                        |
+| `ERR-NS-IPW-04`  | `400`        | Android에서 호출했습니다.                                                                                                              |
+| `ERR-NS-IPW-05`  | `400`        | `username`이 비어 있거나 문자열이 아닙니다.                                                                                            |
+| `ERR-NS-IPW-06`  | `400`        | `password`가 비어 있거나 문자열이 아닙니다.                                                                                            |
+| `ERR-NS-IPW-07`  | `400`        | `domain`이 올바르지 않습니다. 프로토콜과 경로를 제외하고 입력하세요.                                                                   |
+| `ERR-NNI-PWD-01` | `500`        | 시스템이 요청을 거부했습니다. [도메인 연결](/docs/guide/password-autofill/ios#troubleshooting)을 확인하세요. _(iOS 앱소스 2.1.1 이상)_ |
 
 ---
