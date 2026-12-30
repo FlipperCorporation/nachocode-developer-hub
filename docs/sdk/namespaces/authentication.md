@@ -34,7 +34,7 @@ import { ThumbnailImage } from '@site/src/components/common/image/thumbnail-imag
 <ThumbnailImage src='/img/docs/thumbnails/SDK/authentication.png'/>
 
 > 🚀 **추가된 버전 :** <BadgeWithVersion type="SDK" version="v1.3.0" link="/docs/releases/v1/sdk/release-v-1-3-0" /> <BadgeWithVersion type="Android" version="v1.3.0" link="/docs/releases/v1/app-source/android/release-v-1-3-0" /> <BadgeWithVersion type="iOS" version="v1.3.0" link="/docs/releases/v1/app-source/ios/release-v-1-3-0" />  
-> 🔔 **최신화 일자:** 2026-12-29
+> 🔔 **최신화 일자:** 2026-12-30
 
 ## **개요** {#overview}
 
@@ -67,6 +67,8 @@ iOS에서 [`savePassword()`](#save-password)를 사용하려면 **웹사이트 �
 :::info 단계별 설정 방법
 ➡️ [iOS 비밀번호 자동완성 가이드](/docs/guide/password-autofill)
 :::
+
+Android에서는 `savePassword()`를 호출하지 않지만, 저장된 비밀번호를 자동완성하려면 웹 서버에 `assetlinks.json`을 배포해야 합니다. ([Android 비밀번호 자동완성 가이드](/docs/guide/password-autofill/android))
 
 ---
 

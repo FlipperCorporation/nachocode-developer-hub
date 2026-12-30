@@ -31,7 +31,7 @@ import { YouTubePlayer } from '@site/src/components/common/video/youtube-player'
 
 <ThumbnailImage src='/img/docs/thumbnails/GUIDE/intro.png'/>
 
-> 🔔 **최신화 일자:** 2026-12-29
+> 🔔 **최신화 일자:** 2026-12-30
 
 <!-- 2025-10-13 개인화푸시 unavailable users 웹훅 추가에 따른 내용 신규 생성 -->
 
@@ -208,12 +208,13 @@ nachocode 플랫폼에서 제공하는 **샌드박스 앱**에 대한 내용을 
 ➡️ [디버깅하기](./sandbox/sandbox-inspector)
 :::
 
-### 8. [**iOS 비밀번호 자동완성** (**Password AutoFill**)](./password-autofill) {#password-autofill}
+### 8. [**비밀번호 자동완성** (**Password Autofill**)](./password-autofill/overview) {#password-autofill}
 
-iOS 앱의 로그인 화면에서 **저장된 비밀번호를 자동완성**하고, 로그인한 계정을 **비밀번호 저장 창으로 저장**하는 방법을 설명합니다.
-도메인 연결 설정부터 SDK 호출, 적용 확인 방법까지 확인할 수 있습니다.
+앱의 로그인 화면에서 **저장된 비밀번호를 자동완성**하는 방법을 설명합니다.
+플랫폼마다 필요한 설정이 다르므로, Android와 iOS의 도메인 연결 설정과 적용 확인 방법을 각각 확인할 수 있습니다.
 
-:::info iOS 비밀번호 자동완성 가이드 보러가기
+:::info 비밀번호 자동완성 가이드 보러가기
+➡️ [Android 비밀번호 자동완성 가이드](./password-autofill/android)  
 ➡️ [iOS 비밀번호 자동완성 가이드](./password-autofill)
 :::
 

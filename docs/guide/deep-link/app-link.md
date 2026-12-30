@@ -31,7 +31,7 @@ import { ThumbnailImage } from '@site/src/components/common/image/thumbnail-imag
 <ThumbnailImage src='/img/docs/thumbnails/GUIDE/deep-link.png'/>
 
 > 🚀 **추가된 버전:** <BadgeWithVersion type="Android" version="v1.6.1" link="/docs/releases/v1/app-source/android/release-v-1-6-1" />  
-> 🔔 **최신화 일자:** 2026-06-04
+> 🔔 **최신화 일자:** 2026-12-30
 
 ![Android Only](https://img.shields.io/badge/Android-Only-gray?logo=android)
 
@@ -205,6 +205,11 @@ nachocode에서 만들어진 앱의 패키지명은 일반적으로 `com.nachoco
   - 앱의 서명 키에 대한 SHA-256 해시 값입니다.
   - 앱 서명 인증서 지문은 `keytool` 등의 도구로 추출할 수 있습니다.
   - nachocode 빌드 후 제공되는 인증서 지문을 사용하면 됩니다.
+
+:::info 비밀번호 자동완성도 같은 파일을 사용합니다
+Android 앱의 로그인 화면에서 저장된 비밀번호를 자동완성하려면 `relation`에 `delegate_permission/common.get_login_creds`를 추가하세요.  
+➡️ [Android 비밀번호 자동완성 가이드](/docs/guide/password-autofill/android#asset-links-with-app-link)
+:::
 
 :::warning 주의
 `assetlinks.json` 파일은 반드시 **HTTPS로 제공**되어야 하며, **Content-Type: application/json** 헤더와 함께 제공되는지 확인해야 합니다. 파일을 업로드한 후, `https://<내도메인>/.well-known/assetlinks.json` 주소로 접근하여 내용이 노출되는지 테스트해야합니다.

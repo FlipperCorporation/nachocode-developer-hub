@@ -34,7 +34,7 @@ import { ThumbnailImage } from '@site/src/components/common/image/thumbnail-imag
 <ThumbnailImage src='/img/docs/thumbnails/SDK/authentication.png'/>
 
 > 🚀 **추가된 버전 :** <BadgeWithVersion type="SDK" version="v2.1.0" link="/docs/releases/v2/release-v-2-1#sdk-2-1-0" /> <BadgeWithVersion type="iOS" version="v2.1.0" link="/docs/releases/v2/release-v-2-1#ios-2-1-0" />  
-> 🔔 **최신화 일자:** 2026-12-29
+> 🔔 **최신화 일자:** 2026-12-30
 
 ![iOS Only](https://img.shields.io/badge/iOS-Only-gray?logo=apple)
 
@@ -67,11 +67,11 @@ Safari는 로그인에 성공하면 비밀번호를 저장할지 직접 묻고, 
 
 ### 플랫폼별 동작 {#platforms}
 
-|                 | iOS                                                                                                     | Android                                                                |
-| --------------- | ------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
-| **저장**        | 로그인 성공 후 [`savePassword()`](/docs/sdk/namespaces/authentication#save-password)를 호출해야 합니다. | 기기의 자동완성 서비스(Google, 삼성 패스 등)가 직접 저장을 제안합니다. |
-| **자동완성**    | 도메인과 앱이 연결되어 있으면 키보드 위에 제안합니다.                                                   | 자동완성 서비스가 입력란을 인식해 제안합니다.                          |
-| **필요한 작업** | 이 가이드의 전체 단계                                                                                   | [로그인 폼에 `autocomplete` 속성 추가](#login-form)만 권장합니다.      |
+|                 | iOS                                                                                                     | Android                                                                                    |
+| --------------- | ------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| **저장**        | 로그인 성공 후 [`savePassword()`](/docs/sdk/namespaces/authentication#save-password)를 호출해야 합니다. | 기기의 자동완성 서비스(Google, 삼성 패스 등)가 직접 저장을 제안합니다.                     |
+| **자동완성**    | 도메인과 앱이 연결되어 있으면 키보드 위에 제안합니다.                                                   | 도메인과 앱이 연결되어 있으면 자동완성 서비스가 제안합니다.                                |
+| **필요한 작업** | 이 가이드의 전체 단계                                                                                   | 웹 서버에 `assetlinks.json` 배포 ([Android 가이드](/docs/guide/password-autofill/android)) |
 
 ---
 

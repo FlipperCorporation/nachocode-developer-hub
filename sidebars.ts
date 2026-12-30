@@ -115,7 +115,16 @@ const sidebars: SidebarsConfig = {
         'guide/safe-area/safe-area-examples',
       ],
     },
-    'guide/password-autofill',
+    {
+      type: 'category',
+      label: '비밀번호 자동완성',
+      link: {
+        type: 'generated-index',
+        title: '비밀번호 자동완성 (Password Autofill)',
+        slug: '/guide/password-autofill/overview',
+      },
+      items: ['guide/password-autofill/android', 'guide/password-autofill'],
+    },
     'guide/check-store-id',
     'guide/faq',
   ],
