@@ -36,7 +36,8 @@ nachocode는 웹사이트를 Android·iOS 네이티브 앱으로 만들어 주�
 - [안전 영역 CSS 변수로 처리하기](https://developer.nachocode.io/docs/guide/safe-area/safe-area-css-variables): nachocode 앱이 웹페이지에 자동으로 주입하는 --safe-area-* CSS 변수의 값이 시스템 바 설정, Android 제스처 내비게이션, 가로 모드에 따라 어떻게 정해지는지 설명하고, CSS로 안전 영역을 적용하는 방법과, 앱 버전·OS를 담은 --current-app-version, --current-device-os 변수로 JavaScript 없이 버전·OS별 스타일을 나누는 방법을 안내합니다.
 - [안전 영역 SDK로 조회하기](https://developer.nachocode.io/docs/guide/safe-area/safe-area-sdk): nachocode SDK의 Nachocode.device.getSafeAreaInsets() 메서드로 기기의 안전 영역 값을 조회하는 방법과, 앱이 주입하는 --safe-area-* CSS 변수와의 차이를 안내합니다. SDK 값은 시스템 바 설정과 관계없이 기기 전체 값이므로 레이아웃 여백에 그대로 더하면 여백이 두 번 생길 수 있습니다.
 - [안전 영역 실전 예제](https://developer.nachocode.io/docs/guide/safe-area/safe-area-examples): nachocode 앱에서 --safe-area-* CSS 변수로 하단 고정 버튼, 풀스크린 비디오 플레이어, React 컴포넌트, 전체 레이아웃의 안전 영역을 처리하는 예제, 앱 버전·OS별로 CSS만으로 여백을 나누는 예제와, 적용 전 확인할 주의사항 및 기기에서 실제 값을 확인하는 방법을 안내합니다.
-- [iOS 비밀번호 자동완성 (Password AutoFill)](https://developer.nachocode.io/docs/guide/password-autofill): nachocode로 만든 iOS 앱의 로그인 화면에서 저장된 비밀번호를 자동완성하고, 로그인한 계정을 비밀번호 저장 창으로 저장하는 방법을 안내합니다. webcredentials 도메인 연결부터 SDK 호출까지 단계별로 설명합니다.
+- [Android 비밀번호 자동완성 (Autofill)](https://developer.nachocode.io/docs/guide/password-autofill/android): nachocode로 만든 Android 앱의 로그인 화면에서 저장된 비밀번호를 자동완성하는 방법을 안내합니다. 앱 서명 키의 SHA-256 지문 확인부터 assetlinks.json 배포, 적용 확인까지 단계별로 설명합니다.
+- [iOS 비밀번호 자동완성 (Password AutoFill)](https://developer.nachocode.io/docs/guide/password-autofill/ios): nachocode로 만든 iOS 앱의 로그인 화면에서 저장된 비밀번호를 자동완성하고, 로그인한 계정을 비밀번호 저장 창으로 저장하는 방법을 안내합니다. webcredentials 도메인 연결부터 SDK 호출까지 단계별로 설명합니다.
 - [스토어 앱 ID 확인하기](https://developer.nachocode.io/docs/guide/check-store-id): 본 가이드에서는 Android와 iOS에서 자신의 구글 플래이 스토어(Google Play Store)와 애플 앱스토어(Apple App Store) 앱 ID 확인하는 방법을 안내합니다.
 - [자주 묻는 질문 (FAQ)](https://developer.nachocode.io/docs/guide/faq): nachocode 개발 시 자주 묻는 질문과 개발 팁을 확인할 수 있습니다. 환경 구분, 버전 관리, API 키 관리 등 실무에 필요한 핵심 내용을 담았습니다.
 
